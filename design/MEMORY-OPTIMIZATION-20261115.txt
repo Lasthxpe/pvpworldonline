@@ -1,0 +1,48 @@
+Memory optimization — 2026-11-15
+
+Country road graph: 4,377,062 nodes; 4,664,468 edges.
+The authoritative server now uses RoadRouter(graph,{compact:true}). Float64
+coordinates and Uint32 endpoints preserve full geometry and existing route
+calculations. Foot/car flags and endpoint fallback are unchanged. Standard
+RoadRouter construction still exposes original graph arrays for compatibility.
+
+Isolated Node --expose-gc benchmark on the same country graph:
+Before: heap 885 MiB, external buffers 134 MiB, RSS 1791 MiB.
+Compact: heap 86 MiB, external buffers 288 MiB, RSS 1282 MiB.
+Retained heap+external reduction: 645 MiB (63%). RSS reduction: 509 MiB.
+Median sample route: 0.73 ms before, 0.47 ms compact.
+P95 sample route: 2.15 ms before, 1.71 ms compact.
+Route output hash identical for five walking/driving queries, repeated four times.
+Construction including GC: 4.37 s before, 6.69 s compact.
+These are sample benchmark results, not a universal latency guarantee.
+Artifacts: qa-artifacts/memory/road-before.json and road-compact.json.
+
+Dockerfile uses stable 1.19 COPY --exclude support: country data is a separate
+cached layer; application-only edits no longer recopy it. The first build must
+create that country layer. No cache pruning or data deletion is performed.
+
+Windows: %USERPROFILE%\.wslconfig
+It applies on the next complete WSL VM restart. No live WSL restart was performed.
+No CPU/RAM hard caps, forced periodic garbage collections, kernel cache flushes,
+player/bot reductions, map simplification, or weaker database settings were added.
+Automatic cache reclamation may wait while the VM is busy; the Windows working
+set will not necessarily fall immediately after configuration.
+
+Protected metrics now include heapUsedBytes, heapTotalBytes, externalBytes,
+arrayBufferBytes alongside rssBytes. Typed-array storage is in external memory;
+watch heap+external and RSS together when investigating growth.
+
+Official references:
+https://docs.docker.com/reference/dockerfile/#copy---exclude
+https://docs.docker.com/desktop/features/wsl/
+https://learn.microsoft.com/en-us/windows/wsl/wsl-config#experimental-settings
+
+Live deployment verification:
+Public readiness and authenticated mobile UI checks passed.
+Warm samples at 89–95 seconds after startup: RSS 2688–2846 MiB,
+3 connected sessions, zero reported server errors. Earlier pre-deployment samples
+were RSS 3103–3530 MiB with 4 sessions; these are observational, not controlled
+comparisons. The isolated road benchmark above is the controlled memory proof.
+Full suite: 330 passed, 2 optional integration tests skipped, 0 failures.
+Application-only Docker rebuild reused country layer (CACHED); exporting changed
+layers took 2.2 seconds versus 51.7 seconds for the initial new layout build.

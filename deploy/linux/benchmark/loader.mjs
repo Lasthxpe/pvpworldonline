@@ -1,0 +1,7 @@
+import fs from 'node:fs';import {registerHooks} from 'node:module';import {createHash} from 'node:crypto';import {isMainThread} from 'node:worker_threads';
+const transforms=[];
+registerHooks({load(url,context,nextLoad){const result=nextLoad(url,context);if(!url.endsWith('/app/backend/interest.js')&&!url.endsWith('/app/backend/metrics.js'))return result;
+ const original=typeof result.source==='string'?result.source:Buffer.from(result.source).toString('utf8');let source=original;
+ if(url.endsWith('/interest.js')){if(!source.includes('export function interestSnapshot('))throw Error('Interest instrumentation mismatch');source=source.replace('export function interestSnapshot(','function benchInterestSnapshot(')+"\nexport function interestSnapshot(...args){const start=performance.now();try{return benchInterestSnapshot(...args);}finally{globalThis.__benchRecord?.('interest',performance.now()-start);}}\n";}
+ else{const needle='phase(name,ms){phases[name]=ms;}';if(!source.includes(needle))throw Error('Metrics instrumentation mismatch');source=source.replace(needle,"phase(name,ms){globalThis.__benchRecord?.('phase.'+name,ms);phases[name]=ms;}");}
+ transforms.push({file:url,originalSHA256:createHash('sha256').update(original).digest('hex'),instrumentedSHA256:createHash('sha256').update(source).digest('hex')});if(isMainThread)fs.writeFileSync('/runbench/module-transforms.json',JSON.stringify(transforms,null,2));return {...result,source};}});

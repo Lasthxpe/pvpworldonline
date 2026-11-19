@@ -1,0 +1,41 @@
+/* Shared icon dimensions follow the surrounding typography, including large CTAs. */
+.interface-icon{display:inline-flex!important;position:relative;align-items:center;justify-content:center;width:1.14em!important;height:1.14em!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;background:none!important;flex:0 0 auto;vertical-align:-.18em;line-height:1;pointer-events:none;color:inherit}
+.interface-icon>svg{display:block;width:100%!important;height:100%!important;max-width:100%!important;overflow:visible}
+.interface-icon--diamond{color:#81d6fa}.interface-icon--trophy,.interface-icon--crown,.interface-icon--star,.interface-icon--gift{color:var(--ui-gold,#e2bc72)}
+.interface-icon--check{color:var(--ui-accent,#98d4bd)}
+.interface-icon--energy{color:var(--ui-gold,#e2bc72)}
+[data-player-emoji]{display:contents}
+.food-marker>.interface-icon{font-size:1.18em;color:#e7c17e}
+.chat-reply-action>.interface-icon{font-size:16px}
+.chat-empty>.interface-icon{font-size:32px}
+.diamond-glint>.interface-icon{font-size:inherit!important}
+.diamond-glint:after{content:''!important;width:.4em;height:.4em;background:#e4faff;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+
+[data-theme="light"] .interface-icon--diamond svg path[stroke]{stroke:#176b91}
+[data-theme="light"] .first-deposit-banner .interface-icon--diamond svg path[stroke]{stroke:#a9e8ff}
+
+/* Art is a shared CSS sprite, not a nested SVG image. The frame never affects text flow. */
+.menu-art-glyph{display:block!important;position:relative;box-sizing:border-box;width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;flex:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;line-height:0!important;pointer-events:none;overflow:hidden;filter:none!important}
+.interface-icon--art{isolation:isolate}.interface-icon--art>.menu-art-glyph{align-self:center}
+:root #nav .dock-glyph>.interface-icon--art{width:30px!important;height:30px!important;margin:0!important;padding:0!important;filter:none}
+:root #nav .cash-register>.dock-icon{display:none!important}
+:root .ui-window-control>.interface-icon--art{width:27px!important;height:27px!important;display:inline-flex!important;flex:0 0 27px;line-height:0}
+:root #side-tools button>.interface-icon--art,:root #center>.interface-icon--art{width:29px!important;height:29px!important;flex:none;display:inline-flex!important}
+.ux-menu-grid button>.interface-icon--art{width:37px!important;height:37px!important;font-size:32px;filter:none}
+.hq-architecture-emblem.menu-art-glyph{width:100%!important;height:auto!important;aspect-ratio:1}.hq-inspection-art{display:grid;place-items:center}
+.player-profile button>.interface-icon--art{width:28px!important;height:28px!important;flex:0 0 28px;align-self:center}
+@media(max-width:800px){:root #nav .mobile-dock .dock-glyph>.interface-icon--art{width:28px!important;height:28px!important}.ux-menu-grid button>.interface-icon--art{width:34px!important;height:34px!important}}
+
+#desktop-main-menu>.interface-icon--art{width:30px!important;height:30px!important;flex:none}
+.hud-online b{display:flex;align-items:center;justify-content:center;gap:4px}.hud-online b>.interface-icon--art{width:20px!important;height:20px!important;flex:none}
+
+/* Artwork wrappers must never inherit a narrow SVG flex-basis. */
+.interface-icon--art{flex:0 0 auto!important;aspect-ratio:1;box-sizing:content-box!important}
+:root .g-score-help>summary>.interface-icon{display:inline-flex!important;align-self:center;width:20px!important;height:20px!important;flex:0 0 20px!important;font-size:18px!important;opacity:.85;line-height:0}
+:root .empire-symbol>.interface-icon--art{width:34px!important;height:34px!important;font-size:30px}
+
+:root .empire-empty>.interface-icon--art{width:44px!important;height:44px!important;justify-self:center;font-size:38px}
+
+:root .g-score-help>summary>.g-icon{display:inline-flex!important;width:18px!important;height:18px!important;flex:0 0 18px!important;align-self:center;opacity:.85}
+:root .empire-overview-title>button>.interface-icon--art{width:26px!important;height:26px!important}
+:root .empire-city-actions button>.interface-icon--art{width:23px!important;height:23px!important}

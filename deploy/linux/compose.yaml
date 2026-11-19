@@ -1,0 +1,74 @@
+name: ${STACK_NAME:-pvpworld}
+x-logging: &logging
+  driver: json-file
+  options: {max-size: '10m', max-file: '5'}
+services:
+  db:
+    image: ${POSTGRES_IMAGE:?Pin the PostgreSQL 17 image digest}
+    restart: unless-stopped
+    shm_size: 256m
+    mem_limit: ${DB_MEMORY:-2g}
+    logging: *logging
+    environment:
+      POSTGRES_DB: mapwars
+      POSTGRES_USER: mapwars
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set private runtime.env}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    networks: [database]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U mapwars -d mapwars']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  game:
+    image: pvpworld:${RELEASE:?Use an exact release commit}
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 90s
+    mem_limit: ${GAME_MEMORY:-8g}
+    memswap_limit: ${GAME_MEMORY:-8g}
+    logging: *logging
+    env_file: ['${PVP_ROOT:?Set absolute server root}/config/runtime.env']
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '8770'
+      TRUST_PROXY: '1'
+      DATABASE_URL: postgresql://mapwars:${POSTGRES_PASSWORD}@db:5432/mapwars
+      WORLD_CACHE_DIR: /app/data/world-tiles-v1
+    volumes:
+      - world-cache:/app/data/world-tiles-v1
+      - '${PVP_ROOT}/config/repairs:/run/pvpworld-repairs:ro'
+    ports: ['127.0.0.1:${LOCAL_PORT:-8780}:8770']
+    networks: [database, edge]
+    depends_on:
+      db: {condition: service_healthy}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://127.0.0.1:8770/api/ready").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 10s
+      timeout: 5s
+      start_period: 180s
+      retries: 12
+  tunnel:
+    profiles: [public]
+    image: ${CLOUDFLARED_IMAGE:?Set an approved cloudflared digest}
+    restart: unless-stopped
+    logging: *logging
+    command: [tunnel, --no-autoupdate, run, --token-file, /run/secrets/tunnel-token]
+    volumes: ['${PVP_ROOT}/config/tunnel-token:/run/secrets/tunnel-token:ro']
+    networks: [edge]
+    depends_on:
+      game: {condition: service_healthy}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+volumes:
+  postgres-data:
+    name: ${STACK_NAME:-pvpworld}_postgres
+  world-cache:
+    name: ${STACK_NAME:-pvpworld}_world-cache
+networks:
+  database: {internal: true}
+  edge: {}

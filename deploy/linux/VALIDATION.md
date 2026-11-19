@@ -1,0 +1,53 @@
+# Local validation — 19 November 2026
+
+## Passed on PC 1
+
+| Check | Result |
+|---|---|
+| Fresh source/config/data backup | SHA256 inventory; separate restricted private directory |
+| Consistent PostgreSQL custom dump | `pg_dump -Fc`; TOC inspection; full isolated `pg_restore --exit-on-error` |
+| Restored database | 39 tables, 19 migration records; read-only table counts/fingerprints and wallet aggregates recorded privately |
+| Preserved application | Current image exported; source deployment config, schema, cache and Windows tunnel configuration preserved |
+| SQL migration portability | All 19 live checksums match source; Git filters leave their raw bytes unchanged |
+| Geographic artifact | 55,114 files / 1,581,251,194 uncompressed bytes; archive extracted in isolated volume and every SHA256 verified |
+| Linux Compose | Configuration parsed; separate synthetic PostgreSQL/game stack started successfully |
+| Exact official Node base | Node 24.22.3 resolved by digest and executed; clean Linux Dockerfile build succeeded with frozen pnpm lockfile |
+| Application identity | Synthetic image OCI revision label and `/app/REVISION` use the test revision, not an invented Git release |
+| Synthetic command smoke | One active client, 1s warmup + 15s smoke; deterministic workload matched, ACK received, no command errors/timeouts/disconnects |
+| Container recreation | Synthetic PostgreSQL volume retained; player row count preserved across application replacement |
+| Schema failure guards | Missing configured WORLD_ID and deliberately corrupted synthetic migration checksum both rejected |
+| Optional diagnostics | In-container observer served tick/GC/memory samples; one-off preflight commands disable preloads |
+| Shell safety tests | 9 rejection/concurrency tests: authority, permissions, revision, final-import gate, absent HDD, overlapping deployment, invalid benchmark mode/size/mutable image |
+| Node operator-tool tests | 3 tests: changed/extra geographic files rejected; known-secret detection without revealing value; unique safe template keys |
+| Syntax | Bash scripts, JavaScript modules and PowerShell helper parsers passed |
+| Source credential scan | No detected pattern or exact-current-secret matches in the Git candidate set; container env and private tunnel settings used only as local comparisons |
+| Build privacy | Tested image lacks source `.env`, Git history, reports, backups and historical development world data |
+| Cloudflare connector | Pinned cloudflared 2026.11.1 executed with network disabled; `--token-file` supported; no token supplied or connector started |
+| Live production | Same game container, image and start time; healthy; Windows Cloudflared remains running |
+
+The smoke image uses the all-zero revision **only as an isolated test marker**. No actual Git release has been created or deployed. The live game still uses its original image. Docker resources created for restoration/smoke/artifact extraction were isolated and removed; the two preparation images remain available for inspection.
+
+The first operator-tool tests exposed a CommonJS pg import mismatch and a preload keeping a one-off schema process alive. Both were corrected before passing checks. These failures did not affect the production database or game.
+
+## Not yet verified
+
+* Running bootstrap on a real Ubuntu installation, reboot recovery, LAN/SSH and read-only GitHub credentials.
+* An end-to-end remote deployment/rollback from an approved private Git revision. There is no supplied remote or configured Git author identity, so no initial commit/push was invented.
+* Actual HDD UUID/filesystem/write behavior and NTFS permissions on PC 2; no partition/mount changes were made.
+* End-to-end age encryption/decryption, systemd scheduling and independent off-machine backup retrieval on PC 2. Mount/argument/permission guards were tested without host disk access.
+* Native Linux 1/10/20/25/30-player repeated measurements or optional 50/100-player stress. Configurations and portable drivers are prepared; a one-player smoke is **not capacity evidence**.
+* Public Cloudflare ingress, production authentication redirects, real payment/Telegram provider callbacks and the final cutover.
+
+Pattern scanning is not a guarantee that every unknown secret is absent. Review the initial Git staging list before the first PRIVATE push. Existing migration history must never be normalized/reformatted.
+
+## Local evidence
+
+`backups/linux-preparation-20261119/manifest.json` and `restore-verification.json` record the protected backup. The full restored financial audit stays in `private/restored-audit.json`.
+
+`reports/linux-preparation-20261119/` contains the sanitized preparation report and inventory. Raw synthetic smoke logs/credentials are under the workspace `work/linux-smoke/` and `work/linux-validation/`, outside the Git project. Neither raw credentials nor real-player records are included in the preparation ZIP.
+
+Follow [MIGRATION.md](MIGRATION.md) for the remaining physical setup and cutover steps.
+
+## First-commit cleanup follow-up
+
+The separate cleanup report under `reports/first-commit-ready-20261119/` records the newer security/startup checks. The historical private US repair artifact is optional for fresh/converted worlds and explicitly configured for legacy recovery; see [PRIVATE-REPAIR.md](../PRIVATE-REPAIR.md). Earlier preparation evidence above describes the original snapshot, before that cleanup. Production was not redeployed.

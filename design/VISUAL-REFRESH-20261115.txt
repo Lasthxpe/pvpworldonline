@@ -1,0 +1,52 @@
+VISUAL AND DAILY-USE REFRESH — 2026-11-15
+
+Design audit
+The previous interface mixed black/green, blue equipment panels and white day-mode panels. Individual features defined their own text colours, so light mode inherited pale labels intended for dark surfaces. Profile navigation repeated settings/help links, inactive collections remained exposed, and large fixed-height windows left empty areas on short pages. The bundled font produced weak-looking hierarchy in the tested WebKit renderer. Inventory mixed item categories and equipped pieces, making replacement decisions slower.
+
+Direction
+Deep slate and petrol surfaces give the map room to breathe. Teal consistently identifies useful actions, gold identifies rewards/premium value, blue identifies information, and rose identifies destructive actions. Colour is accompanied by labels/icons/states. Day mode uses ivory/white surfaces and darker accents; night mode uses layered slate with lighter text. System UI fonts render consistently across iOS and desktop, without an extra font download. Spacing follows an approximately 4/8/12/16/24 scale; primary controls are at least 44px high. Focus indicators and reduced-motion preferences remain supported.
+
+Palette roles (assets/visual-theme.css)
+                   Night       Day
+Window background  #101b26     #f4f5f0
+Card surface       #172635     #ffffff
+Raised surface     #203344     #e9efec
+Main text          #edf5f8     #172e39
+Secondary text     #b0c3ce     #526b76
+Primary accent     #77decb     #096d60
+Action fill        #187665     #0b7565
+Reward accent      #efc777     #80570e
+Information        #96c4ff     #245ea5
+Error text         #ffaca7     #a32d3d
+
+The design uses shared surface/text roles rather than multiplying feature-specific palettes. Main references: Material colour roles (https://m3.material.io/styles/color/the-color-system/) and WCAG 2.2 contrast/focus/target guidance (https://www.w3.org/TR/WCAG22/). Screenshots and automated checks are validation evidence, not a claim of complete WCAG certification.
+
+Daily workflows
+Inventory defaults to category groups with useful replacements first. Quick filters expose all items, improvements, newly found items, and unequipped stock. Sorting by score/newest and category/rarity filters remain available. New-item IDs are retained during the open inventory session, including finds arriving while it is open. Score/category indexes avoid repeatedly scanning the whole inventory in sort comparisons. Equipped pieces remain clearly labelled; detail and hover inspection remain available.
+
+The player-facing communication label is now Чаты. Every message shows its author's name, including the player's own messages. Names still open profiles. Hover styling is inline; keyboard focus remains visible. Replies have a draft preview/cancel action, an escaped quote, and navigation to an original message already loaded in history. Unloaded originals explain how to load older history. Replies retain thread-specific drafts. Repeated sends use the same request ID for the same text/reply target.
+
+Chat storage
+Migration 007 adds a nullable reply target and a server-created quote snapshot to chat_messages. A reply can reference only a visible message from the exact same public channel or private pair, in the same world. Private-message IDs cannot be used to expose their text elsewhere. Idempotent retries also verify the reply target. Quote snapshots avoid per-message joins during history reads and preserve context after reconnects. Existing messages remain valid. File development storage uses the same rules.
+
+Diamond policy
+1 diamond = US$1 in store value. No diamonds are withdrawable or convertible into cash. Paid and bonus balances remain separate in the authoritative wallets table; bonus credit is spent first. shopStatus and referralStatus explicitly expose withdrawalAllowed=false and withdrawableCents=0. Migration 008 adds the internal diamond_wallet_balances view for every character, distinguishing purchased_cents, bonus_cents and non_withdrawable_cents, with withdrawable_cents fixed at zero. The referral page explains the exchange value and non-withdrawal rule and displays the two source balances. No payout or withdrawal endpoint is introduced.
+
+Navigation cleanup
+Retired collections, storage/materials and capture-speed shortcuts are removed from the main hub. Mining remains inside Business. Gear navigation contains Комплект / Инвентарь / Мастерская; the standalone market retains access to direct trades. Profile tabs contain Персонаж / Империя / Бухгалтерия; Settings and Help live in the main hub. The unfinished clan shortcut is removed from the hub and replaced by Business in the desktop dock; the campaign's clan lesson remains routable. The impossible profile "join clan" prompt now points to goals (or the campaign for a new player).
+
+Rendering and deployment
+The shared theme covers HUD, dock, main menus, inventory/market, profiles, premium, goals, crew, businesses, chat, guides and important dialogs. Short windows fit content; long ones retain bounded scrolling; chat deliberately fills its history space. Desktop centering and mobile safe-area/dock spacing are explicitly handled. Module and stylesheet URLs use build-generated content hashes, preventing stale browser assets from mixing releases. No additional simulation tick or repeating server task is required for the visual refresh.
+
+Recovery
+Backup folder: ../../project-backups/before-visual-refresh-20261115/
+source.zip: verified editable source and configuration archive.
+database.dump: PostgreSQL custom-format dump.
+Docker image: street-empire:before-visual-refresh-20261115 (complete deployed runtime and static map/art assets).
+RESTORE.txt describes what each artifact contains. Player data is preserved.
+
+Validation artifacts
+qa-artifacts/visual-refresh/: baseline and final screenshots, menu/dialog scripts, validation.json, browser logs, unit and foundation test logs. The tests include conversation isolation, retry integrity, file/SQL reloads, paid/bonus balance persistence and non-withdrawal policy, inventory sorting and ring-slot vacancies. Browser checks cover mobile/desktop, day/night, menu overflow, key-text contrast, sender hover/names, replies and authenticated reloads. Real chat sends are confined to the isolated test world.
+
+Final verification
+312 regression tests passed in the deployment image; the optional PostgreSQL case was run separately and all four focused tests passed. The two foundation suites passed. Browser coverage included 95 menu visits, a final 25 key-screen recheck, additional Empire/wardrobe/energy/help checks, and eight item/premium/profile/combat dialog views. Live checks passed at 390px/light, 1280px/dark and 320px/dark with session reloads. Public source hashes match the release. Database verification found 20 characters, no invalid diamond splits, all withdrawal balances zero, and both reply columns installed. Expected WebKit canceled-request diagnostics during deliberate reloads are recorded separately from errors during active use. The local QA server and temporary PostgreSQL/test containers were removed.

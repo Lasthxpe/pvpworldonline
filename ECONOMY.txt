@@ -1,0 +1,21 @@
+LOCAL ECONOMY - IMPLEMENTED 2026-11-13
+
+Open the diamond balance or Menu > Shop on mobile and desktop.
+The stable localhost:8770 links and existing save remain unchanged.
+Play.cmd starts ECONOMY_TEST_MODE=1. The host can claim 200 TEST diamonds per account per UTC day. These are not real deposits or withdrawable funds. LAN clients cannot invoke the host-only test-credit route.
+
+1 diamond equals $1 of purchase value. Balances and prices are stored as integer cents. Purchases are validated by the server, recorded persistently and deduplicated by request ID. There is no payment provider, public top-up endpoint, real checkout, or cash-out.
+
+Premium: +50% capture speed, +25% gear drop chance, +25% house income, +100 storage, 60 gear listings, optional house auto-collection every 30 seconds while the server runs.
+24-hour boost: +100% capture speed and +75% gear drop chance. Together with Premium: x2.5 capture and x2 gear drops. Repeat purchases extend duration; they do not multiply strength.
+Crew packages enter a reserve and must be deployed within level/vehicle capacity. Maximum 100 permanent crew including reserves. Existing earned milestone unlocks persist.
+Training books advance the existing capture training ranks, up to 10.
+Vehicles retain their level requirements.
+Equipment enters through capture drops and crafting only; the shop does not generate or sell gear. Players trade existing rolled items on the P2P market. Paid upgrade kits replace the cash cost of one upgrade and bind the item. Crafting involving bound contributions preserves binding. Earned gear remains tradable under existing rules.
+Cash upgrade costs, doubling and +5 maximum remain unchanged. Crew hiring retains early prices and uses a gentler late progression curve.
+
+Verification: node --test test.js gear.test.js economy.test.js (113 passing).
+Browser QA used an isolated cloned save on port 8782, including Premium, auto-collection, boost, crew purchase/deployment, upgrade kits at 390x844 and 1280x900.
+
+Not included: production payment integration, battle pass, seasonal economy, paid matchmaking brackets, or a long-term economic simulation. Prices and multipliers are prototype settings in economy-rules.js and need telemetry and playtesting before release.
+

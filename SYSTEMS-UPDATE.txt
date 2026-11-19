@@ -1,0 +1,36 @@
+SYSTEMS UPDATE — 12 November 2026
+
+Implemented in the local/LAN game; existing progress migrated, not reset.
+
+CAPTURE
+Buildings blend gradually from neutral/previous owner color into capturer color. Progress percentage uses the earliest started active job. Existing jobs continue during movement while in radius. Stationary auto-capture remains free. Capture training unlocks at level 5: 10 ranks, +10% speed per rank, cost $500 x next rank squared. Bonuses apply to every capture slot.
+
+PROGRESSION
+Level 1 first capture; 2 garage; 3 crew; 4 deliveries; 5 capture training; 6 bank; 7 weapons; 8 collections; 10 businesses/food; 12 mining; 15 tuning; 20 enemy capture. Vehicle tiers have separate level gates. Server validates commands. New unlocks show guidance and a direct link. Previously owned vehicles remain usable.
+
+MOVEMENT / TIME
+Server updates every 100 ms. Rendered positions and headings interpolate with a 120 ms buffer; moving characters repaint continuously, including on foot. Follow-camera uses interpolated position. Night is 20:00–06:00 UTC. Auto UI theme follows that cycle; manually selected UI theme remains respected.
+
+HUD / MULTIPLAYER
+Persistent bottom-left avatar, cash, level, points, daily placement and connected player count. Profile, ranking and online count open separate pages. Online players sort by level; your own framed card stays above the list with your actual online placement. Daily ranking uses captures during UTC calendar day.
+
+OWNERSHIP / ECONOMY
+Building income is stored per building. Explicit enemy Capture action unlocks at level 20. A successful transfer preserves unclaimed building income, food commission, mining cash and business upgrades. Previous owner's progression does not decrease. Base captured-building income remains $1/hour, with existing upgrades/security modifiers.
+
+MINING — provisional balance
+Build on an owned point at level 12 for $5,000. Rank 1 earns $50/hour; maximum rank 5. Upgrade costs $5,000 x next rank. Accumulation capped at 24 hours; collect from Mining page. Mine transfers with building.
+
+CREW / FOOD
+Shared energy cap 5,000, independent of crew size. With any crew, every completed capture costs 1 energy, including the player's slot. At zero energy the player continues alone. No passive energy regeneration. Old 0–100 energy saves scale to 0–5,000 once.
+Burger: $1,000 restores 10 energy, capped at 5,000; must be within 40 m of the fast-food point. Service works without an owner or business. Food business unlocks at level 10 and costs $5,000; owner receives 10% of each burger sale as unclaimed commission. Prototype uses one designated real-map building as fast food, not a verified restaurant POI. Old energy drinks cannot bypass this food system.
+
+AFK — proposal only
+No payment integration or paid entitlement enabled. Suggested premium feature: automatic routing between free points, with normal capture speed and energy rules. Existing in-zone automatic capture remains free.
+
+VERIFICATION
+37 automated tests passed, including simultaneous capture, movement range, energy exhaustion, migration, ownership cash transfer, mining payouts, burger commission, level gates, UTC boundaries and interpolation. Live browser verified unlock guidance, capture training, food/crew, daily ranking, and own-player pinning below a higher-level online player. No browser console errors observed. High-FPS visual movement was implemented and interpolation unit-tested; no frame-rate benchmark recorded.
+
+RUN
+Open http://localhost:8770/ while server is running. Play.cmd starts the visible server console. Close that console whenever you want to stop. Pre-update source and save backup: backups/systems-update/.
+
+2026-11-14: Old collectible loot (retro, jewellery, treasures, documents, art, tuning trinkets) retired from drops, catalogue, storage and protection payments. Existing copies, worn accessories and home decorations archive once in retiredCollectibles, excluded from client snapshots/storage capacity. Existing collection bonuses and accrued income remain. Collection turn-ins/unlock and Curator goal suspended. Gear, vehicle/weapon parts, scrolls and system materials remain. No free replacement money or boosted gear odds.

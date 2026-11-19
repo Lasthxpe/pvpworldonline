@@ -1,0 +1,27 @@
+AUTOMATIC PVP - IMPLEMENTED 2026-11-13
+
+ENTRY
+Mobile Menu > Сражения; Equipment > More > Сражения; another player's public profile > Автоматический бой. Both players must be online (AI opponents count), outside safe zones and within 120 m. Confirmation shows GS comparison, the actual GS damage multiplier and the consequences; it does not invent a win probability.
+
+FIGHT
+Server-authoritative, 3-second countdown followed by automatic attacks up to 60 seconds. Stats and gear score are frozen at initiation. The client receives only attacks that have already happened, current HP/shield and initial stats; future rolls and winner are private. Disconnecting does not cancel a battle. Pending fights persist and settle after restart, once only.
+
+Revised model: base hit chance 97% plus accuracy minus evasion, clamped 20-99%; attack damage variation +/-5%; GS multiplier 1 + 0.5 * (own GS - enemy GS)/(own GS + enemy GS), treating two zero scores as multiplier 1. Defense multiplier 100/(100 + defense*(1-penetration)). Actual equipment crit, crit damage, resistance, attack speed, penetration, shield and lifesteal apply. Equal-time attacks resolve together before healing. Dead fighters cannot be revived by lifesteal. Double knockouts and 60-second timeouts draw.
+
+Movement, quick travel, capture and loadout/progression changes are suspended during combat. Capture progress resumes after the fight and is revalidated against current ownership/protection/range. Passive house income keeps accruing. Economic/capture utility stats do not become combat damage. AI participants pause decisions during combat.
+
+OUTCOME
+No gear, cash or house ownership is taken. Winner/loser counters are recorded; defeated player receives 60 seconds before another fight is allowed. HP recovers through the existing out-of-combat recovery stat. Surrender immediately records a loss. This is an initial 1v1 PvP implementation; automatic house transfers, group combat, ranked matchmaking and PvP rewards are not included.
+
+UI
+Responsive live health/shield bars, crit/miss/damage feedback, battle timer, minimize/restore dock, surrender confirmation, per-player result, totals, stat comparison and full attack log. Reduced-motion settings are respected. Latest report is accessible from the battle roster.
+
+VALIDATION
+node --test test.js gear.test.js economy.test.js combat.test.js
+Combat tests cover math, GS, seeded upset frequency, simultaneous knockouts, shielding/lifesteal, safe zones/range/online checks, capture/movement/stat locks, private snapshots, persistence, exactly-once settlement, surrender and recovery. UI checked in isolated two-session QA with mobile and desktop layouts; main character and world were not used for combat QA.
+
+FUTURE MAP EXPANSION - USER DECISION (2026-11-13)
+When Italy is added to the map, use the Colosseum in Rome as an arena area.
+
+Guard update (2026-11-13): Combat now resolves live on the server instead of pre-rolling the outcome. Every fifth attack is heavy (1.5x damage). Guard lasts 1 second, has an 8-second cooldown, and reduces heavy damage by 50%, or 75% when activated in the final 0.3 seconds before impact. Normal attacks are unaffected. The blue Guard control and heavy warning work on mobile and desktop. Bots can react imperfectly. Guard timing and cooldown persist across reconnects.
+Weapon balance: base GS common 25 / uncommon 50 / rare 75 / epic 100. Upgrade GS remains +1/+2/+5/+10 per level. Weapon attack and crit range endpoints are 30% above the shared ranges; crit still needs to roll as an attribute. Existing inventory and escrow weapon rolls migrate once, retaining IDs, upgrade levels and roll quality.

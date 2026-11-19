@@ -1,0 +1,82 @@
+GEAR SYSTEM — FIRST IMPLEMENTATION
+
+Access: Profile > Character; Mobile Menu > Equipment; or Equipment above Storage/Market/Wardrobe.
+11 slots: weapon, armor, gloves, two rings, helmet/mask, boots, backpack, chain/tag, watch, gadget.
+Existing characters, legacy inventory and sessions are preserved. New gear starts empty and drops prospectively.
+
+RARITY AND UPGRADES
+common: 2 stats; 1.00000% per capture; 10 GS + 1/upgrade; +1 costs $5000, doubling through +5. Fence base $10.
+uncommon: 2 stats; 0.07500% per capture; 20 GS + 2/upgrade; +1 costs $25000, doubling through +5. Fence base $30.
+rare: 3 stats; 0.00250% per capture; 50 GS + 5/upgrade; +1 costs $100000, doubling through +5. Fence base $100.
+epic: 4 stats; 0.00025% per capture; 100 GS + 10/upgrade; +1 costs $1000000, doubling through +5. Fence base $300.
+
+Each item: guaranteed category signature plus unique random stats from its category pool. Signature stats can appear as secondary stats in other appropriate categories. Five guaranteed upgrades. Current value = rolled start + (maximum - start) * upgrade/5. At +5 every stat reaches maximum. Fixed +1 crew stays +1. Maximum equipped GS: 1650. GS ignores stats, roll quality, vehicles, skins, crew and passives.
+
+CRAFTING
+10 unique matching category/rarity items -> next rarity, fresh random rolls, +0. Guaranteed success, no fee. Equipped/locked ingredients rejected. Automatic selection uses +0 only; upgraded ingredients can be manually selected and require confirmation. No promotion above Epic.
+
+DROPS
+One mutually exclusive roll per completed capture, both neutral and hostile. A point has a persisted 24-hour equipment reward cooldown shared across all players, even on failed rolls. Loot chance multiplies all rates; rarity chance multiplies non-Common rates. Categories are uniformly distributed. Gear never stacks and does not use the old collectible storage capacity.
+
+ECONOMY
+Gear stays transferable even at +5. Optional manual lock prevents disposal. Fence adds 10% of base value per upgrade: Common +2 = $12. Market escrows gear; buying transfers money and the same item atomically. Cancellation returns the item. Direct offers transfer for a set price, or $0 gift, only after recipient acceptance. Sender can cancel and recipient can reject. Limits: 30 listings and 20 outgoing offers per player. No market tax. UI request receipts prevent duplicate billing.
+
+UTILITY
+Equipped gear affects capture duration/radius, movement, point income, energy capacity, food recovery, energy-saving chance, capture XP, and equipment drop rates. Fixed crew bonus supplies virtual helpers above normal capacity without hiring permanent members or unlocking crew milestones. Upkeep reduction does not roll because wages remain deferred. Legacy items are preserved separately. AI equips its naturally earned gear through the normal command rules.
+
+COMBAT
+Start from Equipment > Battles or another player profile. Automatic server-side attacks, 120m range, safe-zone protection. 20s combat lock; loser 60s recovery lock. No item/cash losses or rewards. At most 60s/240 attacks.
+Base: 100 attack, 50 defense, 1000 HP, 1 attack/s, 90% hit, 5% crit, 150% critical damage, 1% HP/s recovery outside combat. Readiness crew passive contributes to attack/HP without contributing GS.
+Hit chance = clamp(90% + accuracy - evasion,65%,98%). Crit chance = max(0,crit - resistance). Damage = attack*100/(100+defense*(1-penetration))*random(.95,1.05), multiplied on critical by max(1,critical damage - critical defense). Shield absorbs first; lifesteal heals actual HP damage. Initiative ties random. Timeout winner uses remaining HP fraction. Exact ties random.
+Caps: crit 50%, evasion 30%, penetration 50%, bonus attack speed 60%, lifesteal 10%, shields 30% HP, crit resistance 40%, critical defense 50%. Equipment and upgrades cannot change during combat lock. Health persists and recovers outside combat.
+
+CATEGORY POOLS
+Оружие: signature Атака; secondary Крит. шанс, Крит. урон, Точность, Пробивание защиты, Скорость атаки, Вампиризм, Скорость захвата, Радиус захвата, Доп. наёмник.
+Броня: signature Защита; secondary Здоровье, Сопротивление криту, Защита от крит. урона, Точность, Уклонение, Скорость атаки, Вампиризм, Восстановление вне боя, Щит в начале боя, Скорость захвата, Радиус захвата, Запас энергии, Опыт за захват.
+Перчатки: signature Скорость захвата; secondary Радиус захвата, Доход точек, Доп. наёмник, Запас энергии, Шанс сохранить энергию, Шанс находки снаряжения, Шанс высокого качества, Опыт за захват.
+Кольцо: signature Здоровье; secondary Атака, Защита, Крит. шанс, Крит. урон, Точность, Пробивание защиты, Скорость атаки, Вампиризм, Уклонение, Скорость захвата, Скорость передвижения.
+Шлем / маска: signature Сопротивление криту; secondary Защита, Здоровье, Защита от крит. урона, Точность, Уклонение, Щит в начале боя, Радиус захвата, Опыт за захват.
+Ботинки: signature Скорость передвижения; secondary Защита, Здоровье, Уклонение, Сопротивление криту, Восстановление вне боя, Шанс сохранить энергию, Скорость захвата.
+Рюкзак: signature Запас энергии; secondary Здоровье, Защита, Энергия от еды, Шанс сохранить энергию, Шанс находки снаряжения, Опыт за захват, Доход точек.
+Цепь / жетон: signature Защита; secondary Атака, Здоровье, Крит. урон, Защита от крит. урона, Вампиризм, Щит в начале боя, Доход точек, Опыт за захват.
+Часы: signature Скорость атаки; secondary Точность, Крит. шанс, Уклонение, Скорость захвата, Шанс сохранить энергию, Шанс находки снаряжения, Шанс высокого качества, Опыт за захват.
+Гаджет: signature Радиус захвата; secondary Точность, Пробивание защиты, Щит в начале боя, Скорость захвата, Запас энергии, Шанс сохранить энергию, Шанс находки снаряжения, Шанс высокого качества, Доход точек.
+
+STAT RANGES (Common / Uncommon / Rare / Epic)
+Атака (attack): 3–6 / 7–11 / 12–18 / 20–28
+Защита (defense): 3–6 / 7–11 / 12–18 / 20–28
+Здоровье (health): 20–40 / 45–70 / 80–120 / 140–200
+Крит. шанс (crit): 0.3–0.6% / 0.7–1.1% / 1.2–1.8% / 2–3%
+Крит. урон (critDamage): 1–2% / 2.5–4% / 5–7% / 8–12%
+Сопротивление криту (critResist): 0.3–0.6% / 0.7–1.1% / 1.2–1.8% / 2–3%
+Защита от крит. урона (critDefense): 1–2% / 2.5–4% / 5–7% / 8–12%
+Точность (accuracy): 0.3–0.6% / 0.7–1.1% / 1.2–1.8% / 2–3%
+Уклонение (evasion): 0.3–0.6% / 0.7–1.1% / 1.2–1.8% / 2–3%
+Пробивание защиты (penetration): 0.5–1% / 1.2–2% / 2.5–4% / 4.5–6%
+Скорость атаки (attackSpeed): 0.5–1% / 1.2–2% / 2.5–4% / 4.5–6%
+Вампиризм (lifesteal): 0.1–0.2% / 0.25–0.4% / 0.5–0.7% / 0.8–1%
+Восстановление вне боя (recovery): 0.05–0.1% HP/с / 0.12–0.2% HP/с / 0.25–0.35% HP/с / 0.4–0.5% HP/с
+Щит в начале боя (shield): 0.5–1% HP / 1.2–2% HP / 2.5–4% HP / 4.5–6% HP
+Скорость захвата (captureSpeed): 1–3% / 4–6% / 7–9% / 10–15%
+Радиус захвата (radius): 0.5–1 м / 1.2–2 м / 2.5–3.5 м / 4–5 м
+Доход точек (income): 0.3–0.7% / 0.8–1.3% / 1.5–2.5% / 3–4%
+Доп. наёмник (crew): 1–1 / 1–1 / 1–1 / 1–1
+Запас энергии (energy): 20–50 / 60–100 / 120–180 / 200–300
+Шанс сохранить энергию (efficiency): 0.3–0.7% / 0.8–1.3% / 1.5–2.5% / 3–4%
+Энергия от еды (food): 1–2% / 2.5–4% / 5–7% / 8–10%
+Шанс находки снаряжения (loot): 0.5–1% / 1.2–2% / 2.5–4% / 4.5–6%
+Шанс высокого качества (rarity): 0.5–1% / 1.2–2% / 2.5–4% / 4.5–6%
+Опыт за захват (experience): 0.5–1% / 1.2–2% / 2.5–4% / 4.5–6%
+Скорость передвижения (movement): 0.5–1% / 1.2–2% / 2.5–4% / 4.5–6%
+
+Validation: 100 tests passed (node --test test.js gear.test.js). Mobile 390x844 and desktop 1280x900 inspected, all six mobile equipment sections have no horizontal overflow. QA uses separate rmr-gear-qa.json save.
+
+EQUIPMENT INTERFACE REDESIGN
+Mobile-first loadout, illustrated inventory tiles and a separate workshop.
+Select an item to open a centered, keyboard-accessible detail dialog.
+Equipping compares against the target slot; rings allow choosing either slot.
+Upgrading shows exact cost and current/next stats before spending money.
+Market, direct offers and combat are available through the overflow menu.
+Selling to the fence and consuming crafting materials require explicit confirmation.
+Loadout prioritizes six bonuses, with remaining stats available on expansion.
+Gameplay balance, player sessions and saved gear are unchanged by this UI revision.

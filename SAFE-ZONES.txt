@@ -1,0 +1,22 @@
+Safe zones — first playable hub
+
+Fixed hub: Тихий квартал, Tel Aviv, [34.7707, 32.0682], radius 90 m.
+Geometry and rules: safe-zones.js. Shared by the server and both clients.
+
+Neutral capture, income, collection, food, and existing business systems continue.
+Enemy capture is blocked when either the actor or target lies inside the hub.
+Checks run on job assignment, ongoing jobs, manual raid commands, and completion.
+Homes and city protection retain their existing rules. Ownership is never reset.
+
+Map: teal fill and dashed border, hub label, temporary entry/exit notices.
+No persistent zone-status badges. Rules are in the map More menu and offer
+ordinary movement to the hub (no teleport), on both mobile and desktop.
+
+Combat integration contract: canFight / markCombat in safe-zones.js.
+Future damage handlers must call canFight before damage and markCombat after
+a successful hit. Both participants receive a 20-second lock. Entering the hub
+while locked does not grant immunity until expiry. Rejected hits do not refresh it.
+There is no new combat or quick-travel system in this patch.
+
+Verified: 79 tests; mobile 390x844 preview and desktop browser; no console errors.
+Backup before server restart: backups/before-safe-zones.json.

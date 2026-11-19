@@ -1,0 +1,8 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';
+const code=['server.js','engine.js','sync-protocol.js','backend/runtime.js','backend/store.js','backend/config.js','backend/interest.js','backend/metrics.js','backend/territory-overview.js','backend/broadcast.js','backend/snapshot-food.js','assets/state-fragments.js','ai-players.js','world-systems.js','capture-geometry.js','gear-rules.js','economy-rules.js','backend/world-loader.js','backend/world-stream.js','assets/territory-grid.js','package.json'];
+const hashes={};for(const file of code)hashes[file]=fs.existsSync('/app/'+file)?crypto.createHash('sha256').update(fs.readFileSync('/app/'+file)).digest('hex'):null;
+const files=new Set();function walk(p){if(!fs.existsSync(p))return;if(fs.statSync(p).isDirectory()){for(const name of fs.readdirSync(p))walk(path.join(p,name));}else files.add(p);}
+for(const p of ['buildings.js','roads-network.json','roads.json','assets/country','assets/contested'])walk('/app/'+p);
+const {contestedZones}=await import('/app/assets/contested-world.js');for(const z of contestedZones){walk('/app'+z.dataUrl);walk('/app'+z.networkUrl);}
+const digest=crypto.createHash('sha256');let bytes=0;for(const file of [...files].sort()){const hash=crypto.createHash('sha256');for await(const chunk of fs.createReadStream(file))hash.update(chunk);digest.update(file.slice(5)+'\0'+hash.digest('hex')+'\n');bytes+=fs.statSync(file).size;}
+console.log(JSON.stringify({node:process.version,versions:process.versions,code:hashes,geography:{files:files.size,bytes,sha256:digest.digest('hex')}}));

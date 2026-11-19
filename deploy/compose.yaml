@@ -1,0 +1,91 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mapwars
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+      POSTGRES_USER: mapwars
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U mapwars -d mapwars"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  game:
+    build: ..
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    environment:
+      NODE_ENV: production
+      COMMERCE_PRESENTATION_EXPERIMENT: ${COMMERCE_PRESENTATION_EXPERIMENT:-0}
+      PUBLIC_ORIGIN: https://${DOMAIN:-mapwars.life}
+      DATABASE_URL: postgresql://mapwars:${POSTGRES_PASSWORD}@db:5432/mapwars
+      WORLD_ID: ${WORLD_ID:-sandbox}
+      TRUST_PROXY: '1'
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-pvpworldonlinebot}
+      TELEGRAM_CHANNEL: ${TELEGRAM_CHANNEL:-@pvpworldonline}
+      NOWPAYMENTS_ENABLED: ${NOWPAYMENTS_ENABLED:-0}
+      NOWPAYMENTS_MODE: ${NOWPAYMENTS_MODE:-live}
+      NOWPAYMENTS_API_KEY: ${NOWPAYMENTS_API_KEY:-}
+      NOWPAYMENTS_IPN_SECRET: ${NOWPAYMENTS_IPN_SECRET:-}
+      AI_PLAYERS: ${AI_PLAYERS:-5}
+      MAX_CONNECTIONS: ${MAX_CONNECTIONS:-500}
+      WORLD_CACHE_DIR: /app/data/world-tiles-v1
+      US_BUILDING_REPAIR_PLAN_FILE: ${US_BUILDING_REPAIR_PLAN_FILE:-}
+    volumes:
+      - world-tile-cache:/app/data/world-tiles-v1
+      - ../data/private/repairs:/run/pvpworld-repairs:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - '8770'
+  backups:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    environment:
+      PGHOST: db
+      PGUSER: mapwars
+      PGDATABASE: mapwars
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - ./backups:/backups
+      - ./backup-loop.sh:/opt/backup-loop.sh:ro
+    entrypoint: ["sh", "/opt/backup-loop.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-mapwars.life}
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - game
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:
+  world-tile-cache:

@@ -1,0 +1,5 @@
+{$DOMAIN:mapwars.life} {
+    encode zstd gzip
+    reverse_proxy game:8770
+    header Strict-Transport-Security "max-age=31536000"
+}

@@ -1,0 +1,1627 @@
+{
+  "source": "https://play.rmr.global",
+  "savedClient": "external:RMR_SAVED_CLIENT_DIR",
+  "date": "2026-11-12T19:29:14.104Z",
+  "assets": [
+    {
+      "kind": "model",
+      "id": "brabus",
+      "url": "https://play.rmr.global/models/brabus.glb?h=475b028a29",
+      "file": "models/brabus.glb",
+      "bytes": 403180,
+      "sha256": "a448924f07fdddc1d24f1a7b9b82b649084ce9903284946ae999fef76aaacef0",
+      "local": "/assets/rmr/models/brabus.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "camry",
+      "url": "https://play.rmr.global/models/camry.glb?h=f7c5e60dac",
+      "file": "models/camry.glb",
+      "bytes": 214184,
+      "sha256": "a30a6aa3f5ab348a87397eea4646dee1c70f08fa8d317f20098a8076bbd6141d",
+      "local": "/assets/rmr/models/camry.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "cash",
+      "url": "https://play.rmr.global/models/cash.glb?h=89c4091dae",
+      "file": "models/cash.glb",
+      "bytes": 31460,
+      "sha256": "760b68fdd9b5a49cfff7afcca513d60826b5abd9ee0fdf1656b1f34c80f75bc0",
+      "local": "/assets/rmr/models/cash.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "crypto_farm",
+      "url": "https://play.rmr.global/models/crypto_farm.glb?h=9bbb10d63d",
+      "file": "models/crypto_farm.glb",
+      "bytes": 119688,
+      "sha256": "c5ee6b913ed9cf227ce130ddf0734c691b87d911ff1d478b5c7eaff94abbff05",
+      "local": "/assets/rmr/models/crypto_farm.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "drodster",
+      "url": "https://play.rmr.global/models/drodster.glb?h=9a5537705c",
+      "file": "models/drodster.glb",
+      "bytes": 392148,
+      "sha256": "e4633065d5e4ddfce3078147fd78a51c8cda5b13e73896da58eca28a950b3a09",
+      "local": "/assets/rmr/models/drodster.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "fac_arms",
+      "url": "https://play.rmr.global/models/fac_arms.glb?h=6efe5807bd",
+      "file": "models/fac_arms.glb",
+      "bytes": 315000,
+      "sha256": "337ece8a90abcb4c184f39f63f3b1efed59a9eb83d66ffb42570fe2e79cba297",
+      "local": "/assets/rmr/models/fac_arms.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "fac_crystal",
+      "url": "https://play.rmr.global/models/fac_crystal.glb?h=3505f1d556",
+      "file": "models/fac_crystal.glb",
+      "bytes": 373880,
+      "sha256": "1a0de17da61cf0fa4800ebb6a9fcfc83c7cdc1e154b9b83b4da3c703cf5dac54",
+      "local": "/assets/rmr/models/fac_crystal.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "fac_foundry",
+      "url": "https://play.rmr.global/models/fac_foundry.glb?h=ed9ce7867b",
+      "file": "models/fac_foundry.glb",
+      "bytes": 257148,
+      "sha256": "a31a10c6bdb6254d7cebffcd392b397b0b450162c250a5dd1f0e5b5d6086f20e",
+      "local": "/assets/rmr/models/fac_foundry.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "fac_jewel",
+      "url": "https://play.rmr.global/models/fac_jewel.glb?h=7e18179d7a",
+      "file": "models/fac_jewel.glb",
+      "bytes": 415660,
+      "sha256": "2a657e522d1a0c4be9ae48c5091266023d67fec5b5f4e6601d332d0ff60eaa8b",
+      "local": "/assets/rmr/models/fac_jewel.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "foot",
+      "url": "https://play.rmr.global/models/foot.glb?h=135f55e083",
+      "file": "models/foot.glb",
+      "bytes": 42768,
+      "sha256": "4fbc8e665ffa3d37383d50b679254b7310b7c862767e048fbf569addb9bfa188",
+      "local": "/assets/rmr/models/foot.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "foot_shirt",
+      "url": "https://play.rmr.global/models/foot_shirt.glb?h=38fd98ea5d",
+      "file": "models/foot_shirt.glb",
+      "bytes": 67064,
+      "sha256": "b90c8a442ed856f3bbb239077f0b62c215c58abbe7a94a0ee013a0e3587031e3",
+      "local": "/assets/rmr/models/foot_shirt.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "g63",
+      "url": "https://play.rmr.global/models/g63.glb?h=be89ffb827",
+      "file": "models/g63.glb",
+      "bytes": 616316,
+      "sha256": "9f335ccba6f7bbcfdb72fce9deb76017f6d9bc4fdd58988ee4e28c72bd4da577",
+      "local": "/assets/rmr/models/g63.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "gt9rs",
+      "url": "https://play.rmr.global/models/gt9rs.glb?h=84285af246",
+      "file": "models/gt9rs.glb",
+      "bytes": 502576,
+      "sha256": "35ccef6c86f27abd8da952651b925894d188d0539a733bc66ff0a4c0d876ab2b",
+      "local": "/assets/rmr/models/gt9rs.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "guard",
+      "url": "https://play.rmr.global/models/guard.glb?h=e0e3d6ddde",
+      "file": "models/guard.glb",
+      "bytes": 77652,
+      "sha256": "189ae492a02411cd531dad3619d61ea6b1b6ac33b49bf12952d037e55a8904c8",
+      "local": "/assets/rmr/models/guard.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "heli",
+      "url": "https://play.rmr.global/models/heli.glb?h=f5792d0dce",
+      "file": "models/heli.glb",
+      "bytes": 198816,
+      "sha256": "0096c2893d9d052dc4ed23b86acc858bf7b5872d30d39e755fcae9e916db426d",
+      "local": "/assets/rmr/models/heli.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/brabus",
+      "url": "https://play.rmr.global/models/hi/brabus.glb?h=065090efd3",
+      "file": "models/hi/brabus.glb",
+      "bytes": 1958772,
+      "sha256": "8bfcd7f92cfda213efdb89ba361666cc6757c4b5f7c341738c5815e5424d788d",
+      "local": "/assets/rmr/models/hi/brabus.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/camry",
+      "url": "https://play.rmr.global/models/hi/camry.glb?h=7b380e4d1b",
+      "file": "models/hi/camry.glb",
+      "bytes": 527892,
+      "sha256": "9ff6ff2705fd0f006aaf738356e543e9d76957e0bd3b3d8b39aa2ed3154072a1",
+      "local": "/assets/rmr/models/hi/camry.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/drodster",
+      "url": "https://play.rmr.global/models/hi/drodster.glb?h=e624855237",
+      "file": "models/hi/drodster.glb",
+      "bytes": 850280,
+      "sha256": "d5b41ca28416bff5f4d90cb7469a3d8ce481c034d6ad91d1e7af315e4159436f",
+      "local": "/assets/rmr/models/hi/drodster.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/g63",
+      "url": "https://play.rmr.global/models/hi/g63.glb?h=356195205d",
+      "file": "models/hi/g63.glb",
+      "bytes": 2556936,
+      "sha256": "32c9c1e28b574378e9b64a0c99b32773f348779a6e9af32f56adabdc08c5d10b",
+      "local": "/assets/rmr/models/hi/g63.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/gt9rs",
+      "url": "https://play.rmr.global/models/hi/gt9rs.glb?h=c5ba71f9b8",
+      "file": "models/hi/gt9rs.glb",
+      "bytes": 1977224,
+      "sha256": "afe2b1793e6ed0d329eec139173e4ed24124e33791549716ac49a9138f18b4f5",
+      "local": "/assets/rmr/models/hi/gt9rs.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/heli",
+      "url": "https://play.rmr.global/models/hi/heli.glb?h=50fe50c2fc",
+      "file": "models/hi/heli.glb",
+      "bytes": 479384,
+      "sha256": "171e677cf751cc553d91b1cf95be17e7c816c1ba51501df20dc916f80e1437e2",
+      "local": "/assets/rmr/models/hi/heli.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/jet",
+      "url": "https://play.rmr.global/models/hi/jet.glb?h=9074495906",
+      "file": "models/hi/jet.glb",
+      "bytes": 717760,
+      "sha256": "10ee689ad0665d995e49f6b9fa6d32d04876d2ea442b6bd9b9c2d080152a5089",
+      "local": "/assets/rmr/models/hi/jet.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/phantom",
+      "url": "https://play.rmr.global/models/hi/phantom.glb?h=eb6cbd2ceb",
+      "file": "models/hi/phantom.glb",
+      "bytes": 2122592,
+      "sha256": "c3f647c7776e8f21f0eabb9d50ec586a1f6b63a8261dd46b8356b04dfbb8a296",
+      "local": "/assets/rmr/models/hi/phantom.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/prius",
+      "url": "https://play.rmr.global/models/hi/prius.glb?h=e39ee2facb",
+      "file": "models/hi/prius.glb",
+      "bytes": 579632,
+      "sha256": "69ea9d83d533da89d56d6f1e59f9e5bc3cde38c1e7230b692460b6b730d8175f",
+      "local": "/assets/rmr/models/hi/prius.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/rocket",
+      "url": "https://play.rmr.global/models/hi/rocket.glb?h=2d2a3af070",
+      "file": "models/hi/rocket.glb",
+      "bytes": 343136,
+      "sha256": "170e8d955530fce28916d565310c18025a040d188cff71287fc3b7fa9f0161f7",
+      "local": "/assets/rmr/models/hi/rocket.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "hi/tesla",
+      "url": "https://play.rmr.global/models/hi/tesla.glb?h=ea7c4a35a8",
+      "file": "models/hi/tesla.glb",
+      "bytes": 1911512,
+      "sha256": "18b68f38398f487ba18b4d2fe1c09755a6ebec6d404ae8ec7b263dd3926f6ab3",
+      "local": "/assets/rmr/models/hi/tesla.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "jet",
+      "url": "https://play.rmr.global/models/jet.glb?h=0205a4e39a",
+      "file": "models/jet.glb",
+      "bytes": 113620,
+      "sha256": "22c669ed81d780806d2a4476538ac18217003af2f63909de6b7ed54b08b503fc",
+      "local": "/assets/rmr/models/jet.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "octagon",
+      "url": "https://play.rmr.global/models/octagon.glb?h=2b17536a43",
+      "file": "models/octagon.glb",
+      "bytes": 196500,
+      "sha256": "6ea93f544afab473878788966618e35dd184c8ddf871bb1d2528e96f461c9f52",
+      "local": "/assets/rmr/models/octagon.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "oil_factory",
+      "url": "https://play.rmr.global/models/oil_factory.glb?h=2005a52b27",
+      "file": "models/oil_factory.glb",
+      "bytes": 34448,
+      "sha256": "f50b8cc791e6563c0c62034282227d2737a4a105e91517df38bfbda8aa9de827",
+      "local": "/assets/rmr/models/oil_factory.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "oil_pump",
+      "url": "https://play.rmr.global/models/oil_pump.glb?h=1a7a593993",
+      "file": "models/oil_pump.glb",
+      "bytes": 159592,
+      "sha256": "56b9c762437be8fd6e1c3899d30674590fe216fbea65c69f1b134bb715c7df28",
+      "local": "/assets/rmr/models/oil_pump.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "phantom",
+      "url": "https://play.rmr.global/models/phantom.glb?h=a6039bf50a",
+      "file": "models/phantom.glb",
+      "bytes": 748388,
+      "sha256": "6571e57ad451b6255ef9384819b785c224b729e40576a620c32ac03fb8b8025b",
+      "local": "/assets/rmr/models/phantom.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "police",
+      "url": "https://play.rmr.global/models/police.glb?h=f9b334f4c6",
+      "file": "models/police.glb",
+      "bytes": 12792,
+      "sha256": "22b1316e2d542558d3dc9fb649721e355e169c217993b82e9b6ca637f6baac98",
+      "local": "/assets/rmr/models/police.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "prius",
+      "url": "https://play.rmr.global/models/prius.glb?h=9de5ab9bb6",
+      "file": "models/prius.glb",
+      "bytes": 393444,
+      "sha256": "ce920a2b6bb75ebf325c9fd21122462b8fa4db2a3360bf917b7c59690edd8ffc",
+      "local": "/assets/rmr/models/prius.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "pumpkin",
+      "url": "https://play.rmr.global/models/pumpkin.glb?h=d3bc6c1b26",
+      "file": "models/pumpkin.glb",
+      "bytes": 151368,
+      "sha256": "bf8c24fed55133f1da23e6bf5a853e8435a2bc0ee1a4c6ab63d7cf003640c5ca",
+      "local": "/assets/rmr/models/pumpkin.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "rocket",
+      "url": "https://play.rmr.global/models/rocket.glb?h=74648713ac",
+      "file": "models/rocket.glb",
+      "bytes": 70844,
+      "sha256": "e01b0403cacbca16f3c5c7bfc2d3f751b8283df174b80380fff862e9d8efc437",
+      "local": "/assets/rmr/models/rocket.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_bender",
+      "url": "https://play.rmr.global/models/sk_bender.glb?h=5a886105e5",
+      "file": "models/sk_bender.glb",
+      "bytes": 50016,
+      "sha256": "aafed8b7452f86f2bb8026685b9573ad6aac6a9d656354b930006ff3d50b561e",
+      "local": "/assets/rmr/models/sk_bender.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_boss",
+      "url": "https://play.rmr.global/models/sk_boss.glb?h=9f90be94f8",
+      "file": "models/sk_boss.glb",
+      "bytes": 618888,
+      "sha256": "41f1765c0ca844b14e3beb0413046447db21e839167118d770ca22f6e379e105",
+      "local": "/assets/rmr/models/sk_boss.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_cap",
+      "url": "https://play.rmr.global/models/sk_cap.glb?h=280264c04a",
+      "file": "models/sk_cap.glb",
+      "bytes": 84860,
+      "sha256": "2fdafd2a198ae3d992c1cd2f5494ad5cb9c377d3cf0ae2e08f767b0fb6ba63eb",
+      "local": "/assets/rmr/models/sk_cap.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_cube",
+      "url": "https://play.rmr.global/models/sk_cube.glb?h=1147d6caa7",
+      "file": "models/sk_cube.glb",
+      "bytes": 30516,
+      "sha256": "c2a078cc643405f28c69c448253208d1109782590694e34159162af0b6ec0aab",
+      "local": "/assets/rmr/models/sk_cube.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_diva",
+      "url": "https://play.rmr.global/models/sk_diva.glb?h=e2370a25f8",
+      "file": "models/sk_diva.glb",
+      "bytes": 1669792,
+      "sha256": "9a086bed6405c0eadc886899efa3bb801af4283d488ba51e4e54adba7760f7a7",
+      "local": "/assets/rmr/models/sk_diva.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_doll",
+      "url": "https://play.rmr.global/models/sk_doll.glb?h=978f897234",
+      "file": "models/sk_doll.glb",
+      "bytes": 608996,
+      "sha256": "ad911ec755b9836bdfe104c29eaa062c42595b6444e4d408c9d827e45f27a7af",
+      "local": "/assets/rmr/models/sk_doll.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_elon",
+      "url": "https://play.rmr.global/models/sk_elon.glb?h=9f90be94f8",
+      "file": "models/sk_elon.glb",
+      "bytes": 618888,
+      "sha256": "41f1765c0ca844b14e3beb0413046447db21e839167118d770ca22f6e379e105",
+      "local": "/assets/rmr/models/sk_elon.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_marilyn",
+      "url": "https://play.rmr.global/models/sk_marilyn.glb?h=e2370a25f8",
+      "file": "models/sk_marilyn.glb",
+      "bytes": 1669792,
+      "sha256": "9a086bed6405c0eadc886899efa3bb801af4283d488ba51e4e54adba7760f7a7",
+      "local": "/assets/rmr/models/sk_marilyn.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_ogre",
+      "url": "https://play.rmr.global/models/sk_ogre.glb?h=efa97305c1",
+      "file": "models/sk_ogre.glb",
+      "bytes": 140376,
+      "sha256": "c9d686b0885293b63446375d47be310b7f696399878d92111a21012a114c13d3",
+      "local": "/assets/rmr/models/sk_ogre.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_robot",
+      "url": "https://play.rmr.global/models/sk_robot.glb?h=5a886105e5",
+      "file": "models/sk_robot.glb",
+      "bytes": 50016,
+      "sha256": "aafed8b7452f86f2bb8026685b9573ad6aac6a9d656354b930006ff3d50b561e",
+      "local": "/assets/rmr/models/sk_robot.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_shrek",
+      "url": "https://play.rmr.global/models/sk_shrek.glb?h=efa97305c1",
+      "file": "models/sk_shrek.glb",
+      "bytes": 140376,
+      "sha256": "c9d686b0885293b63446375d47be310b7f696399878d92111a21012a114c13d3",
+      "local": "/assets/rmr/models/sk_shrek.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "sk_trump",
+      "url": "https://play.rmr.global/models/sk_trump.glb?h=280264c04a",
+      "file": "models/sk_trump.glb",
+      "bytes": 84860,
+      "sha256": "2fdafd2a198ae3d992c1cd2f5494ad5cb9c377d3cf0ae2e08f767b0fb6ba63eb",
+      "local": "/assets/rmr/models/sk_trump.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "model",
+      "id": "tesla",
+      "url": "https://play.rmr.global/models/tesla.glb?h=8711b2d5ce",
+      "file": "models/tesla.glb",
+      "bytes": 366816,
+      "sha256": "10f861ac33d7a80be9d68a22f15fd48d04e9dde40b465ee99452ee035c49658d",
+      "local": "/assets/rmr/models/tesla.glb",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "pager",
+      "url": "https://play.rmr.global/items/pager.webp",
+      "file": "items/pager.webp",
+      "bytes": 14548,
+      "sha256": "ad41225a0177bf3244496cd7bb514cf05b64a98f413e0f0230649fa86209c420",
+      "local": "/assets/rmr/items/pager.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "vhs",
+      "url": "https://play.rmr.global/items/vhs.webp",
+      "file": "items/vhs.webp",
+      "bytes": 7152,
+      "sha256": "b1ff98ae99f642a3de7dbfbac621edcd9de3ca7126e4ceaa7ef16f7a0b1d1d59",
+      "local": "/assets/rmr/items/vhs.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "walkman",
+      "url": "https://play.rmr.global/items/walkman.webp",
+      "file": "items/walkman.webp",
+      "bytes": 12930,
+      "sha256": "fcbdf1e71c7a59aae7712f316db91ecad1801626f7bc65d67f72c61839a4b901",
+      "local": "/assets/rmr/items/walkman.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "dendy",
+      "url": "https://play.rmr.global/items/dendy.webp",
+      "file": "items/dendy.webp",
+      "bytes": 20224,
+      "sha256": "d26a8f71b3aaf355c7f3cad41b82208908867744cbc0156ccb41f5d90dcb5a5c",
+      "local": "/assets/rmr/items/dendy.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "tetris",
+      "url": "https://play.rmr.global/items/tetris.webp",
+      "file": "items/tetris.webp",
+      "bytes": 8212,
+      "sha256": "1a1ec0947c77d3e6e76b3c9578049a58b8341ec81cb3db88c76363bf8225261c",
+      "local": "/assets/rmr/items/tetris.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "receipt",
+      "url": "https://play.rmr.global/items/receipt.webp",
+      "file": "items/receipt.webp",
+      "bytes": 11218,
+      "sha256": "403a5f3c6df9beb48c78248da73a5dbf184dfab0470f4a26bd72d56362dc54f1",
+      "local": "/assets/rmr/items/receipt.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "silver_spoon",
+      "url": "https://play.rmr.global/items/silver_spoon.webp",
+      "file": "items/silver_spoon.webp",
+      "bytes": 10152,
+      "sha256": "a834803e880782bf7b553b1d2c4ba542b79a604c7d8229937aa53429778b94ef",
+      "local": "/assets/rmr/items/silver_spoon.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "old_coin",
+      "url": "https://play.rmr.global/items/old_coin.webp",
+      "file": "items/old_coin.webp",
+      "bytes": 23140,
+      "sha256": "91a52a9c1f68a9d8e618c859b0e966f3d115e2fe9655a6035f1e013f74efbab7",
+      "local": "/assets/rmr/items/old_coin.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "gold_chain",
+      "url": "https://play.rmr.global/items/gold_chain.webp",
+      "file": "items/gold_chain.webp",
+      "bytes": 21846,
+      "sha256": "bbad3a33dc5f5bedf1a2ac5194b0a7681250730d48466caf4b2159fc1e9473ed",
+      "local": "/assets/rmr/items/gold_chain.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "signet",
+      "url": "https://play.rmr.global/items/signet.webp",
+      "file": "items/signet.webp",
+      "bytes": 20068,
+      "sha256": "d8bd051a91b7f07189649607255fbc82e9a5aa37bca78b1d2978873ff2fc462e",
+      "local": "/assets/rmr/items/signet.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "montana",
+      "url": "https://play.rmr.global/items/montana.webp",
+      "file": "items/montana.webp",
+      "bytes": 18208,
+      "sha256": "55f4c8e1f22070e0fb9d1cf6a425e0d9b6c9f7fca8ef04577836448391d16d72",
+      "local": "/assets/rmr/items/montana.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "icon",
+      "url": "https://play.rmr.global/items/icon.webp",
+      "file": "items/icon.webp",
+      "bytes": 21068,
+      "sha256": "bdeaf3d9032398fde9402c8da9d0fb4cdf6bb6690965f006080cb1a4ce50ace7",
+      "local": "/assets/rmr/items/icon.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "samovar",
+      "url": "https://play.rmr.global/items/samovar.webp",
+      "file": "items/samovar.webp",
+      "bytes": 13750,
+      "sha256": "277b3d14b4e49061b96f860f92df10c95bfc24d642faf5f4dc4b6f4351f40a4c",
+      "local": "/assets/rmr/items/samovar.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "vcr",
+      "url": "https://play.rmr.global/items/vcr.webp",
+      "file": "items/vcr.webp",
+      "bytes": 8634,
+      "sha256": "19bb67f9fdf58ec021928eca50a513676fbfcdcdd8213f8906f062c3f78f8689",
+      "local": "/assets/rmr/items/vcr.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "brick_phone",
+      "url": "https://play.rmr.global/items/brick_phone.webp",
+      "file": "items/brick_phone.webp",
+      "bytes": 8038,
+      "sha256": "d67ab18e7971267683e5fd27e712b3c3b22f9b428793c1928db0eabeae17c542",
+      "local": "/assets/rmr/items/brick_phone.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "chervonets",
+      "url": "https://play.rmr.global/items/chervonets.webp",
+      "file": "items/chervonets.webp",
+      "bytes": 34934,
+      "sha256": "c4df1a5eb5b00c795e252a51a50424f673196e48c8473944a19e114901ca17c2",
+      "local": "/assets/rmr/items/chervonets.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "ledger",
+      "url": "https://play.rmr.global/items/ledger.webp",
+      "file": "items/ledger.webp",
+      "bytes": 13490,
+      "sha256": "4cb28aa0a990284bfccd4987f4a7e45a21532f81ff1a0256825498b1233d6b15",
+      "local": "/assets/rmr/items/ledger.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "bar100",
+      "url": "https://play.rmr.global/items/bar100.webp",
+      "file": "items/bar100.webp",
+      "bytes": 16154,
+      "sha256": "4f4cf7664d08e2ede709dbce498530fe42c69a6378a9e3fbe695ee2f8b6adbf4",
+      "local": "/assets/rmr/items/bar100.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "coin_bag",
+      "url": "https://play.rmr.global/items/coin_bag.webp",
+      "file": "items/coin_bag.webp",
+      "bytes": 7536,
+      "sha256": "e0ce091fab70031931f10fc8d1cf4ac1f785f20702b3b7a7c625c59acbc2862a",
+      "local": "/assets/rmr/items/coin_bag.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "rolex",
+      "url": "https://play.rmr.global/items/roex.webp",
+      "file": "items/rolex.webp",
+      "bytes": 17750,
+      "sha256": "e79a8f76752683226b035c89c50e3592a5fe279e5614f40b8379798e5f57214d",
+      "local": "/assets/rmr/items/rolex.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "diamond_ring",
+      "url": "https://play.rmr.global/items/diamond_ring.webp",
+      "file": "items/diamond_ring.webp",
+      "bytes": 15162,
+      "sha256": "a4f5c791d5dd1cf5eac1b1ed57b88f6e180ba83fca19a23512862bbdb6e16100",
+      "local": "/assets/rmr/items/diamond_ring.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "painting",
+      "url": "https://play.rmr.global/items/painting.webp",
+      "file": "items/painting.webp",
+      "bytes": 11576,
+      "sha256": "fb45bea29ae949bc126191215fcec08619d8b54059a5d336a5003126a454ebb3",
+      "local": "/assets/rmr/items/painting.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "bronze",
+      "url": "https://play.rmr.global/items/bronze.webp",
+      "file": "items/bronze.webp",
+      "bytes": 17826,
+      "sha256": "b4a5c13d7f9fb9114333f47d69e65d0acb5174ad7cb9fc5f20a642334a0b61c4",
+      "local": "/assets/rmr/items/bronze.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "kompromat",
+      "url": "https://play.rmr.global/items/kompromat.webp",
+      "file": "items/kompromat.webp",
+      "bytes": 8264,
+      "sha256": "76d9e1926eca0171501d434d47201bae80d11b8779f6ad72980d18525a200bf6",
+      "local": "/assets/rmr/items/kompromat.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "bar1kg",
+      "url": "https://play.rmr.global/items/bar1kg.webp",
+      "file": "items/bar1kg.webp",
+      "bytes": 9786,
+      "sha256": "68cadc267debc26c5e1bd70dcb03dd5263dc04ec3568979fa187178d37b1641e",
+      "local": "/assets/rmr/items/bar1kg.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "aivazovsky",
+      "url": "https://play.rmr.global/items/aivazovsky.webp",
+      "file": "items/aivazovsky.webp",
+      "bytes": 13178,
+      "sha256": "7640cee60e2ecc5682b29c1d97dbf57e952e698f49b185eeb50ff208a412e12f",
+      "local": "/assets/rmr/items/aivazovsky.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "marble",
+      "url": "https://play.rmr.global/items/marble.webp",
+      "file": "items/marble.webp",
+      "bytes": 8976,
+      "sha256": "26027a59a297c40e80c6df133da5644337d68699775cd8cf86d0438b89cb7418",
+      "local": "/assets/rmr/items/marble.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "tiara",
+      "url": "https://play.rmr.global/items/tiara.webp",
+      "file": "items/tiara.webp",
+      "bytes": 23106,
+      "sha256": "a0e98a40fde77f7a65b1ac284ede3cc475aa5f210dc181789f905d6c97c7b622",
+      "local": "/assets/rmr/items/tiara.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "vault_keys",
+      "url": "https://play.rmr.global/items/vault_keys.webp",
+      "file": "items/vault_keys.webp",
+      "bytes": 10862,
+      "sha256": "3764b533c54bd586ce9a5c8a38b27bb84ecb92fbcb855ef53bddee4ee7bc1e6b",
+      "local": "/assets/rmr/items/vault_keys.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "faberge",
+      "url": "https://play.rmr.global/items/faberge.webp",
+      "file": "items/faberge.webp",
+      "bytes": 23074,
+      "sha256": "0b5fee544e6b4c21878924c899bfa762f90313c06e15f77691020da3cc7a6ee4",
+      "local": "/assets/rmr/items/faberge.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "black_square",
+      "url": "https://play.rmr.global/items/black_square.webp",
+      "file": "items/black_square.webp",
+      "bytes": 8982,
+      "sha256": "845c5bb586481df792f53b9f77ee0bf183f0f2156f65c1700c8bb9a99247193d",
+      "local": "/assets/rmr/items/black_square.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "gold_pallet",
+      "url": "https://play.rmr.global/items/gold_pallet.webp",
+      "file": "items/gold_pallet.webp",
+      "bytes": 20996,
+      "sha256": "1bc30b994f94d1f049596e9bc6ac16ebf11b83c3ed859ab7008e00fe45262949",
+      "local": "/assets/rmr/items/gold_pallet.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "orlov",
+      "url": "https://play.rmr.global/items/orlov.webp",
+      "file": "items/orlov.webp",
+      "bytes": 12700,
+      "sha256": "4d8e0634f4b320d6355799bcf66649a59cd09a395581d95b5b89faebd619d32d",
+      "local": "/assets/rmr/items/orlov.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "obshak_book",
+      "url": "https://play.rmr.global/items/obshak_book.webp",
+      "file": "items/obshak_book.webp",
+      "bytes": 13360,
+      "sha256": "d6165490e1a5ff82b19cd11c0974ee427563eee37093224805d09d8d65ff432e",
+      "local": "/assets/rmr/items/obshak_book.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "t_springs",
+      "url": "https://play.rmr.global/items/t_springs.webp",
+      "file": "items/t_springs.webp",
+      "bytes": 14982,
+      "sha256": "d52a3754ef2cf223e4340bed2823302c17ad3b6a5b37c8a039d894ba49dec0a4",
+      "local": "/assets/rmr/items/t_springs.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "t_exhaust",
+      "url": "https://play.rmr.global/items/t_exhaust.webp",
+      "file": "items/t_exhaust.webp",
+      "bytes": 10334,
+      "sha256": "ba199a5300f1e0c603d247dc28796af0e7a07ef1d59dd9ad572fb41a33e91fe8",
+      "local": "/assets/rmr/items/t_exhaust.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "t_rims22",
+      "url": "https://play.rmr.global/items/t_rims22.webp",
+      "file": "items/t_rims22.webp",
+      "bytes": 20574,
+      "sha256": "a9d597a00dc34ac94c90d751f0c3e755a2fbfab9f4175044086afd9573fe37c8",
+      "local": "/assets/rmr/items/t_rims22.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "t_intercooler",
+      "url": "https://play.rmr.global/items/t_intercooler.webp",
+      "file": "items/t_intercooler.webp",
+      "bytes": 21488,
+      "sha256": "b8d54b45971dcc177a2cc9a445a364f250a919f30a3575ba8390a1ed1a8e073d",
+      "local": "/assets/rmr/items/t_intercooler.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "t_turbo",
+      "url": "https://play.rmr.global/items/t_turbo.webp",
+      "file": "items/t_turbo.webp",
+      "bytes": 19470,
+      "sha256": "db371c0003b603f1fcff9febd1d4778fc4bd570d5fe18898a16e96fec21aa5a1",
+      "local": "/assets/rmr/items/t_turbo.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "t_brakes",
+      "url": "https://play.rmr.global/items/t_brakes.webp",
+      "file": "items/t_brakes.webp",
+      "bytes": 15412,
+      "sha256": "9c4f1fb5a5f0ff9c65f27f696e6078633d9e8de182477110774526a33dc53a75",
+      "local": "/assets/rmr/items/t_brakes.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "t_nitro",
+      "url": "https://play.rmr.global/items/t_nitro.webp",
+      "file": "items/t_nitro.webp",
+      "bytes": 16230,
+      "sha256": "10d2cc36c2ccd437d167ba25d31c42c577bbeea9b629fb3266c72a63269b8b73",
+      "local": "/assets/rmr/items/t_nitro.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "coke_pack",
+      "url": "https://play.rmr.global/items/cocoa_pack.webp",
+      "file": "items/coke_pack.webp",
+      "bytes": 9710,
+      "sha256": "0b0c9956c1824e7ca9de3070f474fee0b2f2232525284574856af6071cb20812",
+      "local": "/assets/rmr/items/coke_pack.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "megaphone",
+      "url": "https://play.rmr.global/items/megaphone.webp",
+      "file": "items/megaphone.webp",
+      "bytes": 10260,
+      "sha256": "0e32426e277dd66efea19929ae759db5731597373890ca2fa97e4998ebb0e0b2",
+      "local": "/assets/rmr/items/megaphone.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mask",
+      "url": "https://play.rmr.global/items/mask.webp",
+      "file": "items/mask.webp",
+      "bytes": 15522,
+      "sha256": "691de8cb066e70006930d4405d1da206375bf3780b11c49f19be9418c009426f",
+      "local": "/assets/rmr/items/mask.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "cold_wallet",
+      "url": "https://play.rmr.global/items/chest.webp",
+      "file": "items/cold_wallet.webp",
+      "bytes": 59738,
+      "sha256": "6f13e242c0c2d579c598bbcfd9b1bbbd351aa864042e9668a6a5f47b0716657a",
+      "local": "/assets/rmr/items/cold_wallet.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "subwoofer",
+      "url": "https://play.rmr.global/items/subwoofer.webp",
+      "file": "items/subwoofer.webp",
+      "bytes": 8404,
+      "sha256": "5ceab0567c11780070891f97becdf5bcd0b8e35aed98a3eca66e1aeb39be2d18",
+      "local": "/assets/rmr/items/subwoofer.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "fr_ice",
+      "url": "https://play.rmr.global/items/fr_ice.webp",
+      "file": "items/fr_ice.webp",
+      "bytes": 5516,
+      "sha256": "53610863c1ba95adf213a56c70cf7ca66b00d46189ab594064f29caf4b1957cd",
+      "local": "/assets/rmr/items/fr_ice.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "fr_berry",
+      "url": "https://play.rmr.global/items/fr_berry.webp",
+      "file": "items/fr_berry.webp",
+      "bytes": 7656,
+      "sha256": "8828f52a917ad8503227d302dd96ee9094e995029a941adde8b684a0f648b900",
+      "local": "/assets/rmr/items/fr_berry.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "fr_apple",
+      "url": "https://play.rmr.global/items/fr_apple.webp",
+      "file": "items/fr_apple.webp",
+      "bytes": 7758,
+      "sha256": "cc346a55c3f5e0b879cdcaf3a9e48511e2aa9c788ff16ffbdb9c933fa72c077f",
+      "local": "/assets/rmr/items/fr_apple.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "fan",
+      "url": "https://play.rmr.global/items/fan.webp",
+      "file": "items/fan.webp",
+      "bytes": 166432,
+      "sha256": "2466e686c7a951821cbe3bf9d98632b7748f6336073923a9204ee52050dc8de4",
+      "local": "/assets/rmr/items/fan.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_steel",
+      "url": "https://play.rmr.global/items/mat_steel.webp",
+      "file": "items/mat_steel.webp",
+      "bytes": 16572,
+      "sha256": "6f5ac993126ca56e1cf8d3bfcfe631245d6815564054f20a28641898088bd0df",
+      "local": "/assets/rmr/items/mat_steel.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_cable",
+      "url": "https://play.rmr.global/items/mat_cable.webp",
+      "file": "items/mat_cable.webp",
+      "bytes": 9720,
+      "sha256": "26c27df70c64552c950409fa80e8d119798d649cd31ab85a2382a2401b9f2dfb",
+      "local": "/assets/rmr/items/mat_cable.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_alloy",
+      "url": "https://play.rmr.global/items/mat_alloy.webp",
+      "file": "items/mat_alloy.webp",
+      "bytes": 10548,
+      "sha256": "4c45b47b931d160711b1c33bdbca888b694b0da20f4bb009050065e254d4629e",
+      "local": "/assets/rmr/items/mat_alloy.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_armor",
+      "url": "https://play.rmr.global/items/mat_armor.webp",
+      "file": "items/mat_armor.webp",
+      "bytes": 8380,
+      "sha256": "f8a0bcb469b760784eb0c0ecdc352c2d1127bf19664386b425a33712a7d14eca",
+      "local": "/assets/rmr/items/mat_armor.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_barrel",
+      "url": "https://play.rmr.global/items/mat_barrel.webp",
+      "file": "items/mat_barrel.webp",
+      "bytes": 8972,
+      "sha256": "bec31022f35c4bfca59adc724ca0b89fac73a3206754388c08633c769a20b960",
+      "local": "/assets/rmr/items/mat_barrel.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_plate",
+      "url": "https://play.rmr.global/items/mat_plate.webp",
+      "file": "items/mat_plate.webp",
+      "bytes": 8456,
+      "sha256": "70d9a834af054dc6c377e30ed5eead2efda4673dc2811ea006e46228eb69b390",
+      "local": "/assets/rmr/items/mat_plate.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_ring",
+      "url": "https://play.rmr.global/items/mat_ring.webp",
+      "file": "items/mat_ring.webp",
+      "bytes": 12812,
+      "sha256": "09d4cf8ac100205d877ed4d05d8d48928ad7e6a3ef1fb7ee398b692b81e3743f",
+      "local": "/assets/rmr/items/mat_ring.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_necklace",
+      "url": "https://play.rmr.global/items/mat_necklace.webp",
+      "file": "items/mat_necklace.webp",
+      "bytes": 11710,
+      "sha256": "5795de7f959f74327ff00e85939e41c09c8b4671a552380eba027863c4a72803",
+      "local": "/assets/rmr/items/mat_necklace.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_crown",
+      "url": "https://play.rmr.global/items/mat_crown.webp",
+      "file": "items/mat_crown.webp",
+      "bytes": 25954,
+      "sha256": "3cdf6df4733fed90b87fded2453b6f784bc4270f2dcff4629a470b1ec52a9c85",
+      "local": "/assets/rmr/items/mat_crown.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_chip",
+      "url": "https://play.rmr.global/items/mat_chip.webp",
+      "file": "items/mat_chip.webp",
+      "bytes": 13020,
+      "sha256": "0c8bb42f39e248f0c059255c2e4c57528ddd027f055544330639844115b67d3e",
+      "local": "/assets/rmr/items/mat_chip.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_cutter",
+      "url": "https://play.rmr.global/items/mat_cutter.webp",
+      "file": "items/mat_cutter.webp",
+      "bytes": 17736,
+      "sha256": "9fd4b3ff5aa6ed7176b57b3614f2b061688194075aca3b0d3fa024f9317830d8",
+      "local": "/assets/rmr/items/mat_cutter.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mat_core",
+      "url": "https://play.rmr.global/items/mat_core.webp",
+      "file": "items/mat_core.webp",
+      "bytes": 22840,
+      "sha256": "c519474a9b01237b56db41c282c855e95963f035c83913d252d09750a91893fc",
+      "local": "/assets/rmr/items/mat_core.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "moon_atom",
+      "url": "https://play.rmr.global/items/moon_atom.webp",
+      "file": "items/moon_atom.webp",
+      "bytes": 45276,
+      "sha256": "8b8fbbd690b3d67f3303a88bc80362ef75b5e3cf45f58d74023b2b0536ffa847",
+      "local": "/assets/rmr/items/moon_atom.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mj_phobos",
+      "url": "https://play.rmr.global/items/mj_phobos.webp",
+      "file": "items/mj_phobos.webp",
+      "bytes": 13234,
+      "sha256": "2c7f3afa509df09458c0c65fa2fed083e8dc8eb04277406329c18c95b678a1b7",
+      "local": "/assets/rmr/items/mj_phobos.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mj_lighter",
+      "url": "https://play.rmr.global/items/mj_lighter.webp",
+      "file": "items/mj_lighter.webp",
+      "bytes": 10578,
+      "sha256": "a0921c3eb3670cc8ce063d7545f27a71fb7a313ea2a2b5f2d780b9755b70bab8",
+      "local": "/assets/rmr/items/mj_lighter.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mj_cigcase",
+      "url": "https://play.rmr.global/items/mj_cigcase.webp",
+      "file": "items/mj_cigcase.webp",
+      "bytes": 9984,
+      "sha256": "373ee23bf14d85fa0f1244fdd4a74cb01b096ed5f128370475aa777c8d5a3b75",
+      "local": "/assets/rmr/items/mj_cigcase.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mj_deimos",
+      "url": "https://play.rmr.global/items/mj_deimos.webp",
+      "file": "items/mj_deimos.webp",
+      "bytes": 10334,
+      "sha256": "b783b14f890243bc0b634f4cd53b751798863217cf804cab099699946e834380",
+      "local": "/assets/rmr/items/mj_deimos.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mj_dust",
+      "url": "https://play.rmr.global/items/mj_dust.webp",
+      "file": "items/mj_dust.webp",
+      "bytes": 14812,
+      "sha256": "4f85d9599da1b0740f8eba5da204bbfaf87a3489727ee235bde15063a176a312",
+      "local": "/assets/rmr/items/mj_dust.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "item",
+      "id": "mj_olymp",
+      "url": "https://play.rmr.global/items/mj_olymp.webp",
+      "file": "items/mj_olymp.webp",
+      "bytes": 16926,
+      "sha256": "869cddafb4fd2cbff43df0a33d308fe169b005b395e925bca72296b1c83d0f4a",
+      "local": "/assets/rmr/items/mj_olymp.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "prius",
+      "url": "https://play.rmr.global/items/car_prius.webp",
+      "file": "items/car_prius.webp",
+      "bytes": 8920,
+      "sha256": "49f6e6268df3a6086ca64f5587d565f522da9d7f1ee26c6f4eb132cda8d23d5f",
+      "local": "/assets/rmr/items/car_prius.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "camry",
+      "url": "https://play.rmr.global/items/car_camry.webp",
+      "file": "items/car_camry.webp",
+      "bytes": 7348,
+      "sha256": "73677a74ed37cba1eb47c1afcb495314ef0e4d24eb7a2ad61acd44571102afa3",
+      "local": "/assets/rmr/items/car_camry.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "tesla",
+      "url": "https://play.rmr.global/items/car_tesla.webp",
+      "file": "items/car_tesla.webp",
+      "bytes": 9074,
+      "sha256": "1742306a8191bea0ac33375341c0f762fc7333d2d51874c83836583c267e5dca",
+      "local": "/assets/rmr/items/car_tesla.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "drodster",
+      "url": "https://play.rmr.global/items/car_drodster.webp",
+      "file": "items/car_drodster.webp",
+      "bytes": 10422,
+      "sha256": "a95339f87922f55d1ac6535bf319e61a49b7a92ff88294918aa5c629fb41aebe",
+      "local": "/assets/rmr/items/car_drodster.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "g63",
+      "url": "https://play.rmr.global/items/car_g63.webp",
+      "file": "items/car_g63.webp",
+      "bytes": 12318,
+      "sha256": "e48bb70bf9a718c788510795a4ed3a5e879b07a870fdd429dcea65fdfd65e849",
+      "local": "/assets/rmr/items/car_g63.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "brabus",
+      "url": "https://play.rmr.global/items/car_brabus.webp",
+      "file": "items/car_brabus.webp",
+      "bytes": 14748,
+      "sha256": "a8287edee34ff467b86093ddff9f63f9e5a0f25c0855893a147d498e1629827c",
+      "local": "/assets/rmr/items/car_brabus.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "gt9rs",
+      "url": "https://play.rmr.global/items/car_gt9rs.webp",
+      "file": "items/car_gt9rs.webp",
+      "bytes": 12632,
+      "sha256": "7b766af7505f79cab78cd64f9ffced1cee62f2baa035e3f77efe7c98dfd43f7e",
+      "local": "/assets/rmr/items/car_gt9rs.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "phantom",
+      "url": "https://play.rmr.global/items/car_phantom.webp",
+      "file": "items/car_phantom.webp",
+      "bytes": 7900,
+      "sha256": "c984d0775b827a778515bbda5adf95bece28f98030d80cee5871a4116496819a",
+      "local": "/assets/rmr/items/car_phantom.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "heli",
+      "url": "https://play.rmr.global/items/car_heli.webp",
+      "file": "items/car_heli.webp",
+      "bytes": 10480,
+      "sha256": "4df509e800f37b632b31e7096c26e49ee7cfccdb77231364017bc52f91a6d322",
+      "local": "/assets/rmr/items/car_heli.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "jet",
+      "url": "https://play.rmr.global/items/car_jet.webp",
+      "file": "items/car_jet.webp",
+      "bytes": 5408,
+      "sha256": "01b711574b3342999e93af67ea564dc6db5b4410c5661c62ae1fc9de8489688a",
+      "local": "/assets/rmr/items/car_jet.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "vehicle",
+      "id": "rocket",
+      "url": "https://play.rmr.global/items/car_rocket.webp",
+      "file": "items/car_rocket.webp",
+      "bytes": 5078,
+      "sha256": "ea2cc87eb90444467b38404b8d6e3bd3907c422af67ad077050077b7c4583d4d",
+      "local": "/assets/rmr/items/car_rocket.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "weapon",
+      "id": "bat",
+      "url": "https://play.rmr.global/items/w_bat.webp",
+      "file": "items/w_bat.webp",
+      "bytes": 6546,
+      "sha256": "3fb7e2391c9c763a09ad7d096301b8c4b487126105d0bc31cc303ed0c28ca63f",
+      "local": "/assets/rmr/items/w_bat.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "weapon",
+      "id": "glock",
+      "url": "https://play.rmr.global/items/w_pistol.webp",
+      "file": "items/w_glock.webp",
+      "bytes": 6678,
+      "sha256": "f0b3400834f287f251b51e6fad87a9a63d90f7f56bf348abe5fb6ca59910c825",
+      "local": "/assets/rmr/items/w_glock.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "weapon",
+      "id": "ak",
+      "url": "https://play.rmr.global/items/w_ak.webp",
+      "file": "items/w_ak.webp",
+      "bytes": 7626,
+      "sha256": "e6afd7dbf7279ea8df7fa0a7027704aed66e0173a7ae8c1a8c40781bc5b890f1",
+      "local": "/assets/rmr/items/w_ak.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "weapon",
+      "id": "awp",
+      "url": "https://play.rmr.global/items/w_awp.webp",
+      "file": "items/w_awp.webp",
+      "bytes": 6422,
+      "sha256": "d73e5251bfbae9e71b197061c27565aaad6b33f648169c6824eb95cdd8f73e63",
+      "local": "/assets/rmr/items/w_awp.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "weapon",
+      "id": "minigun",
+      "url": "https://play.rmr.global/items/w_minigun.webp",
+      "file": "items/w_minigun.webp",
+      "bytes": 13780,
+      "sha256": "3142c05e9cd57d828530cc6ae05d62ae759b3c5140a80c9af2b920f0db950e1e",
+      "local": "/assets/rmr/items/w_minigun.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "weapon",
+      "id": "bazooka",
+      "url": "https://play.rmr.global/items/w_bazooka.webp",
+      "file": "items/w_bazooka.webp",
+      "bytes": 8114,
+      "sha256": "5f1a726cb147c6c75cc4771f4fbba8f69a849e81c51f0eaadf88a448c3ba485d",
+      "local": "/assets/rmr/items/w_bazooka.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "misc",
+      "id": "brand/logo.webp",
+      "url": "https://play.rmr.global/brand/logo.webp",
+      "file": "brand/logo.webp",
+      "bytes": 63960,
+      "sha256": "a3b4453051a44ec4286d54dfd2e587426453b370a5e15bdfad5f69a510694b57",
+      "local": "/assets/rmr/brand/logo.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "misc",
+      "id": "moon/mars_disc.webp",
+      "url": "https://play.rmr.global/moon/mars_disc.webp",
+      "file": "moon/mars_disc.webp",
+      "bytes": 30882,
+      "sha256": "5d831dd11b5501650a0179428b3f7f78bdd56b57cae8dbd6fddea441b6577f1f",
+      "local": "/assets/rmr/moon/mars_disc.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "misc",
+      "id": "moon/moon_disc.webp",
+      "url": "https://play.rmr.global/moon/moon_disc.webp",
+      "file": "moon/moon_disc.webp",
+      "bytes": 20814,
+      "sha256": "60dfa0225aa3f0c7c6cd59511f047dc6b95d8d5b3f893c8191b6ce37916ac83d",
+      "local": "/assets/rmr/moon/moon_disc.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "misc",
+      "id": "items/chest_s.webp",
+      "url": "https://play.rmr.global/items/chest_s.webp",
+      "file": "items/chest_s.webp",
+      "bytes": 4564,
+      "sha256": "612e49a363f1b7b0ed2fd0a40b4c93d3f7065a92a6b217ad9851894286ac1301",
+      "local": "/assets/rmr/items/chest_s.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "misc",
+      "id": "items/fan_still.webp",
+      "url": "https://play.rmr.global/items/fan_still.webp",
+      "file": "items/fan_still.webp",
+      "bytes": 4698,
+      "sha256": "0867e30fe5280b094a91b22796666615f098dc4987a63d4e18c700176e2d08bc",
+      "local": "/assets/rmr/items/fan_still.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "misc",
+      "id": "items/oil_map.webp",
+      "url": "https://play.rmr.global/items/oil_map.webp",
+      "file": "items/oil_map.webp",
+      "bytes": 14070,
+      "sha256": "d777f3e30be5dbaeb6c092a139884ab8039c629b90696fd2fc35c584e4b2e375",
+      "local": "/assets/rmr/items/oil_map.webp",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/rubik/cyrillic-ext-300_900.woff2",
+      "url": "https://play.rmr.global/fonts/rubik/cyrillic-ext-300_900.woff2",
+      "file": "fonts/rubik/cyrillic-ext-300_900.woff2",
+      "bytes": 12288,
+      "sha256": "79891522e6f702d4f365da6048b12acb0b453dd7b0705a431f2b10f4400896a4",
+      "local": "/assets/rmr/fonts/rubik/cyrillic-ext-300_900.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/rubik/hebrew-300_900.woff2",
+      "url": "https://play.rmr.global/fonts/rubik/hebrew-300_900.woff2",
+      "file": "fonts/rubik/hebrew-300_900.woff2",
+      "bytes": 9352,
+      "sha256": "e59af50ac91644907bc91d5a94bfa3be3ec32eac618fa4f841862507b21586ae",
+      "local": "/assets/rmr/fonts/rubik/hebrew-300_900.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/rubik/cyrillic-300_900.woff2",
+      "url": "https://play.rmr.global/fonts/rubik/cyrillic-300_900.woff2",
+      "file": "fonts/rubik/cyrillic-300_900.woff2",
+      "bytes": 15108,
+      "sha256": "963fc62d2cf3e59e6f338db71b85b5ea86dd009fff859116d51a31a9b98d1d30",
+      "local": "/assets/rmr/fonts/rubik/cyrillic-300_900.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/rubik/arabic-300_900.woff2",
+      "url": "https://play.rmr.global/fonts/rubik/arabic-300_900.woff2",
+      "file": "fonts/rubik/arabic-300_900.woff2",
+      "bytes": 32480,
+      "sha256": "fa1623ef550cb4742dc8a7449d30385f9ed0b453e85eb9c49b07c3dfcf945540",
+      "local": "/assets/rmr/fonts/rubik/arabic-300_900.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/cyrillic-400.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/cyrillic-400.woff2",
+      "file": "fonts/ptsans/cyrillic-400.woff2",
+      "bytes": 7252,
+      "sha256": "9503de4dcabf36b0a715f1c223706e11d133c0e51b97b20b32684488ce17e3d7",
+      "local": "/assets/rmr/fonts/ptsans/cyrillic-400.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/cyrillic-ext-400.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/cyrillic-ext-400.woff2",
+      "file": "fonts/ptsans/cyrillic-ext-400.woff2",
+      "bytes": 8716,
+      "sha256": "2bce65df35cec488cd134be29a85eb68677281a2f0c80f226611f463a4a3de30",
+      "local": "/assets/rmr/fonts/ptsans/cyrillic-ext-400.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/rubik/latin-ext-300_900.woff2",
+      "url": "https://play.rmr.global/fonts/rubik/latin-ext-300_900.woff2",
+      "file": "fonts/rubik/latin-ext-300_900.woff2",
+      "bytes": 19288,
+      "sha256": "b11446f4d0b897435488492cdc6cd612f33748e2b010ac79eff74ea861cf8970",
+      "local": "/assets/rmr/fonts/rubik/latin-ext-300_900.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/rubik/latin-300_900.woff2",
+      "url": "https://play.rmr.global/fonts/rubik/latin-300_900.woff2",
+      "file": "fonts/rubik/latin-300_900.woff2",
+      "bytes": 35324,
+      "sha256": "99ec7ccb40cf143f977c893649deece6cc2dcc7c0ff82ebf84b6584090f207ea",
+      "local": "/assets/rmr/fonts/rubik/latin-300_900.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/latin-ext-400.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/latin-ext-400.woff2",
+      "file": "fonts/ptsans/latin-ext-400.woff2",
+      "bytes": 7492,
+      "sha256": "707577b546ffdc2403e67f16f4aa538adf998a2aca3493fce499caf11976d2c6",
+      "local": "/assets/rmr/fonts/ptsans/latin-ext-400.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/cyrillic-700.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/cyrillic-700.woff2",
+      "file": "fonts/ptsans/cyrillic-700.woff2",
+      "bytes": 7276,
+      "sha256": "3259cd13d982525292f209bc53dd65f25efd670566492c3b7ebed7892a748299",
+      "local": "/assets/rmr/fonts/ptsans/cyrillic-700.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/cyrillic-ext-700.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/cyrillic-ext-700.woff2",
+      "file": "fonts/ptsans/cyrillic-ext-700.woff2",
+      "bytes": 8712,
+      "sha256": "b18f12b8938243fe1bc5ebf0992a7e6db2525060f33a7a2eed5060d14e180c3f",
+      "local": "/assets/rmr/fonts/ptsans/cyrillic-ext-700.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/latin-400.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/latin-400.woff2",
+      "file": "fonts/ptsans/latin-400.woff2",
+      "bytes": 11464,
+      "sha256": "5f81586551e5053bf4206d763f65ebbf2e49b7525cb996eeeeba4a53a8af461a",
+      "local": "/assets/rmr/fonts/ptsans/latin-400.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/latin-ext-700.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/latin-ext-700.woff2",
+      "file": "fonts/ptsans/latin-ext-700.woff2",
+      "bytes": 7504,
+      "sha256": "94a9333684b6f860dfd07dff784428fc20b448b0f8986fe0bf53acda0fdbffff",
+      "local": "/assets/rmr/fonts/ptsans/latin-ext-700.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsansnarrow/latin-700.woff2",
+      "url": "https://play.rmr.global/fonts/ptsansnarrow/latin-700.woff2",
+      "file": "fonts/ptsansnarrow/latin-700.woff2",
+      "bytes": 11456,
+      "sha256": "6f82b79dc2793836d3344e2bf85b7594499b14fbbe37c7e64536ed2f3fb65692",
+      "local": "/assets/rmr/fonts/ptsansnarrow/latin-700.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsans/latin-700.woff2",
+      "url": "https://play.rmr.global/fonts/ptsans/latin-700.woff2",
+      "file": "fonts/ptsans/latin-700.woff2",
+      "bytes": 11624,
+      "sha256": "38d3aa3b6c9ccdc9af1bc44aacdecdffb11be2ce4febaa1e93eed68b612243fd",
+      "local": "/assets/rmr/fonts/ptsans/latin-700.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/jetbrainsmono/cyrillic-500.woff2",
+      "url": "https://play.rmr.global/fonts/jetbrainsmono/cyrillic-500.woff2",
+      "file": "fonts/jetbrainsmono/cyrillic-500.woff2",
+      "bytes": 8892,
+      "sha256": "4995a9a43ac659ec32fcd8b463755cd6a07b31a6e6b3894a6a153b661cf490e2",
+      "local": "/assets/rmr/fonts/jetbrainsmono/cyrillic-500.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/jetbrainsmono/latin-500.woff2",
+      "url": "https://play.rmr.global/fonts/jetbrainsmono/latin-500.woff2",
+      "file": "fonts/jetbrainsmono/latin-500.woff2",
+      "bytes": 31340,
+      "sha256": "2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4",
+      "local": "/assets/rmr/fonts/jetbrainsmono/latin-500.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/jetbrainsmono/cyrillic-700.woff2",
+      "url": "https://play.rmr.global/fonts/jetbrainsmono/cyrillic-700.woff2",
+      "file": "fonts/jetbrainsmono/cyrillic-700.woff2",
+      "bytes": 8892,
+      "sha256": "4995a9a43ac659ec32fcd8b463755cd6a07b31a6e6b3894a6a153b661cf490e2",
+      "local": "/assets/rmr/fonts/jetbrainsmono/cyrillic-700.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/jetbrainsmono/latin-700.woff2",
+      "url": "https://play.rmr.global/fonts/jetbrainsmono/latin-700.woff2",
+      "file": "fonts/jetbrainsmono/latin-700.woff2",
+      "bytes": 31340,
+      "sha256": "2c32b9b3ee358c119e210f6f5195f9bd34894d78a785ff2e95d60e718e400af4",
+      "local": "/assets/rmr/fonts/jetbrainsmono/latin-700.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/prata/cyrillic-400.woff2",
+      "url": "https://play.rmr.global/fonts/prata/cyrillic-400.woff2",
+      "file": "fonts/prata/cyrillic-400.woff2",
+      "bytes": 7560,
+      "sha256": "a334ddd4e1590fa350148f5b415af21b062db55519ba7b5098aac217ad9badf8",
+      "local": "/assets/rmr/fonts/prata/cyrillic-400.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/prata/latin-400.woff2",
+      "url": "https://play.rmr.global/fonts/prata/latin-400.woff2",
+      "file": "fonts/prata/latin-400.woff2",
+      "bytes": 11916,
+      "sha256": "8585ed0b108281be14a427c955622449d5d422d0941fc9510cd4e755df771630",
+      "local": "/assets/rmr/fonts/prata/latin-400.woff2",
+      "status": "downloaded"
+    },
+    {
+      "kind": "font",
+      "id": "fonts/ptsansnarrow/cyrillic-700.woff2",
+      "url": "https://play.rmr.global/fonts/ptsansnarrow/cyrillic-700.woff2",
+      "file": "fonts/ptsansnarrow/cyrillic-700.woff2",
+      "bytes": 7144,
+      "sha256": "82c71f279b78e0e001fdce19cb1b5f428fe28bbe4b23a8521ca4f29b4587a5bf",
+      "local": "/assets/rmr/fonts/ptsansnarrow/cyrillic-700.woff2",
+      "status": "downloaded"
+    }
+  ]
+}

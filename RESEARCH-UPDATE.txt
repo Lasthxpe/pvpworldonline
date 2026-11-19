@@ -1,0 +1,16 @@
+RESEARCH UPDATE — 12 November 2026
+New research evidence and specification:
+../RMR-Research/run3/FINDINGS-AND-IMPLEMENTATION.txt
+
+Working additions:
+- Profile Accounting: persistent 14-day cash journal, all/income/expense filters, 24-hour totals and balances after operations.
+- Character: expandable live strength breakdown for skin, crew, equipped weapon and vehicle, plus collection contribution.
+- Clickable level card; storage capacity explanation.
+- Bank minimum deposit $10; verified blessed Camry scroll sells to NPC for $225; helicopter UI strength corrected to +2.
+- Original helicopter rotor tracks; estimated car wheel rotation/steering, aircraft motion and exhaust; garage play/stop preview; reduced-motion preference.
+- Public multiplayer snapshots include movement and speed for visual animation, never private cash ledger.
+- Existing saved progress preserved; backup under backups/animations.
+
+Validation: 28 automated tests pass. Every vehicle preview checked in browser. All seven road-car previews produced four wheel rigs. Helicopter used two source rotor tracks. No browser console errors observed.
+Animations beyond source rotor clips are estimates. Full source parity is not complete: see the research specification for confirmed values and remaining systems.
+Close the visible LOCAL COPY console window to stop the game server. Play.cmd starts it again.

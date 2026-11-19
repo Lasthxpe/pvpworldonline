@@ -1,0 +1,60 @@
+/* Scoped to Ranking: Online and Players retain their existing row components. */
+#drawer[data-panel="Ranking"]{width:min(820px,calc(100vw - 24px))}
+.lb-board{max-width:720px;margin:auto;color:var(--ui-text);padding-bottom:env(safe-area-inset-bottom)}
+.lb-board *{box-sizing:border-box;min-width:0}
+.lb-board button{font:inherit;cursor:pointer;touch-action:manipulation}
+.lb-board button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+.lb-board button:disabled{opacity:.45;cursor:default}
+.lb-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.lb-heading small,.lb-personal>small{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--ui-accent)}
+.lb-heading h2{font-size:26px;line-height:1.15;margin:5px 0 0}
+.lb-board .lb-refresh{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-raised);color:var(--ui-muted);font-size:26px;padding:0;display:grid;place-items:center}
+.lb-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--ui-line);background:var(--ui-bg);border-radius:14px;position:sticky;top:0;z-index:2}
+.lb-board .lb-tabs button{border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ui-muted);padding:11px 4px;font-size:14px;font-weight:800;min-height:44px}
+.lb-board .lb-tabs button[aria-selected="true"]{background:#25493f;color:#a3f1dc;border-color:#518478;box-shadow:0 2px 8px #0002}
+.lb-period{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ui-muted);padding:10px 2px;font-variant-numeric:tabular-nums}
+.lb-period b{color:var(--ui-text)}
+.lb-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;padding:36px 14px 0;margin-bottom:16px;background:radial-gradient(ellipse at 50% 50%,#efc7770b,transparent 65%)}
+.lb-board .lb-winner{--medal:#bccfdf;display:flex;flex-direction:column;align-items:center;position:relative;background:none;border:0;border-radius:16px 16px 0 0;padding:0;color:var(--ui-text);text-align:center;box-shadow:none;overflow:visible}
+.lb-winner.lb-rank-1{--medal:#efc777}.lb-winner.lb-rank-3{--medal:#d59f7d}
+.lb-portrait{display:grid;place-items:center;width:76px;height:76px;border-radius:23px;border:2px solid var(--medal);background:linear-gradient(145deg,#304355,#152431);overflow:hidden;font-size:40px;margin-bottom:9px}
+.lb-rank-1 .lb-portrait{width:96px;height:96px;border-radius:28px;box-shadow:0 0 25px #efc77726,inset 0 0 16px #efc77715}
+.lb-portrait img,.lb-avatar img{width:100%;height:100%;object-fit:cover}.lb-portrait .interface-icon{width:70%;height:70%}
+.lb-crown{position:absolute;top:-32px;width:35px;height:30px;display:grid;place-items:center;color:var(--ui-gold)}
+.lb-crown .interface-icon{width:100%;height:100%}
+.lb-name{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;line-height:1.5;padding:0 3px}
+.lb-name .player-name{white-space:nowrap}
+.lb-winner-score{display:flex;align-items:center;flex-direction:column;margin:5px 0 10px;line-height:1.2}.lb-winner-score b{font-size:23px;color:var(--medal);font-variant-numeric:tabular-nums}.lb-winner-score small{font-size:10px;color:var(--ui-muted);margin-top:3px}
+.lb-pedestal{display:grid;place-items:center;width:100%;height:56px;background:linear-gradient(180deg,color-mix(in srgb,var(--medal) 17%,#172635),#15212e);border:1px solid color-mix(in srgb,var(--medal) 45%,transparent);border-bottom:0;border-radius:12px 12px 0 0;color:var(--medal);font-size:30px;font-weight:900}
+.lb-rank-1 .lb-pedestal{height:78px;font-size:42px}.lb-rank-3 .lb-pedestal{height:44px;font-size:27px}
+.lb-personal{background:linear-gradient(120deg,#1e3b3b,#182c3c);border:1px solid #4e827c;border-radius:16px;padding:14px 16px;margin-bottom:20px}
+.lb-personal-line{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:7px}.lb-personal-line>strong{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-personal-line>strong>span{font-size:16px;margin-left:7px}
+.lb-personal-score{flex-shrink:0;text-align:right}.lb-personal-score b{font-size:21px;display:block}.lb-personal-score small{font-size:10px;color:var(--ui-muted)}
+.lb-personal p{margin:8px 0 0;font-size:12px;color:var(--ui-muted);line-height:1.4}.lb-personal p b,.lb-first{color:var(--ui-accent)}
+.lb-personal progress{display:block;width:100%;height:5px;margin-top:10px;border:0;border-radius:8px;overflow:hidden;background:#0c202a;accent-color:var(--ui-accent)}.lb-personal progress::-webkit-progress-bar{background:#0c202a}.lb-personal progress::-webkit-progress-value{background:var(--ui-accent);border-radius:8px}
+.lb-unranked{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.lb-list-heading{display:flex;justify-content:space-between;gap:10px;padding:0 2px 10px;font-size:12px}.lb-list-heading span{color:var(--ui-muted)}
+.lb-list{display:grid;gap:6px}
+.lb-board .lb-row{width:100%;display:grid;grid-template-columns:45px 44px minmax(0,1fr) auto;align-items:center;gap:12px;background:#192b39;border:1px solid #334957;border-radius:13px;padding:10px 13px;text-align:left;color:var(--ui-text);min-height:68px;box-shadow:none}
+.lb-board .lb-row.lb-self{border-color:#66b6a1;background:#203d3e}
+.lb-place{font-size:17px;font-weight:800;color:var(--ui-muted);font-variant-numeric:tabular-nums}
+.lb-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#263c4b;overflow:hidden;font-size:25px}.lb-avatar .interface-icon{width:70%;height:70%}
+.lb-identity{overflow:hidden}.lb-identity>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.lb-identity small{display:block;font-size:10px;color:var(--ui-muted);margin-top:4px;line-height:1.3}.lb-score{text-align:right;max-width:110px}.lb-score b{display:block;font-size:19px;white-space:nowrap}.lb-score small{font-size:10px;color:var(--ui-muted)}
+.lb-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;font-size:11px;color:var(--ui-muted)}
+.lb-board .lb-pagination button,.lb-board .lb-error button{background:#243c4b;border:1px solid var(--ui-line);border-radius:10px;color:var(--ui-text);padding:10px 12px;min-height:42px;font-size:12px}
+.lb-empty{display:flex;align-items:center;flex-direction:column;text-align:center;padding:35px 15px;gap:12px}.lb-empty>.interface-icon{width:64px;height:64px}.lb-empty p{margin:0;font-size:13px;color:var(--ui-muted)}
+.lb-error{border:1px solid #b47d60;background:#3b2c27;border-radius:12px;padding:10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.lb-skeleton{display:grid;gap:9px}.lb-skeleton i{display:block;height:62px;border-radius:13px;background:linear-gradient(100deg,#203543,#2b4352,#203543);animation:lb-pulse 1.5s ease-in-out infinite alternate}.lb-skeleton-podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;height:240px;padding-bottom:15px}.lb-skeleton-podium i{height:150px}.lb-skeleton-podium i:nth-child(2){height:210px}
+@keyframes lb-pulse{to{opacity:.5}}
+@media(hover:hover){.lb-board button.lb-row:hover{border-color:#75b3bd;background:#243e4c}.lb-board button.lb-winner:hover .lb-portrait{filter:brightness(1.12)}}
+@media(max-width:600px){#drawer[data-panel="Ranking"]{width:calc(100vw - 12px)}.lb-heading{margin-bottom:10px}.lb-heading h2{font-size:22px}.lb-podium{gap:7px;padding:31px 0 0;margin-bottom:12px}.lb-portrait{width:54px;height:54px;border-radius:17px;font-size:30px}.lb-rank-1 .lb-portrait{width:70px;height:70px;border-radius:21px}.lb-name{font-size:15px}.lb-winner-score b{font-size:19px}.lb-winner-score small{font-size:9px}.lb-pedestal{height:44px;font-size:25px}.lb-rank-1 .lb-pedestal{height:59px;font-size:34px}.lb-rank-3 .lb-pedestal{height:33px;font-size:22px}.lb-period{font-size:10px}.lb-personal{padding:12px;margin-bottom:16px}.lb-personal-line>strong{font-size:19px}.lb-personal-line>strong>span{font-size:13px;margin-left:4px}.lb-personal-score b{font-size:18px}.lb-personal p{font-size:11px}.lb-board .lb-row{grid-template-columns:33px 36px minmax(0,1fr) auto;gap:8px;padding:10px 9px;min-height:62px}.lb-avatar{width:36px;height:36px;border-radius:11px}.lb-place{font-size:14px}.lb-identity>b{font-size:14px}.lb-score b{font-size:17px}.lb-score{max-width:85px}}
+@media(prefers-reduced-motion:reduce){.lb-board *{animation:none!important;transition:none!important}}
+/* The game's HUD also uses header and icon selectors; keep this header in-flow. */
+.lb-board .lb-heading{position:static!important;inset:auto!important;width:auto!important;height:auto!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;z-index:auto!important;padding:0!important}
+.lb-board .lb-portrait>.interface-icon{width:70%!important;height:70%!important;flex:none!important}
+.lb-board .lb-avatar>.interface-icon{width:70%!important;height:70%!important;flex:none!important}
+.lb-board .lb-crown>.interface-icon{width:32px!important;height:32px!important;flex:none!important}
+.lb-board .interface-icon>.menu-art-glyph{width:100%!important;height:100%!important;flex:none!important}
+.lb-ai{font-size:9px;padding:2px 4px;border-radius:4px;background:#314654;color:#bed0da;margin-left:3px;vertical-align:middle}
+
+.lb-rank-1 .lb-name{font-size:20px}@media(max-width:600px){.lb-rank-1 .lb-name{font-size:16px}}

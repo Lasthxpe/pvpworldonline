@@ -1,0 +1,137 @@
+/* Shared interaction and mobile readability pass. Loaded after feature styles. */
+:root{--ux-muted:#abbab5;--ux-focus:#a8d9c8}
+#content{line-height:1.5;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#content p{line-height:1.55}
+#content button,dialog button{touch-action:manipulation}
+#content button:focus-visible,#content summary:focus-visible,dialog button:focus-visible{outline:2px solid var(--ux-focus);outline-offset:3px}
+#content button:not(:disabled):active,dialog button:not(:disabled):active{filter:brightness(1.15)}
+#content :is(input,select,textarea){max-width:100%;min-width:0}
+#content :is(small,.muted,.ux-intro,.ux-list-count){color:var(--ux-muted)}
+#drawer[data-profile=true] #back{display:grid!important;place-items:center}
+#drawer .drawerHead{gap:10px;align-items:center}
+#drawer .drawerHead h2{min-width:0;line-height:1.2}
+#content :is(.reference-card,.profile-card,.journal-summary,.empire-card){min-width:0}
+.ux-menu{display:grid;gap:24px}
+.ux-intro{margin:0;font-size:14px}
+.ux-menu-group h3{margin:0 0 10px;font-size:14px;letter-spacing:.02em;color:#d7e4de}
+.ux-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#content .ux-menu-grid button{display:flex;align-items:center;text-align:left;gap:12px;min-height:76px;padding:12px;border:1px solid #3d514b;background:linear-gradient(125deg,#24322e,#19231f);border-radius:14px;color:#e7f0ec;transition:border-color .14s,box-shadow .14s}@media (hover:hover) and (pointer:fine){
+#content .ux-menu-grid button:hover{border-color:#99c9b8;box-shadow:0 0 0 1px #99c9b833,0 0 14px #99c9b81a}}
+.ux-menu-grid svg{width:26px;height:26px;flex:0 0 26px;color:#acd8c6}
+.ux-menu-grid button>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.ux-menu-grid b{font-size:14px;line-height:1.25}
+.ux-menu-grid small{font-size:12px;line-height:1.35;font-weight:400}
+.ux-chevron{font-size:22px;color:#99b0a7}
+.ux-extras{border-top:1px solid #3d514b;padding-top:12px}
+.ux-extras summary{min-height:48px;cursor:pointer;align-content:center;font-size:14px}
+.ux-extras p{font-size:13px;color:var(--ux-muted)}
+.ux-list-tabs{display:flex;flex-wrap:wrap;gap:8px}
+#content .ux-list-tabs button{flex:1;min-width:110px;min-height:44px;font-size:13px}
+#content .ux-list-tabs button[aria-pressed=true]{background:#29483d;border-color:#9bcdb9;color:#e9fff5}
+.ux-list-count{font-size:13px}.ux-load-more{width:100%;min-height:48px}
+#content :is(.journal-row small,.journal-note,.expense-row,.market-row small,.business-tile small,.settings-shortcuts button,.upgrade-grid small,.empire-totals h4,.profile-statistics .section-row,.level-card p,.level-card .stats small,.capital-card .stats small){font-size:12px;line-height:1.45}
+#content :is(.g-slot small,.g-rarity,.g-item-caption>b,.g-item-worn,.g-craft-equipped-note,.g-craft-picker-heading,.g-craft-category>small,.g-craft-footer>small,.g-field,.g-field-note,.g-rules p,.g-opponents small,.g-combat-record span,.g-section-heading p,.g-summary h2 small,.g-core-stats span,.g-loadout-note,.g-bonuses p,.g-bonuses b,.g-listing>small,.g-trade-heading small){font-size:12px;line-height:1.4}
+#content :is(.shop-wallet small,.shop-wallet span,.shop-disclosure,.shop-bound-note,.shop-mode small,.shop-tabs button,.shop-multipliers span){font-size:12px;line-height:1.45}
+.gear-inspector :is(.g-item-identity small,.g-upgrade-dots>small,.g-stat-table-head,.g-guarantee,.g-shortfall,.g-field-note,.g-readonly-note,.g-fence-value p,.g-fence-value small){font-size:12px;line-height:1.45}
+#content .g-more>summary{min-width:44px;min-height:44px}
+#content .g-navigation{gap:6px}
+#content .g-navigation>.g-button{padding-inline:10px}
+#content input[type=range],dialog input[type=range]{min-height:44px;cursor:pointer}
+#content label:has(input[type=checkbox]),#content label:has(input[type=radio]),dialog label:has(input[type=checkbox]),dialog label:has(input[type=radio]){min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer}
+#content input[type=checkbox],dialog input[type=checkbox]{width:22px;height:22px;flex-shrink:0}
+@media(max-width:800px){
+ #content{font-size:14px;padding:14px 12px 20px}
+ #content>p{font-size:14px}
+ #content :is(button,summary,select,input:not([type=checkbox]):not([type=radio]),textarea){font-size:14px;min-height:44px}
+ #content :is(input:not([type=range]),textarea,select){font-size:16px}
+ #content :is(.reference-card,.item-detail,.journal-summary){padding:14px}
+ #content :is(.reference-card h3,.section-heading){font-size:16px;line-height:1.3}
+ .ux-menu{gap:22px}.ux-menu-grid{gap:8px}
+ #content .ux-menu-grid button{min-height:86px;padding:12px 10px;gap:8px}
+ .ux-menu-grid svg{width:23px;height:23px;flex-basis:23px}
+ .ux-menu-grid small{font-size:12px}
+ .ux-menu-grid .ux-chevron{display:none}
+ #content .profile-tabs{scroll-padding-inline:12px}
+ #content .profile-tabs button{font-size:13px;min-height:44px;flex-shrink:0}
+ #content .g-navigation>.g-button{font-size:13px;padding-inline:8px}
+ #content .g-more>summary{width:44px}
+ #content .g-craft-category{min-height:76px}
+ #content .g-slot{min-height:106px}
+ #content .g-slot small{font-size:12px}
+ #content .loot-card b{font-size:12px;line-height:1.3}
+ #content .loot-card small{font-size:12px}
+ #content .garage-summary{gap:12px;flex-wrap:wrap}
+ #content .garage-summary button{min-height:44px;font-size:13px}
+ #content .vehicle-tile b{font-size:12px}
+ #content .subtabs button{font-size:13px;min-height:44px}
+ #content .settings-shortcuts{gap:8px}
+ #content .settings-shortcuts button{min-height:48px;font-size:12px}
+ #content :is(.house-help,.house-transfer-note,.house-capture-facts,.house-service-owner,.house-security p,.house-details dl,.house-management-row small){font-size:12px}
+ #content .business-tile{min-height:140px}
+ #content .business-tile small{font-size:12px}
+ #content .market-row{gap:8px}
+ #content .market-row button{min-width:72px}
+ #nav .mobile-dock>button span{font-size:11px;line-height:1.15;white-space:normal}
+ #nav .cash-register .cash-copy small{font-size:11px;line-height:1.2}
+ #hud .hud-rank small,#hud .hud-online small{font-size:11px;line-height:1.2}
+ #content .g-more>div{min-width:180px;max-width:calc(100vw - 44px)}
+ dialog{max-width:calc(100vw - 24px);overscroll-behavior:contain}
+}
+@media(max-width:360px){
+ #content .ux-menu-grid{grid-template-columns:1fr}
+ #content .ux-menu-grid button{min-height:72px}
+ #content .g-navigation{gap:4px}
+ #content .g-navigation>.g-button{font-size:12px;padding-inline:5px}
+ #content .g-more>summary{width:44px;padding:8px}
+ #nav .mobile-dock>button span{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#content *,dialog *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Small supporting copy stays readable even inside feature-specific cards. */
+#drawer #content small{font-size:12px;line-height:1.4}
+#drawer #content .avatar{font-size:32px;line-height:1;display:grid;place-items:center;flex-shrink:0}
+
+#drawer #content :is(.animation-toggle,.loot-card button,.business-sort button,.shop-tabs button,.segmented button,.settings-shortcuts button){font-size:13px;min-width:44px;min-height:44px}
+#drawer #content .equipment-slot{font-size:12px}
+#drawer #content :is(.battle-roster small,.battle-record small,.battle-health-label span,.battle-gs small,.battle-status small){font-size:12px}
+#drawer #content :is(.shop-active>p,.shop-reserves p,.shop-bound-note,.shop-disclosure){font-size:12px;line-height:1.5}
+#drawer #content .profile-tabs{position:relative}
+#drawer #content .daily-rank-meta{gap:4px}
+#drawer #content .daily-rank-meta small{font-size:11px}
+@media(max-width:800px){
+ #drawer #content :is(.empire-totals h4,.empire-totals .empire-card small){font-size:12px}
+ #drawer #content .empire-totals{gap:8px}
+ #drawer #content .settings-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #drawer #content .settings-shortcuts button:last-child{grid-column:1/-1}
+ #drawer #content .battle-roster small{line-height:1.45}
+ #drawer #content .avatar{font-size:32px}
+}
+
+dialog button{min-width:44px;min-height:44px}
+dialog :is(p,small){line-height:1.5}
+@media(max-width:800px){dialog :is(.popup-head small,.popup-body small,.premium-benefits small){font-size:12px}dialog footer{gap:8px}dialog .popup-head{gap:12px}}
+
+@media(max-width:360px){
+ #drawer #content .g-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #drawer #content .g-navigation>.g-button{font-size:13px;white-space:nowrap;min-width:0}
+ #drawer #content .g-more>summary{width:100%;display:flex;justify-content:center;gap:8px;font-size:13px}
+ #drawer #content .g-more>summary::after{content:'Ещё'}
+ #drawer #content .g-craft-rarity{font-size:12px;white-space:nowrap;padding-inline:4px}
+ #drawer #content .g-craft-rarity-grid{grid-template-columns:1fr}
+}
+.gear-inspector .g-guarantee{font-size:12px!important}
+
+/* Some legacy rules use !important; these shared minimums intentionally win. */
+#drawer #content button:not(.avatar){font-size:14px!important}
+#drawer #content .daily-rank-meta small{font-size:12px!important}
+@media(max-width:360px){#drawer #content .g-navigation>.g-button{font-size:13px!important}}
+
+@media(max-width:360px){#drawer #content .g-craft-rarities{grid-template-columns:1fr}#drawer #content .g-craft-rarity{white-space:nowrap}}
+
+@media(max-width:800px){#nav .mobile-dock{grid-template-columns:minmax(44px,.8fr) minmax(54px,1fr) minmax(72px,1.3fr) minmax(68px,1.25fr) minmax(44px,.8fr);gap:2px}#nav .mobile-dock>button{min-width:0;padding-inline:2px}#nav .cash-register .cash-copy{min-width:0;width:100%}#nav .cash-register .cash-copy small{font-size:11px}}
+@media(max-width:360px){#nav .mobile-dock>button span{font-size:10px}#nav .cash-register .cash-copy small{font-size:10px}}
+
+.public-profile :is(small,.public-muted){font-size:12px;line-height:1.5}.public-profile button{min-height:44px}.public-profile .public-close{min-width:44px;min-height:44px}
+
+#drawer{box-sizing:border-box;max-width:calc(100vw - 12px)!important}
+@media(max-height:500px) and (orientation:landscape) and (pointer:coarse){#drawer{inset:6px 6px auto!important;transform:none!important;width:calc(100vw - 12px)!important;height:calc(100dvh - 100px)!important;max-height:calc(100dvh - 100px)!important}#drawer #content{min-height:0;overflow:auto}#drawer .drawerHead{min-height:52px;padding-block:4px}#drawer #content button:not(.avatar){min-height:44px}#drawer #content .ux-menu-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

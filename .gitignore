@@ -1,0 +1,79 @@
+node_modules/
+.env
+deploy/.env
+*.control
+qa-artifacts/
+data/
+backups/
+deploy/backups/
+*.log
+
+# Private configuration, persisted accounts and operational evidence.
+**/.env*
+!**/.env.example
+**/runtime.env
+**/release.env
+**/private/
+**/*private*.json
+**/*.dump
+**/*.dump.*
+**/*.sql.gz
+**/*.control
+**/*.pem
+**/*.key
+**/*.pfx
+**/tunnel-token
+**/id_ed25519*
+**/id_rsa*
+**/id_ecdsa*
+**/.ssh/
+!**/id_ed25519.pub.example
+reports/
+research/
+previews/
+proof-*/
+output/
+legal-drafts/
+*.tmp
+*.partial
+*.bak
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+coverage/
+# Root images are local UI proof screenshots; runtime artwork is under assets/.
+/*.png
+# REQUIRED separate, verified artifact (two files exceed GitHub's 100 MiB limit).
+# Never deploy without deploy/linux/country-manifest.json verification.
+/assets/country/
+/deploy/linux/benchmark/results/
+
+# Generated root-level test/load reports; keep their source scripts and tests.
+/foundation-load-*.json
+/drop-notification-validation.json
+
+# Private provider downloads, local secret stores and database backup formats.
+**/.secrets/
+**/secrets/
+**/credentials.json
+**/client_secret*.json
+**/service-account*.json
+**/token.json
+**/tokens.json
+**/*.p12
+**/*.pgdump
+**/*.backup
+**/*.sql.bz2
+**/*.sql.xz
+**/*.sql.zst
+**/*.sqlite
+**/*.sqlite3
+**/*.sqlite-journal
+**/*.sqlite-wal
+**/*.sqlite-shm
+
+# Historical production evidence is an external private operational input.
+/backend/repairs/us-building-v2-plan.json
+/backend/repairs/*.json
+!/backend/repairs/*.example.json

@@ -1,0 +1,14 @@
+Israel offline map expansion
+
+1,017,827 building capture points; 531,929 road features; 10,529 local vector tiles.
+Search a city with the field below the player card (English names, e.g. Haifa, Jerusalem, Eilat). Search moves the camera only. Use the country overview button on the right, or return to your player with the location button.
+
+Existing Tel Aviv building IDs and saved progress are retained. Other geometry loads in nearby chunks. The server holds the country road graph and capture-point index; allow extra startup time and memory compared with the neighborhood version. LAN clients receive nearby geometry only.
+
+Source: OpenStreetMap contributors, ODbL, via Geofabrik Israel and Palestine regional extract, data through 2026-11-11.
+https://download.geofabrik.de/asia/israel-and-palestine.html
+https://www.openstreetmap.org/copyright
+The regional extract includes surrounding territories; coverage is not an administrative-border assertion. Building availability depends on OSM mapping. This import includes closed-way building footprints; relation-only multipolygons are not yet included. City membership uses nearest city/town centers, not municipal boundaries. Roads are undirected and do not implement one-way driving restrictions. Country satellite imagery is not included.
+
+Importer: ../../work/country/import.cjs from workspace root (work/country/import.cjs).
+Server: node server.js or Play.cmd. Assets are local and work offline.

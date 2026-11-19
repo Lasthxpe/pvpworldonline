@@ -1,0 +1,20 @@
+/* An opaque layout-viewport backdrop must outlive keyboard visual-viewport pans.
+   Avoid backdrop-filter here: Safari may clip its composited layer on focus. */
+#join{position:fixed;inset:0;display:block;box-sizing:border-box;height:100%;min-height:100vh;min-height:100lvh;overflow:hidden;isolation:isolate;background:#10211d linear-gradient(135deg,#10211d,#132720 58%,#10211d);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:20;padding:0}
+#join .join-viewport{position:absolute;left:var(--join-offset-left,0px);top:var(--join-offset-top,0px);width:var(--join-width,100%);height:var(--join-height,100vh);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding:16px;padding:24px}
+#join .joinCard{flex:none;max-width:100%;margin-block:auto;background:#101512;box-sizing:border-box}
+#join input{background:#151b18;color:#edf4ef;opacity:1;-webkit-text-fill-color:#edf4ef}
+body.joining{overflow:hidden;background:#10211d}
+body.joining :is(#map,body>header,#nav,#top-pills,#side-tools,#quick-tools,#roster,#finds,#captures,#guide,#campaign-tracker,#stop){visibility:hidden;pointer-events:none}
+@media(max-width:800px),(max-height:500px) and (orientation:landscape) and (pointer:coarse){
+ #join .join-viewport{padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+ #join .joinCard{width:440px;max-width:100%;padding:24px}
+ #join input{font-size:16px!important;min-height:48px}
+}
+
+#join .session-loading{display:none}
+#join[data-mode=loading] .join-viewport{visibility:hidden;pointer-events:none}
+#join[data-mode=loading] .session-loading{position:absolute;inset:auto;left:var(--join-offset-left,0px);top:var(--join-offset-top,0px);width:var(--join-width,100%);height:var(--join-height,100dvh);box-sizing:border-box;padding:24px;text-align:center;display:flex;align-items:center;justify-content:center;gap:18px;flex-direction:column;color:#edf4ef;font-size:16px}
+.session-loading-mark{font-size:48px;color:#79a8ff;animation:session-pulse 1.5s ease-in-out infinite}
+@keyframes session-pulse{50%{opacity:.4;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){.session-loading-mark{animation:none}}

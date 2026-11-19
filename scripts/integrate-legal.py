@@ -1,0 +1,35 @@
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+def edit(file,old,new):
+ p=ROOT/file;s=p.read_text(encoding='utf-8');assert old in s,(file,old[:80]);p.write_text(s.replace(old,new,1),encoding='utf-8')
+edit('backend/assets.js',"const rel=decodeURIComponent(pathname==='/'?'/index.html':pathname);","const rel=decodeURIComponent(pathname==='/legal/'||pathname==='/legal'?'/legal/index.html':pathname==='/'?'/index.html':pathname);")
+edit('backend/assets.js',"(!allowed.has(rel.slice(1))&&!/^\\/(assets|tiles|fonts|sprites)\\//.test(rel))","(!allowed.has(rel.slice(1))&&!/^\\/(assets|tiles|fonts|sprites)\\//.test(rel)&&!/^\\/legal\\/(?:versions\\/1\\.0\\/)?(?:[a-z-]+\\.html|release\\.json)$/.test(rel))")
+edit('server.js',"import {finalizeDueAccount}","import {legalHTTP,requireLegal,legalAccepted,guestLegal,acceptLegal} from './backend/legal.js';\nimport {runRetention} from './backend/privacy-retention.js';\nimport {finalizeDueAccount}")
+edit('server.js',"const auth=authenticationHTTP", "const legal=legalHTTP({runtime,cfg,send,limits,peer});\nconst auth=authenticationHTTP")
+edit('server.js'," const evidence=requestReferralEvidence(g,req,res,cfg);", " acceptLegal(g.state,joined,guestLegal(g.state,req),'registration');\n const evidence=requestReferralEvidence(g,req,res,cfg);")
+edit('server.js'," if(cfg.production&&!a.requestId)"," requireLegal(game.state.players[id]);\n if(cfg.production&&!a.requestId)")
+edit('server.js'," if(req.method==='GET'&&await auth.handle", " if(req.method==='GET'&&await legal(req,res,url,p))return;\n if(req.method==='GET'&&await auth.handle")
+edit('server.js',"  if(url.pathname==='/api/admin/referrals/review')", "  if(await legal(req,res,url,p,a))return;\n  if(url.pathname==='/api/admin/referrals/review')")
+edit('server.js',"  if(url.pathname==='/api/referrals/visit'){", "  if(url.pathname==='/api/referrals/visit'){\n   if(!/(?:^|;\\s*)pvp_privacy=allow(?:;|$)/.test(req.headers.cookie||''))return send(res,200,{ok:true,existingPlayer:!!p,storageDeclined:true});")
+edit('server.js',"   let id=p?.id||randomUUID(),fresh;", "   if(!p&&!guestLegal(game.state,req))throw Object.assign(Error('Подтверди возраст и принятие правил.'),{status:428});\n   if(p)requireLegal(p);\n   let id=p?.id||randomUUID(),fresh;")
+edit('server.js',"const joined=g.join(id,a.name);if(!p){", "const joined=g.join(id,a.name);if(!p){acceptLegal(g.state,joined,guestLegal(g.state,req),'guest-registration');")
+edit('server.js',"  if(url.pathname==='/api/payments/checkout'){", "  if(!url.pathname.startsWith('/api/account/'))requireLegal(p);\n  if(url.pathname==='/api/payments/checkout'){")
+edit('server.js',"  if(!limits.allow('read:'+p.id", "  if(!url.pathname.startsWith('/api/account/'))requireLegal(p);\n  if(!limits.allow('read:'+p.id")
+edit('server.js',"if(!p){socket.write('HTTP/1.1 401", "if(!p||!legalAccepted(p)){socket.write('HTTP/1.1 401")
+edit('server.js',"let paymentBusy=false;", "let retentionBusy=false;async function maintainPrivacy(){if(stopping||retentionBusy)return;retentionBusy=true;try{await runRetention({runtime,store,chat,avatars});}catch(e){console.error('Privacy maintenance deferred:',e.code||'retry-required');}finally{retentionBusy=false;}}\nawait maintainPrivacy();\nconst retentionTimer=setInterval(maintainPrivacy,3600000);\nlet paymentBusy=false;")
+edit('server.js',"clearInterval(authMaintenance);", "clearInterval(retentionTimer);clearInterval(authMaintenance);")
+# Start consent before the game boot, including separate welcome/auth entrypoint.
+edit('client.js',"import {guid", "import {legalReady} from './assets/legal-gate.js';\nimport {guid")
+p=ROOT/'client.js';s=p.read_text(encoding='utf-8');lines=s.splitlines();i=next(i for i,x in enumerate(lines) if not x.startswith('import ') and x.strip());lines.insert(i,'await legalReady;');p.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+edit('assets/auth-welcome.js',"import {apiRequest}","import {legalReady} from './legal-gate.js';\nimport {apiRequest}")
+edit('assets/auth-welcome.js',"window.rmrReferralReady??=captureReferralLink();", "await legalReady;\nwindow.rmrReferralReady??=captureReferralLink();")
+edit('assets/referral-entry.js',"export async function captureReferralLink(){let pending;try{", "export async function captureReferralLink(){let pending;try{const privacy=await fetch('/api/legal/status',{credentials:'same-origin'}).then(r=>r.json());if(!privacy.referralStorage){localStorage.removeItem('rmr-referral-pending');return;}")
+edit('assets/referral-entry.js',"Получи 1 алмаз за первые успехи в игре.","Получи 3 алмаза после уровня 5, 50 захватов и выполнения условий программы.")
+edit('backend/referral-http.js',"let device=referralCookie(req,'rmr_device');", "const allowed=/(?:^|;\\s*)pvp_privacy=allow(?:;|$)/.test(req.headers.cookie||'');if(!allowed)return referralEvidence(g,req,{trustProxy:cfg.trustProxy,device:'session-'+tokenHash((req.headers.cookie||'').match(/(?:^|;\\s*)empire=([^;]+)/)?.[1]||'anonymous')});let device=referralCookie(req,'rmr_device');")
+edit('index.html','</head>','<link rel="stylesheet" href="/assets/legal.css?v=1"></head>')
+edit('assets/account-ui.js',"function authError(e)","function authError(e)")
+# Append durable links to account UI renderings without interfering with menu buttons.
+p=ROOT/'assets/account-ui.js';s=p.read_text(encoding='utf-8');s+='\nconst legalLinksObserver=new MutationObserver(()=>{for(const root of document.querySelectorAll("[data-auth-root],.auth-panel")){if(root.querySelector(".legal-footer"))continue;const footer=document.createElement("footer");footer.className="legal-footer";footer.innerHTML=\'<a href="/legal/" target="_blank" rel="noopener">Правила и документы</a><a href="/legal/#preferences" target="_blank" rel="noopener">Настройки конфиденциальности</a>\';root.append(footer);}});legalLinksObserver.observe(document.documentElement,{childList:true,subtree:true});\n';p.write_text(s,encoding='utf-8')
+# General menu links are handled independently of icon/menu routing.
+p=ROOT/'assets/legal-gate.js';s=p.read_text(encoding='utf-8');s+='''\nconst legalMenuObserver=new MutationObserver(()=>{for(const root of document.querySelectorAll('.menu-grid,.menu-directory,.settings-page')){if(root.querySelector('.legal-footer'))continue;const footer=document.createElement('footer');footer.className='legal-footer';footer.innerHTML='<a href="/legal/" target="_blank" rel="noopener">Правила и документы</a><button data-open-privacy>Настройки конфиденциальности</button>';root.append(footer);}});legalMenuObserver.observe(document.documentElement,{childList:true,subtree:true});\n''';p.write_text(s,encoding='utf-8')
+print('Integrated legal endpoints, consent, age gate and referral preferences.')

@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mobile game preview</title><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1215;color:#e4ece9;font-family:system-ui,sans-serif}body{display:flex;align-items:center;justify-content:center}#phone{position:absolute;width:390px;height:844px;transform-origin:center;border-radius:26px;box-shadow:0 0 0 7px #273237,0 24px 90px #0009;overflow:hidden}iframe{display:block;width:390px;height:844px;border:0;background:#101916}.label{position:fixed;top:12px;left:16px;font-size:12px;color:#9aaca6;pointer-events:none}
+</style></head><body><div class="label">MOBILE PREVIEW · 390 × 844</div><main id="phone"><iframe src="/" title="Mobile game" allow="fullscreen"></iframe></main><script>
+function fit(){const scale=Math.min(1,(innerWidth-24)/390,(innerHeight-64)/844);document.getElementById('phone').style.transform=`scale(${scale})`;}addEventListener('resize',fit);fit();
+</script></body></html>

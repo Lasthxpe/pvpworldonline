@@ -1,0 +1,5 @@
+Map glyphs: Noto Sans Regular / Noto Sans Bold.
+Additional general punctuation range 8192-8447 obtained from:
+https://tiles.openfreemap.org/fonts/{fontstack}/8192-8447.pbf
+Font license: SIL Open Font License 1.1; see LICENSE-Noto.txt.
+fonts/empty.pbf is a valid empty glyph stack used only for unavailable Unicode ranges.

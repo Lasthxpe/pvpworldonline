@@ -1,0 +1,33 @@
+import {offerPlan,shopProductReason,suggestionsAllowed,premiumNotice} from './commerce-rules.js';
+import {shopProducts,diamondValue} from '../economy-rules.js';
+import {productArt,productPitch} from './shop-curation.js';
+import {interfaceIcon} from './interface-icons.js';
+import {wishToggle} from './gift-ui.js';
+import {esc} from '../gear-display.js';
+import {trackCommerce,commerceOwner,commerceVisit} from './commerce-tracking.js';
+const suppressed=(p,placement,id)=>{try{return +(localStorage.getItem('pvp-offer:'+p.id+':'+placement+':'+id)||0)>Date.now();}catch{return false;}};
+export const commercialArt=x=>`<span class="commerce-art" data-commerce-art>${productArt(x)}<span data-commerce-fallback hidden>${interfaceIcon(x.kind==='premium'||x.kind==='welcome'?'premium':x.kind==='supplies'?'equipment':x.kind==='vehicle'?'garage':'energy')}</span></span>`;
+export function commercialCard(x,state,{placement='shop_catalog',reason='',featured=false,compact=false,dismiss=false}={}){
+ if(!x||compact&&shopProductReason(state.me,x)||dismiss&&suppressed(state.me,placement,x.id))return '';
+ const unavailable=shopProductReason(state.me,x),kind=compact?'commerce-offer':featured?'commerce-featured':'commerce-card';
+ return `<article class="${kind}" data-commerce-view="${x.id}" data-commerce-placement="${placement}">${commercialArt(x)}<div class="commerce-copy"><small>${featured?'ДЛЯ ТВОЕЙ ИМПЕРИИ':compact?'ВОЗМОЖНОСТЬ ДЛЯ РАЗВИТИЯ':x.kind==='premium'?'ПРЕМИУМ':'МАГАЗИН'}</small><h3>${esc(x.name)}</h3>${reason?`<p>${esc(reason)}</p>`:''}${!compact?`<ul>${productPitch(x).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</div><footer><strong>${diamondValue(x.price)} ${interfaceIcon('diamonds')}</strong><button type="button" ${compact?'data-commerce-product':'data-shop="select" data-product'}="${x.id}" data-commerce-placement="${placement}" ${unavailable?'disabled':''}>${unavailable?(x.kind==='vehicle'?'В гараже':x.once?'Куплено':x.kind==='crew'?'Резерв заполнен':'Недоступно'):compact?'Посмотреть':state.shop?.presentation==='benefits'?'Подробнее':'Выбрать'}</button></footer>${!compact?wishToggle(x,state.me):''}${dismiss?`<button type="button" class="commerce-dismiss" data-commerce-dismiss="${x.id}" data-commerce-placement="${placement}" aria-label="Скрыть предложение">${interfaceIcon('close')}</button>`:''}</article>`;
+}
+export function menuCommercialOffer(state){if(!suggestionsAllowed(state))return '';const plan=offerPlan(state),notice=plan.notice;if(notice)return `<aside class="commerce-renewal" data-commerce-view="premium30" data-commerce-placement="premium_renewal"><div><b>${notice.title}</b><small>${notice.stage==='renew'?'Продление добавится к оставшемуся времени':'Бонусы можно включить снова в любое время'}</small></div><button data-commerce-product="premium30" data-commerce-placement="premium_renewal">${diamondValue(shopProducts.find(p=>p.id==='premium30').price)} ${interfaceIcon('diamonds')}</button><button class="commerce-dismiss" data-commerce-notice="${notice.stage}" data-until="${notice.until}" aria-label="Скрыть напоминание">${interfaceIcon('close')}</button></aside>`;return plan.featured?commercialCard(plan.featured.product,state,{compact:true,placement:'menu_featured',reason:plan.featured.reason,dismiss:true}):'';}
+export function enhancementOffer(i,p,state){const product=shopProducts.find(x=>x.id==='supplies-'+i.rarity);return (i.upgrade||0)<5&&!(p.commerce?.supplies?.[i.rarity]>0)&&product?commercialCard(product,state,{compact:true,placement:'gear_enhancement',reason:'5 улучшений вместо оплаты игровыми деньгами'}):'';}
+export function garageCommercialOffer(state,vehicle){if(vehicle.diamondPrice||!suggestionsAllowed(state))return '';const x=offerPlan(state).recommended.concat([offerPlan(state).featured]).find(o=>o?.product.kind==='vehicle')?.product||shopProducts.find(x=>x.id==='vehicle-heli'&&!shopProductReason(state.me,x));return x?commercialCard(x,state,{compact:true,placement:'garage_vehicle',reason:x.description}):'';}
+export function installCommercialUI({getState,action,draw,openProduct,openGift}){
+ let shopActive=false,observed=new WeakSet();
+ const visibility=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){const n=e.target;trackCommerce(n.dataset.commercePlacement==='shop_catalog'?'product_viewed':'offer_impression',{product:n.dataset.commerceView,placement:n.dataset.commercePlacement,once:true});visibility.unobserve(n);}},{threshold:.5});
+ const scan=root=>{const state=getState();if(!state?.me)return;commerceOwner(state.me.id);for(const n of root.matches?.('[data-commerce-view]')?[root]:root.querySelectorAll?.('[data-commerce-view]')||[])if(!observed.has(n)){observed.add(n);visibility?.observe(n);}};
+ document.addEventListener('click',e=>{const n=e.target.closest('[data-commerce-product],[data-commerce-dismiss],[data-commerce-notice]');if(!n)return;const s=getState();if(!s?.me)return;
+  if(n.dataset.commerceNotice){void action({type:'economyDismissNotice',stage:n.dataset.commerceNotice,until:Number(n.dataset.until)}).then(draw);return;}
+  const product=n.dataset.commerceProduct||n.dataset.commerceDismiss,placement=n.dataset.commercePlacement;
+  if(n.dataset.commerceDismiss){try{localStorage.setItem('pvp-offer:'+s.me.id+':'+placement+':'+product,String(Date.now()+7*86400000));}catch{}trackCommerce('offer_dismissed',{product,placement});n.closest('[data-commerce-view]')?.remove();return;}
+  trackCommerce('offer_clicked',{product,placement});n.closest('dialog')?.close();openProduct(product,placement);
+ });
+ document.addEventListener('pvp-commerce-return',e=>{if(e.detail?.owner&&e.detail.owner!==getState()?.me?.id)return;if(e.detail?.kind==='gift')openGift?.(e.detail);else if(shopProducts.some(p=>p.id===e.detail?.product))openProduct(e.detail.product,e.detail.placement||'shop_catalog');});
+ document.addEventListener('error',e=>{const frame=e.target.closest?.('[data-commerce-art]');if(frame){e.target.hidden=true;frame.querySelector('[data-commerce-fallback]').hidden=false;}},true);
+ const host=document.querySelector('#content');if(host)new MutationObserver(()=>{const active=!!host.querySelector('.shop-page');if(active&&!shopActive){commerceOwner(getState()?.me?.id||'');commerceVisit(true);trackCommerce('shop_opened');}else if(!active&&shopActive)commerceVisit(false);shopActive=active;scan(host);}).observe(host,{childList:true});
+ new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&(n.closest('#drawer,dialog')||n.matches('dialog')))scan(n);}).observe(document.body,{childList:true,subtree:true});
+ return {scan};
+}

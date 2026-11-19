@@ -1,0 +1,103 @@
+MONETIZATION UX RELEASE — 18 November 2026
+
+Backup before implementation:
+Private backup location: see the Git-ignored local operational inventory.
+project.tar includes the complete project, assets, configuration, dependencies,
+and earlier backups. database.dump is a consistent live PostgreSQL snapshot.
+checksums.json, archive-files.txt and database-contents.txt verify the contents.
+The database dump was also decoded completely with pg_restore without executing it.
+Rollback image: deploy-game:before-monetization-20261118
+
+PRESENTATION AND RULES
+The catalog and prices remain authoritative in economy-rules.js. Eligibility is
+shared by UI and backend in assets/commerce-rules.js. Existing wallets, provenance,
+purchase IDs, gifts, Premium extensions and provider settlement rules are retained.
+One featured item and two recommendations use level, active benefits, inventory,
+upgrades, ownership and crew reserve. Active Premium is recommended for extension
+only near its actual expiry. All catalog products remain browsable by category.
+The legacy item-storage bonus is no longer promoted as an equipment benefit.
+
+CONTEXT
+Equipment enhancement retains the cash route and adds the matching five-supply
+pack. Vehicle details show one eligible permanent alternative. Autocapture has an
+explicit Premium explanation for players without membership. General Menu offers
+are small, excluded during combat, capture jobs and early onboarding, and can be
+hidden for seven days. Renewal/expiry notices are inline, dismissible per term,
+and limited to the final 24 hours / first three days after expiry. No automatic
+commercial overlays are shown. Appearance remains the existing cash/reward system;
+no new paid skins or combat bonuses were introduced. Existing wishlists are reused.
+
+CHECKOUT
+Confirmations show the actual price, balance, shortage, and new Premium end date.
+Provider coin/network minimums remain server-checked. A short-lived session intent
+returns the player to the selected product or gift after funding; it never buys
+automatically. Only server-confirmed payment status is used to show credited funds.
+Success feedback uses existing product artwork and a useful continuation action.
+
+ANALYTICS
+Migration 018-commerce.sql creates commerce_events (optional UI telemetry),
+commerce_sales (server-confirmed purchase facts), and commerce_reporting_start.
+Purchase facts are inserted in the same PostgreSQL transaction as the entitlement
+and wallet change. Receipt identity prevents double counts. Paid and bonus diamond
+consumption are separate. A received gift is not a second sale.
+Optional UI telemetry requires the existing analytics opt-in, validates event and
+placement allowlists, excludes AI/deleted players, has bounded batches/rate limits,
+and is retained for 365 days. No new third-party tracker is installed. Attribution
+and visit identifiers are omitted without consent. Account deletion removes the
+optional events and unlinks identifying fields from financial reporting facts.
+
+The existing protected /admin report now includes cash revenue, conversion,
+repeat payers, gift spending, Premium renewal, placements and experiment variants.
+Cash revenue is verified live deposits, never checkout starts or diamond spending.
+Shop conversion uses distinct consented visits linked to a completed purchase.
+D1/D7 retention continues using the existing human registration/activity cohorts.
+Refunds and chargebacks count when recorded in payment orders; known provider fees
+are read from providerFeeUsdCents. If USD fees have not been recorded, the net figure
+is explicitly provisional. Manual refunds/disputes outside the game still require
+the existing operator review procedure; this release sends no refunds or payouts.
+New product/placement facts start with this deployment, not reconstructed history.
+
+EXPERIMENT
+Disabled by default. Set COMMERCE_PRESENTATION_EXPERIMENT=1 in deploy/.env and
+recreate the game container to compare stable per-account control/benefit CTA copy.
+Prices, entitlements, eligibility and financial validation never vary. Set it to 0
+to return to one presentation. Compare recorded results; no revenue uplift has
+been claimed. Only opted-in players have attributed experiment reporting.
+
+TESTS
+monetization.test.js covers rules, suppression, checkout intent safety and receipts.
+backend/commerce-postgres.test.js uses synthetic accounts and embedded PostgreSQL.
+Browser fixtures and screenshots are in qa-artifacts/monetization-20261118.
+No live player balances, live gifts or provider invoices are used for testing.
+
+MAIN CHANGED FILES
+Shared eligibility, ranking and attribution: assets/commerce-rules.js
+Shared product/offer components: assets/commerce-ui.js, assets/commerce.css
+Optional UI telemetry: assets/commerce-tracking.js
+Return-to-purchase state: assets/commerce-intent.js
+Storefront, Premium, confirmations and success: economy-ui.js
+Existing payment interface: assets/payment-checkout.js
+Context: gear-inspector.js, assets/garage-ui.js, assets/auto-capture-control.js,
+assets/ui-navigation.js, assets/gift-ui.js, assets/button-design.js, client.js
+Authoritative receipts: economy-core.js, gift-core.js, engine.js
+Corrected description only, unchanged prices/benefits: economy-rules.js
+Reporting persistence/API: backend/commerce-analytics.js, backend/store.js,
+server.js, backend/marketing.js, backend/migrations/018-commerce.sql
+Existing admin dashboard: backend/admin.html, assets/admin-dashboard.js,
+assets/admin-dashboard.css, assets/commerce-dashboard.js
+Release/configuration: index.html, package.json, deploy/compose.yaml
+
+VERIFICATION
+Full regression: 755 tests, 731 passed, 24 environment-dependent tests skipped,
+zero failures. The new embedded-PostgreSQL commercial integration test passed.
+40 responsive browser flows at 320/360/390/430/1280px passed. Additional checks
+covered opt-in/opt-out telemetry, broken-art fallback, Escape, and admin layouts
+at 390/1280px. These are automated Chromium/Edge checks with mobile touch tests;
+an actual iPhone/Safari device was not used. No conversion uplift is asserted.
+
+DEPLOYMENT
+Deployed and verified locally and at https://pvpworld.online on 18 November 2026.
+Migration 018 is applied. The production commercial report runs successfully.
+Live checkout remains enabled; the presentation experiment remains disabled.
+The protected admin API rejects unauthenticated requests. Release assets match source.
+

@@ -1,0 +1,5 @@
+export function miningOverview(g,p,{view='farms',offset=0,limit=12}={}){
+ if(!['farms','build'].includes(view))throw Error('Неизвестный список');if(!Number.isSafeInteger(offset)||offset<0||!Number.isSafeInteger(limit)||limit<1||limit>24)throw Error('Некорректная страница');
+ const own=Object.entries(g.state.owned).filter(([id,o])=>o.owner===p.id&&g.pointById.has(id)),farms=own.filter(([,o])=>o.mine),rows=(view==='farms'?farms:own.filter(([,o])=>!o.mine)).sort((a,b)=>Number(b[0]===p.homePoint)-Number(a[0]===p.homePoint)||a[0].localeCompare(b[0]));
+ return {view,offset,total:rows.length,summary:{farms:farms.length,available:own.length-farms.length,income:farms.reduce((n,[,o])=>n+50*o.mine.level,0),cash:farms.reduce((n,[,o])=>n+(o.mine.cash||0),0)},rows:rows.slice(offset,offset+limit).map(([id,o])=>{const q=g.pointById.get(id);return {id,name:q?.name||null,city:q?.cityName||'Твой район',center:q?.center||null,home:id===p.homePoint,level:o.mine?.level||0,cash:o.mine?.cash||0,rate:50*(o.mine?.level||0),capacity:1200*(o.mine?.level||0)};})};
+}

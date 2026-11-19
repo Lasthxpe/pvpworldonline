@@ -1,0 +1,58 @@
+PvP World Online legal release 1.0 — 17 November 2026
+
+Public documents: /legal/ and /legal/versions/1.0/.
+Private draft questionnaires are not deployed. Public texts are not a legal
+certification; Israeli/international tax, representation and transfer obligations
+still require qualified professional assessment as the business develops.
+
+Acceptance
+The server stores version, document-set SHA-256, timestamp, account identifier,
+explicit 18+ confirmation and the method. Guest proof lasts one hour and is
+attached when a character is created. Current acceptance survives sessions;
+changing the legal document hash requires renewed acceptance. Never rewrite an
+already-deployed version: create a new archive/version and provide required notice.
+Privacy notices are presented separately from optional referral storage consent.
+
+Support and privacy requests — owner workflow
+Check support@pvpworld.online each business day. Acknowledge within two business
+days. Track receipt, case, decision and applicable statutory deadline separately.
+Review voluntary refunds within seven business days; do not delay statutory
+refunds to the end of this review target. Confirm the original payment, unused
+paid portion, original coin/network and destination securely. Never ask for a
+password, login code, backup code, wallet key or seed phrase. Preserve mandatory
+consumer remedies. No automatic digital-content withdrawal waiver is collected.
+
+In Namecheap Private Email, review closed cases monthly. Delete correspondence
+and attachments twelve months after closure, including Trash and exported copies.
+Keep documented legal holds and necessary financial records separate. This is an
+owner-operated mailbox process; the game cannot delete mail from this provider.
+
+Retention
+The server runs startup/hourly cleanup: chats after 180 days (including reply
+copies), routine events after 90 days, invalid sessions 90 days after expiry or
+revocation, expired referral clicks and closed-account identity evidence after
+twelve months. Minimal immutable reward/financial records remain to prevent
+duplicate awards. Pending outbox events are retained until delivered, then become
+eligible for cleanup. Avatars are removed on replacement/account finalization.
+Account deletion retains its seven-day cancellation period and shared-asset checks.
+
+The backups service makes a restricted-access daily database dump and prunes
+ordinary dumps older than thirty days only after a successful new backup.
+Host owner must restrict access to deploy/backups and the PC/WSL/Docker volumes.
+Keep protected accounting documents for the legally applicable period (generally
+the later of seven years from tax-year end or six years from return filing in
+Israel); do not destroy unresolved dispute material or required financial archives.
+
+Restoration
+Stop public access first. Restore the database into an isolated instance. Reapply
+deletion requests, withdrawals and legal holds made after the backup date from
+the owner request register and retained records. Run startup retention before
+reopening public access. Never restore an old snapshot over current paid balances
+or immutable reward/acceptance records without reconciling newer transactions.
+
+Providers and analytics
+Main server: owner's PC in Israel. Domain: Namecheap. Transport: Cloudflare Tunnel.
+Support: Namecheap Private Email. Codes: Resend when deployment credentials exist.
+Verify and retain applicable provider agreements and cross-border transfer records.
+No Google Analytics/Yandex Metrika activation is included. Before adding them,
+review recipients/countries/retention and add prior consent where required.

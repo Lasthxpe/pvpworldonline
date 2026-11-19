@@ -1,0 +1,103 @@
+/* Empire: compact ownership dashboard, shared day/night surface tokens. */
+#drawer[data-panel=Empire] #content{padding:18px;min-height:0}
+.empire-page{display:grid;gap:20px;min-width:0}
+.empire-page :is(h2,h3,p,dl,dd){margin:0}
+.empire-page p,.empire-page small,.empire-page dt{color:var(--ui-muted);line-height:1.5}
+.empire-page svg{width:21px;height:21px;flex:none}
+.empire-overview{border:1px solid var(--ui-line);border-radius:20px;background:radial-gradient(ellipse at top right,#5fbdac16,transparent 70%),var(--ui-panel);overflow:hidden}
+.empire-overview-title{display:flex;align-items:center;gap:14px;padding:20px}
+.empire-overview-title h2{font-size:24px;letter-spacing:-.025em}
+.empire-overview-title p{font-size:13px;margin-top:4px}
+.empire-symbol{display:grid;place-items:center;width:50px;height:50px;border:1px solid var(--ui-line);border-radius:14px;color:var(--ui-accent);background:var(--ui-raised)}
+.empire-symbol svg{width:29px;height:29px}
+.empire-overview-title>button{margin-left:auto}
+.empire-page button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:normal}
+.empire-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 20px 20px;gap:16px}
+.empire-metrics>div{min-width:0;display:grid;gap:8px;border-right:1px solid var(--ui-line)}
+.empire-metrics>div:last-child{border:0}
+.empire-metrics strong{font-size:clamp(19px,3.2vw,29px);font-variant-numeric:tabular-nums;letter-spacing:-.03em;overflow-wrap:anywhere}
+.empire-metrics small{font-size:12px}
+.empire-metrics>div:first-child strong{color:var(--ui-accent)}
+.empire-vault{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--ui-line);background:var(--ui-raised);padding:16px 20px}
+.empire-vault>div{display:flex;gap:12px;align-items:center}.empire-vault>div>span{color:var(--ui-accent)}
+.empire-vault>div>div{display:grid;gap:4px}.empire-vault b{font-size:24px;font-variant-numeric:tabular-nums}
+.empire-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.empire-section-title h3{font-size:20px}.empire-section-title p{font-size:12px;margin-top:4px}
+.empire-toolbar{display:grid;gap:10px}.empire-toolbar label{margin:0}.empire-toolbar input{width:100%;box-sizing:border-box;margin:0}
+.empire-toolbar .empire-filters{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+.empire-filters [aria-pressed=true]{border-color:var(--ui-accent)!important;background:var(--ui-raised)!important;color:var(--ui-accent)!important}
+.empire-page .empire-cities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.empire-page .city-card{display:grid;gap:16px;min-width:0;padding:18px;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-panel);overflow:hidden;margin:0}
+.empire-page .city-card[hidden]{display:none}
+.empire-city-heading{display:flex;gap:12px;align-items:center;min-width:0}.empire-city-heading>div{min-width:0}
+.empire-page .city-card h3{font-size:19px;overflow-wrap:anywhere;line-height:1.25}
+.empire-page .city-picture{display:block;flex:none;width:62px;height:62px;min-height:0;padding:0;overflow:hidden;border:1px solid var(--ui-line);border-radius:13px;margin:0}
+.empire-page .city-art{display:block;width:100%;height:100%;object-fit:cover}
+.empire-city-numbers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.empire-city-numbers dt{font-size:11px}
+.empire-city-numbers dd{font-size:20px;font-weight:750;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.empire-city-protection{display:grid;gap:8px}.empire-city-protection>div:first-child{display:grid;gap:4px}
+.empire-city-protection b{font-size:13px}.empire-city-protection small{font-size:11px}
+.empire-coverage{height:5px;border-radius:5px;background:var(--ui-raised);overflow:hidden}.empire-coverage i{display:block;height:100%;background:var(--ui-accent);border-radius:5px}
+.empire-city-actions{display:flex;gap:8px;flex-wrap:wrap}.empire-city-actions button{flex:1;padding-inline:10px!important;font-size:12px!important}
+.empire-page .protection-auto-state{display:flex;align-items:center;gap:6px;font-size:12px}.empire-page .protection-auto-state button{margin-left:auto;padding:6px!important;min-height:34px!important;font-size:11px!important}
+.empire-empty{grid-column:1/-1;padding:30px 20px;display:grid;justify-items:center;gap:14px;text-align:center;border:1px dashed var(--ui-line);border-radius:18px}.empire-empty>svg{width:44px;height:44px;color:var(--ui-accent)}
+.empire-footer{display:flex;gap:16px;align-items:center;border-top:1px solid var(--ui-line);padding-top:16px}.empire-footer p{font-size:12px;flex:1}.empire-footer button{flex:none}
+/* HUD geometry is measured by hud-layout.js, including resizes and text wrapping. */
+:root #campaign-tracker{left:auto!important;right:12px!important;top:var(--map-hud-bottom,150px)!important;width:330px;max-width:calc(100vw - 24px)}
+:root #side-tools{bottom:var(--map-nav-space,112px)!important;max-height:var(--map-tools-room,460px);box-sizing:border-box;overflow:auto;gap:5px}
+:root #side-tools .tool-slot{display:contents}
+:root #side-tools button,:root #side-tools #center{position:static!important;inset:auto!important;flex:none;transform:none!important;margin:0!important}
+:root #hud .hud-rank b{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+:root #hud .hud-rating-icon{width:17px;height:17px;display:block;flex:none;max-width:17px}
+:root #hud .hud-rank b>span{font:inherit}
+/* Online directory uses the same identity, row and surface system as rankings. */
+.players-directory .leaderboard-tabs button{display:flex;align-items:center;justify-content:center;gap:7px}
+.players-directory .leaderboard-tabs button>span{font-size:11px;color:var(--ui-muted);padding:2px 6px;border-radius:6px;background:var(--ui-bg)}
+.players-search{display:block;margin:14px 0}.players-search input{width:100%;box-sizing:border-box;margin:0}
+.players-directory .leaderboard-row{display:flex!important;gap:12px;padding:14px!important}
+.players-identity{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;color:inherit}
+.players-identity .leaderboard-name{min-width:0}.players-identity .leaderboard-name b{overflow-wrap:anywhere}
+.players-presence{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ui-muted);margin-right:5px}.players-presence.is-online{background:var(--ui-accent)}
+.players-directory[data-players-view=requests] .leaderboard-avatar{transform:scale(1.13);transform-origin:center}
+:root .players-directory .leaderboard-name>.players-status{display:flex!important;align-items:center;gap:5px;line-height:1.4}.players-status>.players-presence{flex:0 0 6px;margin:0}.players-status>span{min-width:0}:root .players-status .player-level-number{display:inline!important;font-size:inherit!important;line-height:inherit;overflow-wrap:normal}
+:root .personal-home-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;position:static;margin:0;padding:0;border:0;background:none}.personal-home-heading>div{min-width:0}.personal-home-heading h2{margin:5px 0 0}
+:root #drawer .personal-home-map{display:grid!important;place-items:center!important;flex:0 0 40px;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;padding:0!important;gap:0!important;border-radius:11px;line-height:0}.personal-home-map>.interface-icon{width:23px!important;height:23px!important;margin:0!important}.personal-home [data-home-map-error]{font-size:12px;color:#f4b3b9;margin-bottom:0}
+.players-request-actions{display:grid;gap:5px}.players-request-actions button{padding:7px 12px!important;font-size:12px!important;min-height:34px!important}
+.referrals-page .ref-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#friend-alert{position:fixed;bottom:var(--map-nav-space,112px);left:12px;z-index:12;width:min(300px,calc(100vw - 48px));box-sizing:border-box;padding:18px;border:1px solid var(--ui-line);border-radius:18px;background:var(--ui-panel);color:var(--ui-text);box-shadow:var(--ui-shadow);display:grid;gap:8px}
+#friend-alert small{color:var(--ui-accent);font-size:10px;letter-spacing:.08em}#friend-alert b{font-size:19px}#friend-alert p{margin:0;color:var(--ui-muted);font-size:13px}#friend-alert .friend-alert-close{position:absolute;right:7px;top:7px;width:30px;height:30px;padding:0;display:grid;place-items:center}
+@media(max-width:800px){
+ #drawer[data-panel=Empire] #content{padding:14px}
+ .empire-page{gap:16px}.empire-overview-title{padding:16px;gap:10px}.empire-overview-title h2{font-size:21px}.empire-symbol{width:42px;height:42px}
+ .empire-overview-title>button span{display:none}.empire-overview-title>button{padding:10px!important;min-width:42px}
+ .empire-metrics{padding:0 16px 16px;gap:9px}.empire-metrics small{font-size:10px}.empire-metrics strong{font-size:20px}
+ .empire-vault{padding:14px 16px}.empire-vault b{font-size:22px}.empire-vault button{padding-inline:12px!important;font-size:12px!important}
+ .empire-page .empire-cities{grid-template-columns:1fr}.empire-page .city-card{padding:16px;gap:14px}.empire-city-numbers dd{font-size:24px}
+ .empire-section-title>button{font-size:12px!important;padding:10px!important}.empire-footer{align-items:stretch;flex-direction:column}
+ :root #campaign-tracker{right:8px!important;left:8px!important;width:auto!important;max-width:none!important}
+ :root #stop,body.campaign-active #stop{top:var(--map-tracker-bottom,var(--map-hud-bottom,160px))!important}
+ :root #side-tools{right:8px;padding:5px;border-radius:15px}
+ :root #side-tools button,:root #side-tools #center{width:38px!important;height:38px!important;min-height:38px!important;padding:8px!important;border-radius:10px}
+ :root #side-tools.is-compact-grid{display:grid;grid-template-columns:repeat(2,38px)}
+ :root #side-tools.is-compact-grid .tool-divider{display:none}
+ :root #quick-tools{display:none!important}
+ .players-identity{gap:10px}.players-directory .leaderboard-row{padding:12px!important;gap:8px}
+ .players-identity .leaderboard-avatar{width:46px;height:46px;flex:none}.players-identity .leaderboard-name b{font-size:16px}
+ .players-directory .leaderboard-value b{font-size:18px}.players-directory .leaderboard-tabs button{gap:4px;padding-inline:7px}
+}
+@media(min-width:801px) and (max-height:500px) and (pointer:coarse){
+ :root #hud{left:8px!important;right:auto!important;width:calc(50vw - 12px)!important;max-width:calc(50vw - 12px)!important;box-sizing:border-box}
+ :root #top-pills{left:auto!important;right:8px!important;top:8px!important;width:calc(50vw - 12px)!important;max-width:calc(50vw - 12px)!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ :root #top-pills>button{min-width:0!important;max-width:100%;padding-inline:4px!important;box-sizing:border-box}
+ :root #nav{left:8px!important;right:8px!important;bottom:5px!important;width:auto!important;max-width:none!important;transform:none!important;box-sizing:border-box}
+ :root #nav .mobile-dock{width:100%;display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr 1fr;gap:3px}
+ :root #nav .mobile-dock>button{width:100%;min-width:0!important}
+}
+
+.empire-metrics strong{white-space:nowrap;overflow-wrap:normal;font-size:clamp(15px,2.9vw,27px);line-height:1.15;min-width:0}.empire-metrics>div{padding-right:6px}.empire-metrics small{font-size:clamp(10px,1.4vw,12px)}.empire-vault>div,.empire-overview-title>div{min-width:0}.empire-vault b{white-space:nowrap}.empire-symbol{flex-shrink:0}
+@media(max-width:480px){.empire-metrics{gap:8px;padding:0 14px 16px}.empire-metrics strong{font-size:18px}.empire-vault{gap:10px;padding:14px}.empire-vault button{max-width:45%;font-size:12px}.empire-overview-title{padding:16px;gap:10px}.empire-overview-title h2{font-size:21px}}
+
+.empire-city-numbers dd{white-space:nowrap;overflow-wrap:normal}.empire-vault b{font-size:clamp(17px,4.5vw,28px)!important}
+@media(max-width:600px){.empire-metrics{grid-template-columns:1fr;gap:9px}.empire-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px;border-right:0;border-bottom:1px solid var(--ui-line);padding:0 0 9px}.empire-metrics>div:last-child{padding-bottom:0}.empire-metrics strong{font-size:22px}.empire-metrics small{font-size:12px}.empire-city-numbers{grid-template-columns:1fr;gap:10px}.empire-city-numbers>div{display:flex;align-items:center;justify-content:space-between;gap:10px}.empire-city-numbers dd{font-size:19px}.empire-vault>div{gap:8px}.empire-vault button{max-width:44%}}
+
+:root .players-directory .leaderboard-tabs>button{padding:9px 6px!important;white-space:nowrap!important;font-size:11px!important;gap:4px}

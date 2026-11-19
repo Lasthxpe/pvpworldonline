@@ -1,0 +1,8 @@
+Active inventory cleanup
+
+Kept: randomized equipment, vehicle parts, vehicle upgrade scrolls.
+Retired: old collectible loot, energy drinks, unused goods, factory materials, lunar items, legacy weapon parts, legacy weapon scrolls and assembled legacy weapons.
+Existing retired items are archived once in retiredCollectibles in the save, excluded from client snapshots and storage capacity. Cash, crew, garage, modern gear, and already completed collection bonuses are preserved. Metadata and assets remain for save compatibility.
+Retired loot rolls award nothing; their probability is not reassigned to surviving items. Gear drop rates are unchanged.
+The old weapon menu now opens modern equipment. Burgers remain the energy recovery mechanic.
+Validation: node --test test.js gear.test.js economy.test.js combat.test.js — 131 passed.

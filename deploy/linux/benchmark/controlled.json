@@ -1,0 +1,14 @@
+{
+  "world": "perf-linux",
+  "aiPlayers": 0,
+  "appCPUs": 2,
+  "appMemoryMiB": 3072,
+  "databaseCPUs": 1,
+  "databaseMemoryMiB": 512,
+  "databaseSharedBuffers": "64MB",
+  "appPort": 18780,
+  "probePort": 18781,
+  "warmupSeconds": 15,
+  "measurementSeconds": 60,
+  "commandTimeoutSeconds": 30
+}

@@ -1,0 +1,74 @@
+/* Shared canvases keep silhouettes centered and bounded, irrespective of tile width. */
+.gear-workspace img.g-raster-art{object-fit:contain;object-position:center;aspect-ratio:auto}
+.gear-workspace .g-item-art>.g-raster-art{position:static;inset:auto;transform:none;width:100px;height:100px;max-width:calc(100% - 20px);max-height:calc(100% - 14px);margin:0}@media (hover:hover) and (pointer:fine){.gear-workspace .g-tile-button:hover .g-item-art>.g-raster-art{position:static;inset:auto;transform:none;width:100px;height:100px;max-width:calc(100% - 20px);max-height:calc(100% - 14px);margin:0}}
+.gear-workspace .g-item-art{height:116px;overflow:hidden}
+.gear-workspace .g-recipe{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);padding:20px 14px;gap:14px}
+.gear-workspace .g-recipe>div{min-width:0;gap:12px}
+.gear-workspace .g-recipe>div>.g-raster-art{width:190px;height:132px;max-width:100%;max-height:none;margin:0;position:static;transform:none}
+.gear-workspace .g-recipe b{font-size:12px;line-height:1.4;text-align:center}
+.gear-workspace .g-material>.g-raster-art{width:calc(100% - 12px);height:calc(100% - 12px);max-width:76px;max-height:76px;position:static;transform:none}
+.gear-workspace .g-craft-category>.g-raster-art{width:34px;height:34px;max-width:100%;margin:0}
+.gear-workspace .g-gear-grid{padding:18px;gap:12px}
+.gear-workspace .g-gear-grid .g-slot{min-height:134px;padding:12px 3px;gap:10px}
+.gear-workspace .g-gear-grid .g-slot>.g-slot-item{width:88px;height:88px;border-radius:16px}
+.gear-workspace .g-gear-grid .g-slot .g-raster-art{width:78px;height:78px;max-width:calc(100% - 8px);max-height:calc(100% - 8px);margin:0}
+.gear-workspace .g-gear-grid .g-slot small{font-size:13px;line-height:1.3}
+.gear-workspace .g-slot>.g-slot-item>b{font-size:14px;right:5px;bottom:5px}
+.gear-workspace .g-slot>.g-slot-item>i{width:18px;height:18px;right:-4px;bottom:-4px}
+.gear-workspace .g-slot>.g-slot-item>i .g-icon{width:13px;height:13px;flex-basis:13px}
+.gear-workspace .g-core-stats{gap:10px;padding-top:16px}
+.gear-workspace .g-core-stats>div{gap:8px;padding:16px 6px;border:1px solid #55746b55;border-radius:13px;background:linear-gradient(145deg,#22392f,#172922)}
+.gear-workspace .g-core-stats span{font-size:12px}
+.gear-workspace .g-core-stats strong{font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+.gear-workspace .g-score-help summary>span{font-size:40px;font-weight:700}
+.gear-workspace .g-score-help summary>small{font-size:12px}
+.gear-workspace .g-summary h2{font-size:27px}
+.gear-workspace .g-bonuses{padding:0 16px}
+.gear-workspace .g-bonuses>summary{font-size:14px;padding:17px 0}
+.gear-workspace .g-bonuses>div>div,.gear-workspace .g-extra-bonuses>div>div{font-size:13px;padding:12px 0;gap:10px}
+.gear-workspace .g-bonuses b{font-size:14px;font-weight:600}
+.gear-workspace .g-extra-bonuses>summary{font-size:12px}
+.gear-workspace .g-loadout-note{font-size:12px;line-height:1.6}
+.marketplace-page .marketplace-grid .g-item-art>.g-raster-art{width:120px;height:120px;max-height:calc(100% - 14px)}
+@media(max-width:800px){
+ .gear-workspace .g-item-art{height:98px}
+ .gear-workspace .g-item-art>.g-raster-art{width:84px;height:84px;max-width:calc(100% - 12px);max-height:calc(100% - 12px)}@media (hover:hover) and (pointer:fine){.gear-workspace .g-tile-button:hover .g-item-art>.g-raster-art{width:84px;height:84px;max-width:calc(100% - 12px);max-height:calc(100% - 12px)}}
+ .gear-workspace .g-recipe{padding:15px 10px;gap:8px;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}
+ .gear-workspace .g-recipe>div>.g-raster-art{width:122px;height:112px;max-width:100%}
+ .gear-workspace .g-recipe b{font-size:11px}
+ .gear-workspace .g-gear-grid{padding:10px;gap:8px}
+ .gear-workspace .g-gear-grid .g-slot{min-height:116px;padding:10px 2px;gap:9px}
+ .gear-workspace .g-gear-grid .g-slot>.g-slot-item{width:72px;height:72px;border-radius:14px}
+ .gear-workspace .g-gear-grid .g-slot .g-raster-art{width:64px;height:64px}
+ .gear-workspace .g-gear-grid .g-slot small{font-size:11px}
+ .gear-workspace .g-core-stats{gap:7px;padding-top:13px}
+ .gear-workspace .g-core-stats>div{padding:14px 4px;gap:7px}
+ .gear-workspace .g-core-stats strong{font-size:29px}
+ .gear-workspace .g-core-stats span{font-size:11px}
+ .gear-workspace .g-score-help summary>span{font-size:34px}
+ .gear-workspace .g-summary h2{font-size:23px}
+ .gear-workspace .g-bonuses b{font-size:13px}
+ .gear-workspace .g-bonuses>div>div,.gear-workspace .g-extra-bonuses>div>div{font-size:12px}
+ .marketplace-page .marketplace-grid .g-item-art>.g-raster-art{width:98px;height:98px;max-height:calc(100% - 12px)}
+}
+@media(max-width:360px){
+ .gear-workspace .g-gear-grid{padding:8px;gap:6px}
+ .gear-workspace .g-gear-grid .g-slot>.g-slot-item{width:60px;height:60px}
+ .gear-workspace .g-gear-grid .g-slot .g-raster-art{width:54px;height:54px}
+ .gear-workspace .g-gear-grid .g-slot{min-height:103px;gap:8px;padding:8px 1px}
+ .gear-workspace .g-gear-grid .g-slot small{font-size:10px}
+ .gear-workspace .g-core-stats strong{font-size:25px}
+ .gear-workspace .g-recipe>div>.g-raster-art{width:100px;height:98px}
+ .gear-workspace .g-score-help summary>span{font-size:31px}
+}
+.g-equipment-layout>div:first-child{display:flex;flex-direction:column}.gear-workspace .g-equipment-layout .g-core-stats{order:-1;padding-top:0;margin-bottom:16px}
+
+/* Match perceived weapon size while keeping long rifles readable. */
+.gear-workspace .g-recipe>div>img.g-weapon-art{width:100%;max-width:240px;height:144px}
+.gear-workspace .g-recipe>div>img.g-weapon-art[data-gear-rarity="common"]{max-width:128px;height:100px}
+.gear-workspace .g-recipe>div>img.g-weapon-art[data-gear-rarity="uncommon"]{max-width:178px;height:120px}
+@media(max-width:800px){.gear-workspace .g-recipe>div>img.g-weapon-art{height:110px;max-width:160px}.gear-workspace .g-recipe>div>img.g-weapon-art[data-gear-rarity="common"]{max-width:88px;height:78px}.gear-workspace .g-recipe>div>img.g-weapon-art[data-gear-rarity="uncommon"]{max-width:118px;height:94px}}
+#stop{display:inline-flex;align-items:center;justify-content:center;gap:0;text-align:center}#stop[hidden]{display:none}#stop>span{margin:0;line-height:1.2}
+
+#drawer .gear-workspace .g-craft-rarity>span{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:11px;line-height:1.3}#drawer .gear-workspace .g-craft-rarity{min-width:0;gap:4px;padding-inline:4px}
+@media(max-width:360px){#drawer .gear-workspace .g-craft-rarity>span{font-size:10px}}

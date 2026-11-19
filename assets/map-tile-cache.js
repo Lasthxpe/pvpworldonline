@@ -1,0 +1,37 @@
+import {worldSource,worldTile,inStreamedRegion as inUSABox} from './world-stream.js';
+const prefix='pvp-map://tile/',cacheName='pvp-map-tiles-v1';
+export function cacheableMapTile(url,origin=globalThis.location?.origin||'http://localhost'){
+ try{const u=new URL(url,origin);return !u.username&&!u.password&&!u.hash&&/^https?:$/.test(u.protocol)&&(u.href.startsWith(worldSource+'/')&&/^\d+\/\d+\/\d+\.pbf$/.test(u.href.slice(worldSource.length+1))||u.origin===origin&&/^\/assets\/(?:country\/(?:buildings-v1|detail-v1)|world\/buildings-v[23])\/tiles\/(?:\d+)\/\d+\/\d+\.pbf$/.test(u.pathname)&&!u.search)?u.href:null;}catch{return null;}
+}
+export function tileCacheRequest(url,type){const canonical=type==='Tile'&&cacheableMapTile(url);return {url:canonical?prefix+encodeURIComponent(canonical):url};}
+export function createMapTileCache({storage=globalThis.caches,fetcher=(...args)=>fetch(...args),maxBytes=64*1024*1024,maxEntries=256,origin=globalThis.location?.origin||'http://localhost'}={}){
+ const pending=new Map(),stats={hits:0,downloads:0,bytes:0,entries:0,evictions:0,writes:0};let cachePromise,queue=Promise.resolve();const rows=new Map();
+ const open=()=>cachePromise??=(async()=>{try{return await storage?.open(cacheName)||null;}catch{return null;}})();
+ const trim=async cache=>{while(stats.bytes>maxBytes||rows.size>maxEntries){const [key,bytes]=rows.entries().next().value;rows.delete(key);stats.bytes-=bytes;await cache.delete(key);stats.evictions++;}stats.entries=rows.size;};
+ queue=open().then(async cache=>{if(!cache)return;for(const key of await cache.keys()){const response=await cache.match(key),bytes=Number(response?.headers.get('x-pvp-tile-bytes'))||0;rows.set(key.url,bytes);stats.bytes+=bytes;}await trim(cache);}).catch(()=>{});
+ const store=(url,data)=>{if(data.byteLength>Math.min(maxBytes/4,2*1024*1024))return;const copy=data.slice(0);queue=queue.then(async()=>{const cache=await open();if(!cache)return;try{stats.bytes-=rows.get(url)||0;rows.delete(url);rows.set(url,copy.byteLength);stats.bytes+=copy.byteLength;await trim(cache);await cache.put(url,new Response(copy,{headers:{'Content-Type':'application/x-protobuf','Cache-Control':'public,max-age=31536000,immutable','x-pvp-tile-bytes':String(copy.byteLength)}}));stats.writes++;}catch{rows.delete(url);stats.bytes=Math.max(0,stats.bytes-copy.byteLength);await cache.delete(url).catch(()=>{});}stats.entries=rows.size;}).catch(()=>{});};
+ async function load(url,{signal,background=false}={}){
+  url=cacheableMapTile(url,origin);if(!url)throw Error('Only versioned public map tiles may be cached');if(signal?.aborted)throw new DOMException('Aborted','AbortError');
+  let entry=pending.get(url);if(entry?.controller.signal.aborted)entry=null;if(!entry){const controller=new AbortController();entry={controller,refs:0};entry.promise=(async()=>{const cache=await open(),hit=await cache?.match(url).catch(()=>null);if(hit){stats.hits++;return hit.arrayBuffer();}stats.downloads++;const response=await fetcher(url,{signal:controller.signal,credentials:'omit',priority:background?'low':'auto'});if(!response.ok)throw Error('Map tile unavailable');const length=Number(response.headers.get('content-length'));if(length>8*1024*1024)throw Error('Map tile too large');const data=await response.arrayBuffer();if(data.byteLength>8*1024*1024)throw Error('Map tile too large');store(url,data);return data;})().finally(()=>{if(pending.get(url)===entry)pending.delete(url);});pending.set(url,entry);}
+  entry.refs++;return new Promise((resolve,reject)=>{let finished=false;const finish=()=>{if(finished)return false;finished=true;signal?.removeEventListener('abort',abort);entry.refs--;if(!entry.refs&&pending.get(url)===entry)entry.controller.abort();return true;},abort=()=>{if(finish())reject(new DOMException('Aborted','AbortError'));};signal?.addEventListener('abort',abort,{once:true});entry.promise.then(data=>{if(finish())resolve(data.slice(0));},e=>{if(finish())reject(e);});});
+ }
+ return {load,stats,get pending(){return pending.size;},flush:()=>queue};
+}
+let installed;
+export function installMapTileCache(lib){if(installed)return installed;const mobile=matchMedia('(pointer: coarse)').matches,cache=createMapTileCache({maxBytes:(mobile?64:128)*1024*1024,maxEntries:mobile?256:512});lib.addProtocol('pvp-map',async(params,controller)=>({data:await cache.load(decodeURIComponent(params.url.slice(prefix.length)),{signal:controller.signal}),cacheControl:'public,max-age=31536000,immutable'}));return installed=cache;}
+export function nearbyMapTiles(map,{mobile=false,previous=null}={}){
+ const z=Math.min(14,Math.floor(map.getZoom()));if(z<12)return [];const b=map.getBounds(),[x0,y0]=worldTile([b.getWest(),b.getNorth()],z),[x1,y1]=worldTile([b.getEast(),b.getSouth()],z);if((x1-x0+1)*(y1-y0+1)>64)return [];
+ const c=map.getCenter(),[cx,cy]=worldTile([c.lng,c.lat],z),country=c.lng>=34.15&&c.lng<=35.95&&c.lat>=29.4&&c.lat<=33.5,sources=country?[location.origin+'/assets/country/buildings-v1/tiles',location.origin+'/assets/country/detail-v1/tiles']:inUSABox([c.lng,c.lat])?[location.origin+'/assets/world/buildings-v3/tiles']:[worldSource],direction=previous?[c.lng-previous.lng,c.lat-previous.lat]:[0,0],tiles=[];
+ for(let x=Math.max(0,x0-1);x<=Math.min(2**z-1,x1+1);x++)for(let y=Math.max(0,y0-1);y<=Math.min(2**z-1,y1+1);y++){if(x>=x0&&x<=x1&&y>=y0&&y<=y1)continue;tiles.push({x,y,score:Math.hypot(x-cx,y-cy)-.4*Math.sign(direction[0])*(x-cx)+.4*Math.sign(direction[1])*(y-cy)});}
+ return tiles.sort((a,b)=>a.score-b.score).slice(0,mobile?6:10).flatMap(({x,y})=>sources.map(source=>`${source}/${z}/${x}/${y}.pbf`));
+}
+export function installMapLookahead(map,cache){
+ let controller,timer,previous,closed=false,running=false,planned=[],activeUrl='';const completed=new Set(),mobile=matchMedia('(pointer: coarse)').matches;map.__tilePreloading={cache:cache.stats,prefetched:0,active:0};
+ const schedule=delay=>{if(!closed&&!timer)timer=setTimeout(()=>{timer=null;plan();void run();},delay);};
+ const plan=()=>{if(closed||document.hidden)return;planned=nearbyMapTiles(map,{mobile,previous});previous=map.getCenter();if(activeUrl&&!planned.includes(activeUrl))controller?.abort();};
+ const run=async()=>{if(closed||running||document.hidden)return;running=true;try{for(;;){if(closed||document.hidden)return;if(cache.pending>0){schedule(500);return;}const url=planned.find(url=>!completed.has(url));if(!url)return;controller=new AbortController();activeUrl=url;map.__tilePreloading.active=1;let aborted=false;try{await cache.load(url,{signal:controller.signal,background:true});map.__tilePreloading.prefetched++;}catch(e){aborted=e.name==='AbortError';}finally{map.__tilePreloading.active=0;activeUrl='';}if(!aborted){completed.add(url);while(completed.size>128)completed.delete(completed.values().next().value);}await new Promise(resolve=>setTimeout(resolve,100));}}finally{running=false;}};
+ // Throttle rather than debounce: following a moving player never postpones
+ // lookahead forever. Requests that remain useful survive camera movement.
+ map.on('move',()=>schedule(150));map.on('moveend',()=>schedule(75));map.on('idle',()=>schedule(300));const visibility=()=>{if(document.hidden)controller?.abort();else schedule(150);};document.addEventListener('visibilitychange',visibility);
+ map.on('remove',()=>{closed=true;clearTimeout(timer);controller?.abort();completed.clear();document.removeEventListener('visibilitychange',visibility);});return map.__tilePreloading;
+}

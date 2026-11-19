@@ -1,0 +1,53 @@
+Contested territory — 2026-11-14
+
+Ten real OpenStreetMap districts at world locations. Building footprints and
+roads retain their actual OSM node coordinates and source way IDs. Each has exactly
+1,000 houses, grouped into twenty sectors of fifty. OSM IDs and locally cached geometry stay stable
+across restarts. Existing Israel buildings and saves are preserved.
+
+Districts: New York, Los Angeles, London, Marseille, Berlin, Istanbul, Dubai,
+Singapore, Tokyo and Sydney. Rome/Colosseum remains reserved for the future arena.
+
+Entry: crossed-swords map tool opens a compact district browser. Clicking a
+district moves only the camera. Existing quick travel handles actual arrival:
+one free trip per hour, otherwise $10,000. Ground vehicles follow district roads;
+aircraft fly directly. Interdistrict journeys use quick travel.
+
+Rules:
+- One server-enforced total cap of 1,000 contested houses per player, across all
+  districts. Ordinary holdings do not count. Purchases never increase this cap.
+- Grey houses capture normally while physically inside the district.
+- Enemy houses require defeating that owner's sector defense. Approach the chosen
+  house within 150m, inspect it, and choose the sector challenge.
+- Defense uses a snapshot of the owner's current build even while offline.
+  The remote defender keeps their actual position, movement, jobs and world HP.
+  Online defenders can guard or surrender through the existing combat UI.
+- Attacker victory opens a five-minute capture window for that owner's houses
+  in that sector. It transfers no houses by itself. Normal range, time, energy
+  and the combined ownership cap still apply. Accumulated cash transfers.
+- Only one challenge can run in a sector at once. Each character participates in
+  at most one fight. A sixty-second sector cooldown follows resolution; an open
+  capture window cannot be challenged again until it ends.
+- Ordinary protection and personal-home status cannot be applied to these houses.
+- Base income is $100/hour. Normal income bonuses still apply. Ordinary houses
+  retain their existing $1/hour base. Standard accrual capacity remains in use.
+- First 100 eligible contested captures per player per UTC day have five times
+  the normal gear drop chances. The world-wide per-house 24h gear reward cooldown
+  remains, including after releasing a house. No exclusive resources added yet.
+- Release a contested house in its menu to free capacity. It collects that
+  house's accumulated cash, removes ownership, and preserves its reward cooldown.
+
+Verification: 152 automated tests passed. Mobile 390x780 and desktop 1280x800
+checked. Separate QA save used for travel, captures and remote sector combat.
+Main character session and ordinary holdings verified after server restart.
+Update: real OSM geometry replaces the temporary grid layouts. Synthetic
+ownership IDs migrate to real OSM building IDs without losing cash or holdings.
+Source and license: assets/contested/ATTRIBUTION.txt.
+Raw-coordinate verification covers all 10,000 buildings and every road way.
+QA evidence: qa-artifacts/contested/. Main save backup before update:
+qa-artifacts/contested/main-save-before-update.json (private; contains sessions).
+
+World overview coastline: Natural Earth 1:110m land, public domain.
+Source: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson
+Terms: https://www.naturalearthdata.com/about/terms-of-use/
+Bundled locally; no network needed at play time.

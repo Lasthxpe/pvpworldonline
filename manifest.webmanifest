@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "PvP World Online",
+  "short_name": "PvP World Online",
+  "description": "Строй империю на настоящей карте. Захватывай дома и играй с друзьями.",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#102019",
+  "theme_color": "#102019",
+  "icons": [
+    {
+      "src": "/assets/pwa/crown-v6-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/crown-v6-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

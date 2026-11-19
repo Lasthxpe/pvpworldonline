@@ -1,0 +1,877 @@
+{
+  "manifest": {
+    "url": "/assets/ui-icons/menu-v2-6eb871b14331.webp",
+    "width": 1280,
+    "height": 960,
+    "cell": 160,
+    "bytes": 238928,
+    "frames": {
+      "profile": {
+        "x": 0,
+        "y": 0
+      },
+      "shop": {
+        "x": 160,
+        "y": 0
+      },
+      "equipment": {
+        "x": 320,
+        "y": 0
+      },
+      "crew": {
+        "x": 480,
+        "y": 0
+      },
+      "garage": {
+        "x": 640,
+        "y": 0
+      },
+      "home": {
+        "x": 800,
+        "y": 0
+      },
+      "appearance": {
+        "x": 960,
+        "y": 0
+      },
+      "campaign": {
+        "x": 1120,
+        "y": 0
+      },
+      "goals": {
+        "x": 0,
+        "y": 160
+      },
+      "specializations": {
+        "x": 160,
+        "y": 160
+      },
+      "energy": {
+        "x": 320,
+        "y": 160
+      },
+      "empire": {
+        "x": 480,
+        "y": 160
+      },
+      "business": {
+        "x": 640,
+        "y": 160
+      },
+      "bank": {
+        "x": 800,
+        "y": 160
+      },
+      "market": {
+        "x": 960,
+        "y": 160
+      },
+      "referrals": {
+        "x": 1120,
+        "y": 160
+      },
+      "cartel": {
+        "x": 0,
+        "y": 320
+      },
+      "plantation": {
+        "x": 160,
+        "y": 320
+      },
+      "arena": {
+        "x": 320,
+        "y": 320
+      },
+      "chats": {
+        "x": 480,
+        "y": 320
+      },
+      "settings": {
+        "x": 640,
+        "y": 320
+      },
+      "help": {
+        "x": 800,
+        "y": 320
+      },
+      "headquarters": {
+        "x": 960,
+        "y": 320
+      },
+      "mining": {
+        "x": 1120,
+        "y": 320
+      },
+      "collect": {
+        "x": 0,
+        "y": 480
+      },
+      "ranking": {
+        "x": 160,
+        "y": 480
+      },
+      "online": {
+        "x": 320,
+        "y": 480
+      },
+      "diamonds": {
+        "x": 480,
+        "y": 480
+      },
+      "storage": {
+        "x": 640,
+        "y": 480
+      },
+      "inventory": {
+        "x": 800,
+        "y": 480
+      },
+      "workshop": {
+        "x": 960,
+        "y": 480
+      },
+      "accounting": {
+        "x": 1120,
+        "y": 480
+      },
+      "notifications": {
+        "x": 0,
+        "y": 640
+      },
+      "premium": {
+        "x": 160,
+        "y": 640
+      },
+      "map": {
+        "x": 320,
+        "y": 640
+      },
+      "locate": {
+        "x": 480,
+        "y": 640
+      },
+      "world": {
+        "x": 640,
+        "y": 640
+      },
+      "layers": {
+        "x": 800,
+        "y": 640
+      },
+      "sound": {
+        "x": 960,
+        "y": 640
+      },
+      "more": {
+        "x": 1120,
+        "y": 640
+      },
+      "menu": {
+        "x": 0,
+        "y": 800
+      },
+      "back": {
+        "x": 160,
+        "y": 800
+      },
+      "close": {
+        "x": 320,
+        "y": 800
+      },
+      "search": {
+        "x": 480,
+        "y": 800
+      },
+      "filter": {
+        "x": 640,
+        "y": 800
+      },
+      "sort": {
+        "x": 800,
+        "y": 800
+      },
+      "friends": {
+        "x": 960,
+        "y": 800
+      },
+      "trade": {
+        "x": 1120,
+        "y": 800
+      }
+    }
+  },
+  "icons": [
+    {
+      "name": "profile",
+      "source": {
+        "x": 55,
+        "y": 138,
+        "width": 185,
+        "height": 166
+      },
+      "content": {
+        "width": 136,
+        "height": 122
+      },
+      "cell": 0
+    },
+    {
+      "name": "shop",
+      "source": {
+        "x": 308,
+        "y": 146,
+        "width": 190,
+        "height": 155
+      },
+      "content": {
+        "width": 136,
+        "height": 111
+      },
+      "cell": 1
+    },
+    {
+      "name": "equipment",
+      "source": {
+        "x": 564,
+        "y": 142,
+        "width": 160,
+        "height": 158
+      },
+      "content": {
+        "width": 136,
+        "height": 134
+      },
+      "cell": 2
+    },
+    {
+      "name": "crew",
+      "source": {
+        "x": 768,
+        "y": 139,
+        "width": 231,
+        "height": 163
+      },
+      "content": {
+        "width": 144,
+        "height": 102
+      },
+      "cell": 3
+    },
+    {
+      "name": "garage",
+      "source": {
+        "x": 1038,
+        "y": 167,
+        "width": 242,
+        "height": 133
+      },
+      "content": {
+        "width": 144,
+        "height": 79
+      },
+      "cell": 4
+    },
+    {
+      "name": "home",
+      "source": {
+        "x": 1280,
+        "y": 150,
+        "width": 220,
+        "height": 150
+      },
+      "content": {
+        "width": 136,
+        "height": 93
+      },
+      "cell": 5
+    },
+    {
+      "name": "appearance",
+      "source": {
+        "x": 61,
+        "y": 355,
+        "width": 186,
+        "height": 169
+      },
+      "content": {
+        "width": 136,
+        "height": 124
+      },
+      "cell": 6
+    },
+    {
+      "name": "campaign",
+      "source": {
+        "x": 289,
+        "y": 360,
+        "width": 223,
+        "height": 164
+      },
+      "content": {
+        "width": 136,
+        "height": 100
+      },
+      "cell": 7
+    },
+    {
+      "name": "goals",
+      "source": {
+        "x": 554,
+        "y": 366,
+        "width": 170,
+        "height": 162
+      },
+      "content": {
+        "width": 136,
+        "height": 130
+      },
+      "cell": 8
+    },
+    {
+      "name": "specializations",
+      "source": {
+        "x": 789,
+        "y": 361,
+        "width": 201,
+        "height": 161
+      },
+      "content": {
+        "width": 136,
+        "height": 109
+      },
+      "cell": 9
+    },
+    {
+      "name": "energy",
+      "source": {
+        "x": 1074,
+        "y": 365,
+        "width": 206,
+        "height": 164
+      },
+      "content": {
+        "width": 136,
+        "height": 108
+      },
+      "cell": 10
+    },
+    {
+      "name": "empire",
+      "source": {
+        "x": 1280,
+        "y": 351,
+        "width": 217,
+        "height": 172
+      },
+      "content": {
+        "width": 136,
+        "height": 108
+      },
+      "cell": 11
+    },
+    {
+      "name": "business",
+      "source": {
+        "x": 58,
+        "y": 578,
+        "width": 187,
+        "height": 159
+      },
+      "content": {
+        "width": 136,
+        "height": 116
+      },
+      "cell": 12
+    },
+    {
+      "name": "bank",
+      "source": {
+        "x": 315,
+        "y": 584,
+        "width": 176,
+        "height": 155
+      },
+      "content": {
+        "width": 136,
+        "height": 120
+      },
+      "cell": 13
+    },
+    {
+      "name": "market",
+      "source": {
+        "x": 552,
+        "y": 578,
+        "width": 176,
+        "height": 170
+      },
+      "content": {
+        "width": 136,
+        "height": 131
+      },
+      "cell": 14
+    },
+    {
+      "name": "referrals",
+      "source": {
+        "x": 787,
+        "y": 595,
+        "width": 189,
+        "height": 136
+      },
+      "content": {
+        "width": 136,
+        "height": 98
+      },
+      "cell": 15
+    },
+    {
+      "name": "cartel",
+      "source": {
+        "x": 1054,
+        "y": 574,
+        "width": 166,
+        "height": 170
+      },
+      "content": {
+        "width": 133,
+        "height": 136
+      },
+      "cell": 16
+    },
+    {
+      "name": "plantation",
+      "source": {
+        "x": 1284,
+        "y": 581,
+        "width": 205,
+        "height": 155
+      },
+      "content": {
+        "width": 136,
+        "height": 103
+      },
+      "cell": 17
+    },
+    {
+      "name": "arena",
+      "source": {
+        "x": 53,
+        "y": 799,
+        "width": 197,
+        "height": 154
+      },
+      "content": {
+        "width": 136,
+        "height": 106
+      },
+      "cell": 18
+    },
+    {
+      "name": "chats",
+      "source": {
+        "x": 308,
+        "y": 810,
+        "width": 189,
+        "height": 144
+      },
+      "content": {
+        "width": 136,
+        "height": 104
+      },
+      "cell": 19
+    },
+    {
+      "name": "settings",
+      "source": {
+        "x": 552,
+        "y": 790,
+        "width": 167,
+        "height": 165
+      },
+      "content": {
+        "width": 136,
+        "height": 134
+      },
+      "cell": 20
+    },
+    {
+      "name": "help",
+      "source": {
+        "x": 785,
+        "y": 796,
+        "width": 187,
+        "height": 161
+      },
+      "content": {
+        "width": 136,
+        "height": 117
+      },
+      "cell": 21
+    },
+    {
+      "name": "headquarters",
+      "source": {
+        "x": 1024,
+        "y": 784,
+        "width": 217,
+        "height": 168
+      },
+      "content": {
+        "width": 136,
+        "height": 105
+      },
+      "cell": 22
+    },
+    {
+      "name": "mining",
+      "source": {
+        "x": 1299,
+        "y": 801,
+        "width": 185,
+        "height": 153
+      },
+      "content": {
+        "width": 136,
+        "height": 112
+      },
+      "cell": 23
+    },
+    {
+      "name": "collect",
+      "source": {
+        "x": 57,
+        "y": 148,
+        "width": 173,
+        "height": 163
+      },
+      "content": {
+        "width": 144,
+        "height": 136
+      },
+      "cell": 24
+    },
+    {
+      "name": "ranking",
+      "source": {
+        "x": 316,
+        "y": 152,
+        "width": 168,
+        "height": 155
+      },
+      "content": {
+        "width": 136,
+        "height": 125
+      },
+      "cell": 25
+    },
+    {
+      "name": "online",
+      "source": {
+        "x": 557,
+        "y": 166,
+        "width": 175,
+        "height": 141
+      },
+      "content": {
+        "width": 136,
+        "height": 110
+      },
+      "cell": 26
+    },
+    {
+      "name": "diamonds",
+      "source": {
+        "x": 802,
+        "y": 168,
+        "width": 175,
+        "height": 138
+      },
+      "content": {
+        "width": 136,
+        "height": 107
+      },
+      "cell": 27
+    },
+    {
+      "name": "storage",
+      "source": {
+        "x": 1050,
+        "y": 162,
+        "width": 178,
+        "height": 143
+      },
+      "content": {
+        "width": 136,
+        "height": 109
+      },
+      "cell": 28
+    },
+    {
+      "name": "inventory",
+      "source": {
+        "x": 1293,
+        "y": 141,
+        "width": 192,
+        "height": 179
+      },
+      "content": {
+        "width": 136,
+        "height": 127
+      },
+      "cell": 29
+    },
+    {
+      "name": "workshop",
+      "source": {
+        "x": 62,
+        "y": 379,
+        "width": 168,
+        "height": 149
+      },
+      "content": {
+        "width": 136,
+        "height": 121
+      },
+      "cell": 30
+    },
+    {
+      "name": "accounting",
+      "source": {
+        "x": 317,
+        "y": 383,
+        "width": 167,
+        "height": 147
+      },
+      "content": {
+        "width": 136,
+        "height": 120
+      },
+      "cell": 31
+    },
+    {
+      "name": "notifications",
+      "source": {
+        "x": 568,
+        "y": 372,
+        "width": 146,
+        "height": 156
+      },
+      "content": {
+        "width": 127,
+        "height": 136
+      },
+      "cell": 32
+    },
+    {
+      "name": "premium",
+      "source": {
+        "x": 799,
+        "y": 378,
+        "width": 181,
+        "height": 148
+      },
+      "content": {
+        "width": 136,
+        "height": 111
+      },
+      "cell": 33
+    },
+    {
+      "name": "map",
+      "source": {
+        "x": 1047,
+        "y": 387,
+        "width": 179,
+        "height": 140
+      },
+      "content": {
+        "width": 136,
+        "height": 106
+      },
+      "cell": 34
+    },
+    {
+      "name": "locate",
+      "source": {
+        "x": 1325,
+        "y": 373,
+        "width": 122,
+        "height": 153
+      },
+      "content": {
+        "width": 108,
+        "height": 136
+      },
+      "cell": 35
+    },
+    {
+      "name": "world",
+      "source": {
+        "x": 66,
+        "y": 589,
+        "width": 157,
+        "height": 149
+      },
+      "content": {
+        "width": 136,
+        "height": 129
+      },
+      "cell": 36
+    },
+    {
+      "name": "layers",
+      "source": {
+        "x": 316,
+        "y": 593,
+        "width": 168,
+        "height": 147
+      },
+      "content": {
+        "width": 136,
+        "height": 119
+      },
+      "cell": 37
+    },
+    {
+      "name": "sound",
+      "source": {
+        "x": 561,
+        "y": 593,
+        "width": 169,
+        "height": 143
+      },
+      "content": {
+        "width": 136,
+        "height": 115
+      },
+      "cell": 38
+    },
+    {
+      "name": "more",
+      "source": {
+        "x": 809,
+        "y": 640,
+        "width": 166,
+        "height": 50
+      },
+      "content": {
+        "width": 144,
+        "height": 43
+      },
+      "cell": 39
+    },
+    {
+      "name": "menu",
+      "source": {
+        "x": 1071,
+        "y": 597,
+        "width": 137,
+        "height": 135
+      },
+      "content": {
+        "width": 136,
+        "height": 134
+      },
+      "cell": 40
+    },
+    {
+      "name": "back",
+      "source": {
+        "x": 1333,
+        "y": 596,
+        "width": 99,
+        "height": 140
+      },
+      "content": {
+        "width": 96,
+        "height": 136
+      },
+      "cell": 41
+    },
+    {
+      "name": "close",
+      "source": {
+        "x": 78,
+        "y": 808,
+        "width": 130,
+        "height": 131
+      },
+      "content": {
+        "width": 135,
+        "height": 136
+      },
+      "cell": 42
+    },
+    {
+      "name": "search",
+      "source": {
+        "x": 315,
+        "y": 796,
+        "width": 160,
+        "height": 148
+      },
+      "content": {
+        "width": 136,
+        "height": 126
+      },
+      "cell": 43
+    },
+    {
+      "name": "filter",
+      "source": {
+        "x": 565,
+        "y": 804,
+        "width": 153,
+        "height": 138
+      },
+      "content": {
+        "width": 136,
+        "height": 123
+      },
+      "cell": 44
+    },
+    {
+      "name": "sort",
+      "source": {
+        "x": 805,
+        "y": 812,
+        "width": 164,
+        "height": 121
+      },
+      "content": {
+        "width": 136,
+        "height": 100
+      },
+      "cell": 45
+    },
+    {
+      "name": "friends",
+      "source": {
+        "x": 1050,
+        "y": 800,
+        "width": 170,
+        "height": 146
+      },
+      "content": {
+        "width": 136,
+        "height": 117
+      },
+      "cell": 46
+    },
+    {
+      "name": "trade",
+      "source": {
+        "x": 1283,
+        "y": 808,
+        "width": 209,
+        "height": 131
+      },
+      "content": {
+        "width": 136,
+        "height": 85
+      },
+      "cell": 47
+    }
+  ]
+}

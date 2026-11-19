@@ -1,0 +1,14 @@
+ORIGINAL ASSET COVERAGE — 12 NOVEMBER 2026
+Imported from asset references in the user's saved Real Map Royale client.
+162 files, 27,877,000 bytes: 48 GLBs (including high-detail variants), 92 images, 22 fonts.
+All downloads are local and have URL/size/SHA256 provenance in rmr-assets-manifest.json.
+Repeatable import script: sync-rmr-assets.cjs. Saved catalogue: rmr-catalog.json (86 static source records).
+
+CONNECTED
+Actual player and skin models on map and in wardrobe; actual vehicle models in map and draggable garage previews; actual vehicle, weapon and item pictures; original font families and logo. Scroll and drink vector graphics transcribed from the saved client. Static arm-rest pose uses saved-client thresholds; no walking animation added. Original names, rarities and appraisals replace mapped guesses. Legacy item/save IDs remain compatible. Storage > All items browses the catalogue without granting possessions.
+
+LIMITS
+This is an asset import and a local reimplementation, not a recovered original server. The UI layout still differs; not all decorative models have a gameplay use. Models and images are byte-identical imports; renderer lighting, pose, scale and colours are local adaptations. No claim of a complete inventory of dynamically loaded source assets. Existing prototype economy rules remain where source data was not integrated. Full world streaming, combat, player marketplace, auctions, cryptocurrency, Mars/factories, taxes and payments remain incomplete or disabled. New asset availability does not enable those systems.
+
+VERIFICATION
+23 tests include SHA256 integrity of every import, self-contained GLBs, saved-client appraisals, capture/economy invariants and isolated HTTP/SSE multiplayer. Manual browser checks cover character, garage and catalogue rendering. Backups are in backups/original-assets/. No save reset.

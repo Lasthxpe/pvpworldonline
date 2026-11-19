@@ -1,0 +1,149 @@
+PvP World Online — authentication release, 17 November 2026
+
+ARCHITECTURE
+The existing character is the account principal. Verified email and immutable
+Google sub identities point to it; wallets, inventory, buildings, purchases,
+cartels and progression remain on the same character ID. No merge exists.
+Guest play uses the same PostgreSQL persistence and authoritative session system.
+An identity conflict requires an explicit stay/switch decision after verification.
+Legacy username/password login remains; new password registration is disabled.
+
+Migration 013-authentication.sql adds auth_identities, nullable email verification
+timestamps, and session metadata. It never promotes an old email association to a
+verified credential. Existing unverified addresses must be confirmed from the old
+device/session, or recovered through another existing identity/legacy password.
+Knowing an address or receiving mail at an old unverified address cannot claim an
+existing character. Lost access with no other proof requires manual support review;
+there is intentionally no email-field override or automatic account merger.
+
+SESSIONS / SECURITY
+Authentication is never authorized from localStorage. The opaque session cookie is
+HttpOnly, Secure in production, SameSite=Strict, server-revocable. New sessions have
+180 days of convenience access and a 400-day absolute lifetime; near-expiry renewal
+cannot pass the absolute deadline. Old sessions acquire a conservative absolute
+deadline on their first authenticated state read; their original issue date was not
+recorded. Session device data is a coarse OS/browser label, not raw UA or IP.
+Identity changes, device revocation, email change and deletion use a 10-minute proof.
+Email change requires proof of an existing linked method and a code at the new email.
+Current-session logout revokes that credential. Other-device revocation is checked
+on HTTP requests, queued gameplay commands, SSE and WebSocket transport.
+
+Google uses authorization-code + S256 PKCE with persisted, one-use state/nonce and
+browser-bound attempts; RS256 signatures and iss/aud/azp/nonce/iat/exp/sub are checked
+server-side against Google's pinned JWKS endpoint. Access/refresh tokens and full
+Google profiles are not saved. The transient browser-binding cookie is SameSite=Lax
+to support cross-site OAuth returns; it is not an authenticated game session.
+
+Email codes last 10 minutes, allow five guesses, are single-use and browser-bound.
+Resend waits 60 seconds and invalidates prior challenges. Hashes, not plaintext
+codes, are persisted. Request responses do not reveal existing account membership;
+new addresses can register after successful proof and nickname selection. Rate
+limits apply by IP and email, with durable per-challenge attempt/resend controls.
+Auth events use the existing durable game_events/outbox audit stream. Do not log
+codes, passwords, OAuth callback query strings, tokens or environment credentials.
+
+PROVIDER CONFIGURATION — owner action required
+Put secrets only in deploy/.env on the server; do not paste them in chat or put them
+in frontend code. Current missing providers are shown as unavailable in the UI;
+guest and legacy sign-in remain usable. Configured is not the same as live verified.
+
+Google Cloud / Google Auth Platform:
+1. Configure the app/consent screen and authorized domain pvpworld.online.
+2. Create an OAuth client with application type Web application.
+3. Set the exact authorized redirect URI:
+   https://pvpworld.online/api/auth/google/callback
+4. Request only openid and email. While the consent app is in testing, add your
+   test accounts. Publish/verify the app as required by Google's console.
+5. Add these private variables to deploy/.env:
+   GOOGLE_CLIENT_ID=<Web application's client ID>
+   GOOGLE_CLIENT_SECRET=<Web application's client secret>
+PUBLIC_ORIGIN must remain exactly https://pvpworld.online (no trailing slash).
+No Google JavaScript SDK or browser-side secret is required for this server flow.
+
+Resend email:
+1. Create an account, verify a sender domain using Resend's current DNS instructions.
+2. Create a sending API key and choose a sender from that verified domain.
+3. Add to deploy/.env:
+   RESEND_API_KEY=<sending API key>
+   EMAIL_FROM=PvP World Online <login@your-verified-domain>
+Do not set dummy/example credentials in production. Missing credentials leave the
+provider disabled. Incorrect credentials fail visibly; they do not pretend to send.
+
+Apply private environment changes from the deploy directory:
+  docker compose up -d --no-deps game
+Then check /api/auth/status for provider availability and test a real email code and
+Google login on a second clean device. Verify denial, expiry and cross-device access
+against a test character. Never use QA mock-provider files in production.
+
+Official provider references used:
+https://developers.google.com/identity/openid-connect/openid-connect
+https://developers.google.com/identity/openid-connect/reference
+https://resend.com/docs/dashboard/domains/introduction
+
+PLAYER EXPERIENCE
+The welcome screen offers guest, Google and email, with RU/EN authentication copy.
+Guest entry asks for an available 2–24-character nickname. Existing sessions see the
+stable loader, not this form. Code entry supports numeric keyboard, autofill, paste,
+auto-submit, resend cooldown and changing the address. Settings -> Account shows
+identity status, linking, fresh proof, devices, logout and deletion controls.
+Level-3 guest reminders wait until the player is idle outside important UI/combat/
+capture activity. Dismissal is persisted; reminders are at most twice with 14 days
+between them. The old separate 50-capture prompt is replaced. Deposit UI offers an
+optional account-security reminder; ordinary play and payments are not gated by it.
+
+DELETION / RECOVERY / RETENTION
+Fresh authentication plus typing DELETE requests deletion. Guest users first secure
+a recovery method. All sessions are revoked and gameplay access is suspended.
+The same verified identity/legacy login can access recovery controls for seven days;
+explicit recovery cancels deletion, preserving all assets. Logging in alone does
+not cancel deletion. After the deadline a once-per-minute authoritative job finalizes
+one due character transactionally. A running battle delays cleanup until it ends.
+
+Owned ordinary property is released. Personal market listings are removed; offers
+from other players are returned to their senders. A cartel leader transfers leadership
+and HQ custody through existing cartel commands; a sole-member cartel is archived
+through its normal disband path. Treasury is never privately paid out. Invalid legacy
+membership data can require operator review rather than unsafe destruction.
+The personal profile, credentials, gear and playable balances are removed; an
+anonymized non-login character shell remains for relational integrity. Uploaded
+avatars are removed and authored messages/reply excerpts redacted in PostgreSQL.
+Deleted profiles disappear from the ordinary public player list.
+
+Payment/financial/audit records retain the pseudonymous character ID for accounting,
+disputes and abuse investigations. Backups also need a restricted retention/expiry
+policy; this release does not certify legal compliance or invent a jurisdictional
+retention period. Review those policies before public launch. Never restore an old
+snapshot to reverse one player's deletion, because that also reverses other players.
+Development FileStore chat fixtures are not a production privacy database.
+
+DEPLOYMENT / BACKUP
+Pre-change code and production database are in backups/authentication-20261117.
+A tagged pre-release Docker image provides a compatible application recovery point.
+Migration 013 is additive and versioned by the existing transactional migrator. Never
+edit a migration checksum already applied. Do not roll back to the old unsafe email
+link/login routes on a public server. If a rollback is required, keep authentication
+disabled at the edge or carry forward the verified-email/session checks; restore a
+database backup only with a coordinated maintenance plan acknowledging newer writes.
+Only one authoritative game writer may run against the production world.
+
+VALIDATION / LIMITS
+backend/authentication.test.js: identity preservation, email attempts, browser binding,
+replay, expiry, conflicts, concurrency, fresh proof, legacy credentials, session data,
+deleted ownership/escrow and cartel HQ/treasury preservation; generated-RSA Google JWTs.
+backend/authentication-postgres.test.js: migration, uniqueness, rollback, persistence,
+assets, session metadata and final account cleanup on isolated PostgreSQL.
+qa-artifacts/authentication-20261117: full-suite logs, browser results and screenshots
+at 320/390/430/1440 widths. Provider test flows are mocked, never live verification.
+WebKit reports some cancelled map-worker/tile requests when test tabs close/navigate;
+they are recorded separately, not counted as passing authentication code errors.
+Physical iOS/Android keyboards and real provider consoles still need field testing.
+
+Primary changed files:
+server.js; backend/security.js; backend/config.js; backend/runtime.js; backend/store.js;
+backend/email-login.js; backend/account-service.js; backend/auth-http.js;
+backend/google-auth.js; backend/account-deletion.js; backend/migrations/013-authentication.sql;
+assets/account-ui.js; assets/auth-welcome.js; assets/authentication.css;
+assets/session-bootstrap.js; assets/payment-checkout.js; client.js; index.html;
+royale-ui.js; engine.js; social.js; scripts/build-browser-importmap.mjs;
+deploy/compose.yaml; package.json; .dockerignore; onboarding-rework.test.js;
+backend/authentication.test.js; backend/authentication-postgres.test.js.

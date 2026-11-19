@@ -1,0 +1,60 @@
+RESEARCH TO IMPLEMENTATION — 12 NOVEMBER 2026
+
+Evidence: ../RMR-Research/own-game-specification.txt, specification-addendum.txt, vehicle-values.csv, verification-matrix.csv, run2-verification-matrix.csv, guide-index.json, and screenshots/raw page transcripts from both runs.
+The two-pass addendum supersedes first-pass uncertainty where stated. Research is kept separate from our chosen game rules.
+
+OBSERVED VALUES USED
+- New player: $0, walking 20 km/h, 40 m radius, zero crew, basic inventory 20.
+- First two captures unlock ten starter Primus parts; ten parts craft one vehicle.
+- Eleven researched vehicles use their observed speeds, prices and radii. Primus's unspecified radius is designed as the base 40 m. Helicopter uses the card's 23 seats, not the conflicting guide's 20.
+- First crew free, second $1,000, third $2,000. Level-six capacity correction included. Seat and vehicle capacity restrictions apply.
+- Crew adds 1 m each to a maximum 50 m; energy regeneration 12.5%/hour, 3,000 crew captures per reserve, half speed below 30%.
+- Initial neutral captures 4 seconds; subsequent standard 10 seconds, advanced cars/helicopter 7, jet 6, rocket 5. Paperwork bonus -2 seconds.
+- Weapon powers 1/2/4/6/8/10; ten parts per assembly, ten copies maximum, one equipped.
+- Five researched collection bonuses, consumed ingredients, permanent once-only benefits.
+- Two-star repair 1.5 multiplier, $25 nearby or $50 remote. Security halves that income after repair.
+- Six home display slots; inventory and display mutually exclusive. Samovar observed at $0.30/hour.
+- Bank tier rates 1% / 0.5% / 0.1% daily and 48-hour interest cap; transfers require proximity. Rates were UI-stated, not experimentally time-tested in the research.
+- Tuning stages cost $2,500 / $10,000 / $250,000 for +10% / +50% / +100%, replacing previous bonus.
+
+EXPLICIT USER OVERRIDES
+- Every building starts at $1/hour; no type-dependent residential/commercial income schedule.
+- Only neutral buildings can be captured. No attacks on owned points.
+- Movement does not reset a capture unless the target leaves the player's radius.
+- New jobs start when stationary, refill automatically, and each player/crew capture has its own progress bar.
+- Local/LAN multiplayer is included, independent of the source game's online service.
+
+OUR PROTOTYPE DESIGN / NOT CLAIMED AS VERIFIED ORIGINAL BEHAVIOR
+- Distinct Street Empire interface and procedurally generated pieces.
+- Deterministic collectible every fifth capture, cycling through five sets. No invented original loot probabilities.
+- All displayed collectibles use $0.30/hour and NPC resale $75; only the Samovar amounts were observed.
+- NPC weapon-part prices $100/$250/$500/$1,000/$2,000/$5,000, vehicle parts one tenth of vehicle purchase price; special Drodster/Brabus recipes use 1,000 source-car parts.
+- Storage expansion +100 at $5,000 times the next upgrade index, maximum twelve expansions.
+- Taxi acquisition $3,000 and income $160/day; 48-hour cap. These make an accessible local business, not a reproduced business market.
+- A single active courier job, ten-minute deadline, destination 300–1,500 m away, reward equal to rounded straight-line metres ($150–$1,500), no commission, 20 completions per UTC day. Destinations snap to roads.
+- First income collection awards $500; explicit onboarding grant.
+- Level uses 1 + floor(sqrt((captured + floor(earned / 500)) / .84)). Exact original rounding remains uncertain.
+- Repair is capped at two stars; uncertain higher-tier formulas are not invented.
+- Crew salaries, income tax, PVP, police consequences, market order books, crypto, auctions, Mars, paid cosmetics and payments remain outside this local build.
+- Tuning is currently a profile-wide transport upgrade, not individual copies. Vehicle ownership is one per model, not fleets of copies; garage seat capacity uses the equipped vehicle.
+
+NETWORK MODEL
+Node server owns all movements, capture eligibility, balances, inventories, building ownership and timestamps. Browser sends intents. Road paths are computed on the server. HTTP commands are synchronous within one event loop; claims settle once. SSE streams snapshots. UUID session secret differs from publicly visible player ID and is omitted from snapshots.
+Each browser/device keeps an HttpOnly SameSite cookie. No real multiplayer service, RMR API or research-account save is used.
+
+
+CONTENT UPDATE — 12 NOVEMBER 2026 (supersedes conflicting initial-build notes above)
+Verified guide values now used:
+- Storage: pocket 20 + Primus20/Camry30/Huesla40/Kubatura60/Royce80/heli150/jet250/rocket400 + floor(points/10). Special car boots inherit their source car's capacity as our design choice.
+- Home: six different displayable items; each earns appraisal*0.001/hour. Watch/chain/ring equipment has the same income rule and leaves storage. Separate 48-hour reserve, preserved when items are removed.
+- Energy: red +25%, blue +60%, black +100% and 30-minute protection; prices2000/12000/60000 and100 purchases/day. NPC shop access replaces the source game's physical filling-station proximity requirement.
+- Scrolls: separate weapon/vehicle types, ordinary and blessed; +1..3 guaranteed; +4..5 70%, +6..7 50%, +8 32%, +9 22%, +10 12%. Blessed +5 percentage points above+3. Ordinary weapon failure destroys only that copy; armour resets; blessed preserves weapon and resets upgrade. Glow colors follow guide thresholds. Upgrade state persists per weapon instance and per vehicle model.
+- Skin guide prices/power: Hawaiian free/1; Suit10000/2; Block100000/4; Giant1m/8; Robot10m/16; Cap1bn/32; Final Boss1trillion/64. Owned Giant +10% radius; owned Robot +10% relative loot chance. Cap tax and Final Boss passive-money effects remain explicitly disabled.
+- Tuning now belongs to each vehicle model, no longer shared globally.
+Our specified choices, not verified original values:
+- Base loot probability28%, uniform selection within parts/items branches; parts25% of drops. Legendary items require level12. No claim that this reproduces original drop odds, relative rarity frequencies or region weights.
+- Item appraisals are authored except observed Samovar300. NPC resale25%, scroll10% (scroll guide conflicts with newer storage text stating5%; use explicit10% choice).
+- Extra jewellery/treasure item catalogue, original SVG illustrations, original procedural3D models. No source-game model files reused.
+- Goals10points/$250,50points/$1500,5deliveries/$2500,2crew/$300,3collections/$10000 are once-only local progression design.
+- New schema migrates old weapons into unique instances, retains inventories/ownership/cash, moves existing tuning to the previously equipped vehicle, and initializes new fields without rewarding items.
+Validation:22 automated checks including migration, exact energy effects, per-copy destruction/preservation, item transfer conservation, storage limits, permanent bonuses, all vehicle geometry, all catalogue illustrations, capture rules, and two-client HTTP/SSE synchronization. Browser checked migrated Hope profile, inventory search/details, wardrobe3D preview, and console errors.

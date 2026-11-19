@@ -1,0 +1,27 @@
+UI REBUILD — 12 NOVEMBER 2026
+Sources: user screenshots, saved Real Map Royale HTML/CSS, research runs 1 and 2 (particularly 04-garage-foot, 27-profile, 32-settings).
+Original Rubik font files, original saved navigation SVGs and existing imported model/item assets are used. Layout and behaviours are independently connected to the local engine. This is not a pixel-identical or complete copy of every original page.
+
+REBUILT UI
+Compact profile/cash/rank/player HUD; goals, energy, storage and bank pills; right-side controls; shortcut buttons; independent capture bars; grouped bottom dock and banknote cash button; centered scrollable sheets; back/close/Escape navigation.
+Garage with full model preview, six stats, owned/locked four-column vehicle grid, buy/assemble/equip and per-vehicle tuning.
+Crew/energy, six weapon cards, five-column item grid, item details, Russian search and filters, sorting, collection cards, supplier buy/sell rows, business grid, character equipment slots and five-column wardrobe.
+Profile information, empire and building list, bookkeeping, character links, jobs, settings, guide, ranking, saved player list, home display and notification history.
+Day/night/auto theme, UI size, content size, map pitch, hints and loot visibility are browser preferences. Name/colour/emoji changes are server validated and persisted. No player progression reset.
+
+FUNCTIONAL LOCAL PAGES
+Garage, tuning, crew, drinks, weapon crafting/equipment, storage/details, five original implemented collections, local NPC market, cash collection, taxi purchase, wardrobe, profile, territory navigation, bank, courier jobs, goals and settings use real saved state/actions.
+
+INCOMPLETE ORIGINAL SYSTEMS
+Crypto exchange: original-style coin list and tabs, no prices/trading engine.
+Auctions: region sections and empty local history, no bids/escrow/containers.
+Clans: empty page; no clan creation/bonuses. Player page lists saved profiles, not a fabricated live online count.
+Business grid: taxi functional; fuel/cartel/factory/mining/cafe/hotel/barber/club/oil/workers absent.
+Five advanced collections are visibly marked not connected. Mars has no map/runtime. No PVP, police, salary/tax simulation, chat, real-player marketplace, payments, subscriptions or account recovery. Mask/megaphone slots link to the catalogue but are not functional equipment. Freeform custom skin uploads absent.
+UI labels are primarily Russian to match references; some secondary item help is still English. Layout adapts to narrow screens; it is not an exact copy of the original responsive implementation.
+
+VALIDATION
+25 automated checks, including rendering every new menu for fresh/developed player data and profile validation without progression mutation. Existing capture, income, crafting, asset hashes and isolated HTTP/SSE LAN tests pass.
+Browser checked all 11 bottom menus, profile, inventory Russian search/category selection, collections, wardrobe models, light/dark themes and 390px responsive garage. No browser errors observed. No purchases or progression resets performed on the user's profile during visual checks.
+Screenshots: ui-profile.png, ui-profile-light.png, ui-wardrobe.png, ui-garage-mobile.png.
+Backups: backups/ui-match/. Close the visible server console to stop; launch again with Play.cmd.

@@ -1,0 +1,18 @@
+Real district building footprints, road geometry and land features:
+Copyright OpenStreetMap contributors.
+https://www.openstreetmap.org/copyright
+Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The JSON files in this directory are a derived OpenStreetMap database under ODbL.
+Building outlines and road coordinates retain their actual mapped positions.
+OSM way IDs are included on every building and road feature. A building's visual
+height uses OSM height/levels where supplied; otherwise a default extrusion
+height is used for display only. PvP boundaries and sector assignments are game
+rules, not claims about real administrative boundaries or land ownership.
+
+Import source: OpenStreetMap read API /api/0.6/map (JSON), cached locally.
+Each district file records its source bbox, license, and download timestamp.
+Importer and build scripts: qa-artifacts/real-zones/import.mjs and build.mjs.
+The source snapshots are retained in qa-artifacts/real-zones/raw/.
+No map data is downloaded during gameplay.

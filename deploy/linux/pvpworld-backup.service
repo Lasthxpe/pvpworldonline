@@ -1,0 +1,16 @@
+[Unit]
+Description=Encrypted PvP World PostgreSQL backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=pvpdeploy
+Group=pvpdeploy
+SupplementaryGroups=docker
+Environment=PVP_ROOT=/srv/pvpworld
+ExecStart=/srv/pvpworld/control/backup.sh scheduled
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=1h

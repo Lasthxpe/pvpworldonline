@@ -1,0 +1,106 @@
+ПУТЬ К ИМПЕРИИ — implementation and balancing notes
+
+Player experience
+Nine permanent, sequential beginner chapters. A compact map tracker opens the
+current lesson, its reward, the next chapter and an expandable chapter overview.
+Each lesson links into the existing mobile/desktop menus. Completed gameplay
+actions are recorded automatically; there are no manual chapter reward claims.
+The campaign is accessible through Goals before level 3. Ordinary goals remain
+locked until their existing unlock. After completion daily goals appear first,
+with the completed campaign retained in a collapsed section.
+
+Balance (campaign-rules.js)
+Chapter   Additional / cumulative houses    Mission XP    Cash    Level / total XP
+1         5 / 5                            585           1,500   2 / 610
+2        15 / 20                           665           2,000   3 / 1,350
+3        25 / 45                           765           3,000   4 / 2,240
+4        35 / 80                           885           3,500   5 / 3,300
+5        45 / 125                        1,025           5,000   6 / 4,550
+6        55 / 180                        1,185           2,500   7 / 6,010
+7        65 / 245                        1,365           3,500   8 / 7,700
+8        75 / 320                        1,565           3,000   9 / 9,640
+9        85 / 405                        1,785           4,000  10 / 11,850
+Total: 405 ordinary captures, 9,825 mission XP, $28,000 cash rewards.
+Existing ordinary capture XP remains 5. Other legitimate XP is never removed.
+Specialization milestones remain owned by the existing XP engine.
+
+Affordability and deviations required by existing mechanics
+- First recruit already costs $0. No extra recruit subsidy or hiring-price changes.
+- Protection is city-wide, not per-house. Chapter 2 grants $300 to the existing
+  police-credit balance, sufficient for one beginner city for 6 hours at the
+  existing $50/hour minimum. The real protection interface defaults to 6 hours
+  during this lesson. It uses the existing quote/payment/expiry rules.
+- A first personal-home repair costs $25 locally or $50 remotely and gives the
+  existing 1.5x income bonus. A restricted, single-repair coupon covers up to $50.
+- Chapter 5 grants basic, deterministic common gloves when enhancement is still
+  needed (or the player otherwise has no item to inspect). They are account-bound
+  and initially locked. A restricted $5,000 coupon pays their first enhancement.
+  The actual upgrade inspector shows $0 and enables the action with no cash.
+  They cannot be consumed before the first enhancement; bound crafting outputs
+  remain bound under the existing crafting rules. Further enhancements use normal
+  prices. No repeat starter grant, sale income or transferable starter subsidy.
+- Existing enhanced equipment/owned crew/protection/home/collection are recognized.
+- PvP reuses the live tutorial and Guard implementation. Actual successful Guard
+  use in a tutorial and its victory are required. Surrender alone cannot skip Guard.
+  The existing safe encounter guarantees victory and restores health/jobs. It
+  grants no combat XP, win count, cash or gear on replay.
+- The empty-market lesson is clearly labelled as an educational example. Its
+  +5% glove capture speed is compared with the actual equipped glove. It has no
+  buy action or persistent item. Real listing inspection/comparison also counts.
+- Clans and specialization skills are not implemented in the underlying project.
+  The campaign teaches their current status without fees, required membership,
+  fictional clan transactions or spending saved specialization points.
+- No buildings are generated for the campaign. New real building captures count
+  once across all chapters. Recapture loops do not increase mission progress.
+  Extra captures carry forward while the player is learning a menu. Travel help
+  directs players to existing roads, starter Primus parts and hourly free travel.
+- Accounts already above level 10 opt in through Goals. Lower-level accounts are
+  enrolled automatically. Existing capture counts and gameplay accomplishments
+  are retained. Bot accounts do not advance or receive campaign rewards.
+
+Persistence and engineering
+campaign-core.js handles authoritative events. Educational acknowledgements use
+an allowlist and cannot forge purchase/capture/combat facts or visit future stages.
+Progress, coupon consumption, chapter completion, XP and cash use the existing
+Runtime mutation journal/transaction. A failed commit rolls back the entire grant.
+Stable completed chapter IDs prevent duplicate rewards independently of request IDs.
+PostgreSQL stores campaign state in the character JSONB field alongside normalized
+wallet/gear rows. Chapter completion also emits a campaign.chapter.completed outbox
+event with reward values. No separate client-side save or background polling loop.
+Capture ID tracking is bounded to 605, including the finite XP transition. No campaign scan of the world or additional
+map-data requests. Existing new-feature popups are suppressed while the campaign
+provides their introduction, avoiding multiple simultaneous onboarding prompts.
+
+Validation
+node --test campaign.test.js
+node --test backend/foundation.test.js
+node scripts/simulate-campaign.js
+Full suite: package.json test script includes campaign tests.
+Reports and screenshots: qa-artifacts/campaign/
+
+The simulation uses the real Engine, capture awards, protection quote, repair,
+enhancement, Guard and tutorial settlement. It covers every chapter with a fresh
+account and no market population. Required actions also pass with cash reset to
+zero before every chapter. Tests cover replay/recapture abuse, independent XP,
+previous purchases, reconnect after every chapter, failed persistence, actual JSON
+save/load and PostgreSQL reward restart/retry persistence.
+
+Pacing warning
+The proposed capture counts do not enforce a 45–60 minute campaign. In a dense
+stationary fixture, one recruit and the starter gloves yield a theoretical capture
+floor around 18 minutes, before movement, menus and the tutorial. Vehicles can
+further reduce travel. Efficient players are intentionally allowed to finish early.
+Use observed live completion times before changing chapter balance. No artificial
+timers or XP reduction were introduced to stretch the campaign.
+
+Post-campaign transition
+The next 100 new ordinary houses give +10 bonus XP each, followed by 100 with +5
+bonus XP each, then ordinary XP. This is a finite, once-per-character bridge, not a
+repeatable chapter. It adds at most 1,500 XP after the original level-10 budget.
+With no other XP, 200 further ordinary captures reach level 11 exactly. The bonus
+counter and distinct-building IDs persist with the same capture transaction.
+Completed campaign guidance displays the remaining bonus. Daily goals stay cash-only.
+
+Known unrelated visual QA observation: existing map glyph requests for Noto Sans
+Regular ranges 1536–1791 and 8192–8447 return 404. Campaign typography and scripts
+load successfully; these missing basemap glyph assets were not changed here.

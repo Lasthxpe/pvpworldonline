@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {runRetention} from './privacy-retention.js';
+test('retention removes expired access and closed-account identity data while preserving reward tombstones and active data',async()=>{
+ const now=Date.now(),day=86400000,s={players:{},authSessions:{old:{expiresAt:now-91*day},recent:{expiresAt:now-2*day}},accountLifecycle:{closed:{finalizedAt:now-366*day}},referrals:{profiles:{closed:{id:'closed',identities:[{device:'secret'}]},active:{id:'active',identities:[{device:'keep'}]}},links:{closed:{id:'closed',referrerId:'active',signup:{ip:'secret'},milestones:{last:{claimedAt:123}},stats:{incomeMicros:'100'}}},clicks:{old:{expiresAt:now-1}},audit:[]}};
+ await runRetention({runtime:{run:async f=>f({state:s})},store:{}},now);assert.equal(s.authSessions.old,undefined);assert.ok(s.authSessions.recent);assert.deepEqual(s.referrals.profiles.closed.identities,[]);assert.equal(s.referrals.profiles.active.identities.length,1);assert.equal(s.referrals.links.closed.signup,undefined);assert.equal(s.referrals.links.closed.milestones.last.claimedAt,123);assert.deepEqual(s.referrals.clicks,{});
+});

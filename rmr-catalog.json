@@ -1,0 +1,690 @@
+[
+  {
+    "id": "pager",
+    "category": "retro",
+    "rarity": "common",
+    "value": 40,
+    "name": "Pager",
+    "originalName": "Пейджер"
+  },
+  {
+    "id": "vhs",
+    "category": "retro",
+    "rarity": "common",
+    "value": 25,
+    "name": "VHS tape",
+    "originalName": "Видеокассета"
+  },
+  {
+    "id": "walkman",
+    "category": "retro",
+    "rarity": "common",
+    "value": 60,
+    "name": "Cassette player",
+    "originalName": "Кассетный плеер"
+  },
+  {
+    "id": "dendy",
+    "category": "retro",
+    "rarity": "common",
+    "value": 80,
+    "name": "Famiclone console",
+    "originalName": "Приставка «Денди»"
+  },
+  {
+    "id": "tetris",
+    "category": "retro",
+    "rarity": "common",
+    "value": 30,
+    "name": "Brick game",
+    "originalName": "Брик-гейм"
+  },
+  {
+    "id": "receipt",
+    "category": "docs",
+    "rarity": "common",
+    "value": 30,
+    "name": "IOU note",
+    "originalName": "Расписка"
+  },
+  {
+    "id": "silver_spoon",
+    "category": "jewel",
+    "rarity": "common",
+    "value": 55,
+    "name": "Silver spoon",
+    "originalName": "Серебряная ложка"
+  },
+  {
+    "id": "old_coin",
+    "category": "gold",
+    "rarity": "common",
+    "value": 45,
+    "name": "Old coin",
+    "originalName": "Старая монета"
+  },
+  {
+    "id": "gold_chain",
+    "category": "jewel",
+    "rarity": "uncommon",
+    "value": 450,
+    "name": "Gold chain",
+    "originalName": "Золотая цепь"
+  },
+  {
+    "id": "signet",
+    "category": "jewel",
+    "rarity": "uncommon",
+    "value": 350,
+    "name": "Signet ring",
+    "originalName": "Печатка"
+  },
+  {
+    "id": "montana",
+    "category": "jewel",
+    "rarity": "uncommon",
+    "value": 200,
+    "name": "Montana watch",
+    "originalName": "Часы «Монтана»"
+  },
+  {
+    "id": "icon",
+    "category": "art",
+    "rarity": "uncommon",
+    "value": 750,
+    "name": "Old icon",
+    "originalName": "Старинная икона"
+  },
+  {
+    "id": "samovar",
+    "category": "art",
+    "rarity": "uncommon",
+    "value": 300,
+    "name": "Samovar",
+    "originalName": "Самовар"
+  },
+  {
+    "id": "vcr",
+    "category": "retro",
+    "rarity": "uncommon",
+    "value": 400,
+    "name": "VCR",
+    "originalName": "Видеомагнитофон"
+  },
+  {
+    "id": "brick_phone",
+    "category": "retro",
+    "rarity": "uncommon",
+    "value": 550,
+    "name": "Brick phone",
+    "originalName": "Мобила-кирпич"
+  },
+  {
+    "id": "chervonets",
+    "category": "gold",
+    "rarity": "uncommon",
+    "value": 800,
+    "name": "Gold chervonets",
+    "originalName": "Золотой червонец"
+  },
+  {
+    "id": "ledger",
+    "category": "docs",
+    "rarity": "uncommon",
+    "value": 400,
+    "name": "Common fund ledger",
+    "originalName": "Бухгалтерия общака"
+  },
+  {
+    "id": "bar100",
+    "category": "gold",
+    "rarity": "rare",
+    "value": 6000,
+    "name": "100 g gold bar",
+    "originalName": "Слиток 100 г"
+  },
+  {
+    "id": "coin_bag",
+    "category": "gold",
+    "rarity": "rare",
+    "value": 3500,
+    "name": "Bag of coins",
+    "originalName": "Мешок монет"
+  },
+  {
+    "id": "rolex",
+    "category": "jewel",
+    "rarity": "rare",
+    "value": 7500,
+    "name": "Roex watch",
+    "originalName": "Часы «Роекс»"
+  },
+  {
+    "id": "diamond_ring",
+    "category": "jewel",
+    "rarity": "rare",
+    "value": 5000,
+    "name": "Diamond ring",
+    "originalName": "Перстень с бриллиантом"
+  },
+  {
+    "id": "painting",
+    "category": "art",
+    "rarity": "rare",
+    "value": 8000,
+    "name": "Classic Russian painting",
+    "originalName": "Картина передвижника"
+  },
+  {
+    "id": "bronze",
+    "category": "art",
+    "rarity": "rare",
+    "value": 2500,
+    "name": "Bronze figurine",
+    "originalName": "Бронзовая статуэтка"
+  },
+  {
+    "id": "kompromat",
+    "category": "docs",
+    "rarity": "rare",
+    "value": 6000,
+    "name": "Dirt on the mayor",
+    "originalName": "Компромат на мэра"
+  },
+  {
+    "id": "bar1kg",
+    "category": "gold",
+    "rarity": "epic",
+    "value": 60000,
+    "name": "1 kg gold bar",
+    "originalName": "Слиток 1 кг"
+  },
+  {
+    "id": "aivazovsky",
+    "category": "art",
+    "rarity": "epic",
+    "value": 45000,
+    "name": "Aivazovsky sketch",
+    "originalName": "Этюд Айвазовского"
+  },
+  {
+    "id": "marble",
+    "category": "art",
+    "rarity": "epic",
+    "value": 25000,
+    "name": "Marble statue",
+    "originalName": "Мраморная статуя"
+  },
+  {
+    "id": "tiara",
+    "category": "jewel",
+    "rarity": "epic",
+    "value": 30000,
+    "name": "Tiara",
+    "originalName": "Диадема"
+  },
+  {
+    "id": "vault_keys",
+    "category": "docs",
+    "rarity": "epic",
+    "value": 20000,
+    "name": "Safe-deposit keys",
+    "originalName": "Ключи от банковской ячейки"
+  },
+  {
+    "id": "faberge",
+    "category": "art",
+    "rarity": "legendary",
+    "value": 800000,
+    "name": "Imperial egg",
+    "originalName": "Императорское яйцо"
+  },
+  {
+    "id": "black_square",
+    "category": "art",
+    "rarity": "legendary",
+    "value": 500000,
+    "name": "“Black Square” sketch",
+    "originalName": "Эскиз «Чёрного квадрата»"
+  },
+  {
+    "id": "gold_pallet",
+    "category": "gold",
+    "rarity": "legendary",
+    "value": 1000000,
+    "name": "Pallet of gold bars",
+    "originalName": "Паллета золотых слитков"
+  },
+  {
+    "id": "orlov",
+    "category": "jewel",
+    "rarity": "legendary",
+    "value": 700000,
+    "name": "The Orlov diamond",
+    "originalName": "Алмаз «Орлов»"
+  },
+  {
+    "id": "obshak_book",
+    "category": "docs",
+    "rarity": "legendary",
+    "value": 300000,
+    "name": "The common fund notebook",
+    "originalName": "Тетрадь общака"
+  },
+  {
+    "id": "part_prius",
+    "category": "car",
+    "rarity": "common",
+    "value": 300,
+    "name": "Деталь Примуса",
+    "originalName": "Деталь Примуса"
+  },
+  {
+    "id": "part_camry",
+    "category": "car",
+    "rarity": "common",
+    "value": 1000,
+    "name": "Деталь Каамри 3.5",
+    "originalName": "Деталь Каамри 3.5"
+  },
+  {
+    "id": "part_tesla",
+    "category": "car",
+    "rarity": "uncommon",
+    "value": 3000,
+    "name": "Деталь Хуеслы",
+    "originalName": "Деталь Хуеслы"
+  },
+  {
+    "id": "part_g63",
+    "category": "car",
+    "rarity": "rare",
+    "value": 20000,
+    "name": "Деталь Кубатуры",
+    "originalName": "Деталь Кубатуры"
+  },
+  {
+    "id": "part_phantom",
+    "category": "car",
+    "rarity": "rare",
+    "value": 50000,
+    "name": "Деталь Ройса",
+    "originalName": "Деталь Ройса"
+  },
+  {
+    "id": "part_heli",
+    "category": "car",
+    "rarity": "epic",
+    "value": 150000,
+    "name": "Деталь вертолёта",
+    "originalName": "Деталь вертолёта"
+  },
+  {
+    "id": "part_jet",
+    "category": "car",
+    "rarity": "epic",
+    "value": 500000,
+    "name": "Деталь частного джета",
+    "originalName": "Деталь частного джета"
+  },
+  {
+    "id": "part_rocket",
+    "category": "car",
+    "rarity": "legendary",
+    "value": 10000000,
+    "name": "Деталь ракеты",
+    "originalName": "Деталь ракеты"
+  },
+  {
+    "id": "wpart_bat",
+    "category": "weapon",
+    "rarity": "common",
+    "value": 15,
+    "name": "Деталь биты",
+    "originalName": "Деталь биты"
+  },
+  {
+    "id": "wpart_glock",
+    "category": "weapon",
+    "rarity": "uncommon",
+    "value": 60,
+    "name": "Деталь пистолета",
+    "originalName": "Деталь пистолета"
+  },
+  {
+    "id": "wpart_ak",
+    "category": "weapon",
+    "rarity": "rare",
+    "value": 200,
+    "name": "Деталь автомата",
+    "originalName": "Деталь автомата"
+  },
+  {
+    "id": "wpart_awp",
+    "category": "weapon",
+    "rarity": "epic",
+    "value": 450,
+    "name": "Деталь Слона",
+    "originalName": "Деталь Слона"
+  },
+  {
+    "id": "wpart_minigun",
+    "category": "weapon",
+    "rarity": "epic",
+    "value": 800,
+    "name": "Деталь минигана",
+    "originalName": "Деталь минигана"
+  },
+  {
+    "id": "wpart_bazooka",
+    "category": "weapon",
+    "rarity": "legendary",
+    "value": 2000,
+    "name": "Деталь Базуки",
+    "originalName": "Деталь Базуки"
+  },
+  {
+    "id": "t_springs",
+    "category": "car",
+    "rarity": "common",
+    "value": 120,
+    "name": "Sport springs",
+    "originalName": "Спортивные пружины"
+  },
+  {
+    "id": "t_exhaust",
+    "category": "car",
+    "rarity": "common",
+    "value": 180,
+    "name": "Straight-pipe exhaust",
+    "originalName": "Прямоточный выхлоп"
+  },
+  {
+    "id": "t_rims22",
+    "category": "car",
+    "rarity": "uncommon",
+    "value": 900,
+    "name": "Chrome R22 rims",
+    "originalName": "Хромированные диски R22"
+  },
+  {
+    "id": "t_intercooler",
+    "category": "car",
+    "rarity": "uncommon",
+    "value": 700,
+    "name": "Intercooler",
+    "originalName": "Интеркулер"
+  },
+  {
+    "id": "t_turbo",
+    "category": "car",
+    "rarity": "rare",
+    "value": 4000,
+    "name": "Turbocharger",
+    "originalName": "Турбина"
+  },
+  {
+    "id": "t_brakes",
+    "category": "car",
+    "rarity": "rare",
+    "value": 5500,
+    "name": "Carbon-ceramic brakes",
+    "originalName": "Карбонокерамические тормоза"
+  },
+  {
+    "id": "t_nitro",
+    "category": "car",
+    "rarity": "epic",
+    "value": 20000,
+    "name": "Nitrous oxide",
+    "originalName": "Закись азота"
+  },
+  {
+    "id": "coke_pack",
+    "category": "goods",
+    "rarity": "rare",
+    "value": 40000,
+    "name": "Cocoa · 1 kg",
+    "originalName": "Какао · 1 кг"
+  },
+  {
+    "id": "megaphone",
+    "category": "goods",
+    "rarity": "common",
+    "value": 20,
+    "name": "Megaphone",
+    "originalName": "Громкоговоритель"
+  },
+  {
+    "id": "mask",
+    "category": "goods",
+    "rarity": "legendary",
+    "value": 1000000,
+    "name": "Mask",
+    "originalName": "Маска"
+  },
+  {
+    "id": "cold_wallet",
+    "category": "goods",
+    "rarity": "legendary",
+    "value": 0,
+    "name": "Chest",
+    "originalName": "Сундук"
+  },
+  {
+    "id": "subwoofer",
+    "category": "goods",
+    "rarity": "legendary",
+    "value": 10000000,
+    "name": "Subwoofer",
+    "originalName": "Сабвуфер"
+  },
+  {
+    "id": "fr_ice",
+    "category": "goods",
+    "rarity": "legendary",
+    "value": 1500000,
+    "name": "Air freshener “Black Ice”",
+    "originalName": "Ёлочка «Чёрный лёд»"
+  },
+  {
+    "id": "fr_berry",
+    "category": "goods",
+    "rarity": "legendary",
+    "value": 1500000,
+    "name": "Air freshener “Strawberry”",
+    "originalName": "Ёлочка «Клубника»"
+  },
+  {
+    "id": "fr_apple",
+    "category": "goods",
+    "rarity": "legendary",
+    "value": 1500000,
+    "name": "Air freshener “Green Apple”",
+    "originalName": "Ёлочка «Зелёное яблоко»"
+  },
+  {
+    "id": "fan",
+    "category": "goods",
+    "rarity": "legendary",
+    "value": 1500000,
+    "name": "Fan",
+    "originalName": "Вентилятор"
+  },
+  {
+    "id": "en_red",
+    "category": "energy",
+    "rarity": "common",
+    "value": 2000,
+    "name": "Red energy drink",
+    "originalName": "Энергетик красный"
+  },
+  {
+    "id": "en_blue",
+    "category": "energy",
+    "rarity": "uncommon",
+    "value": 12000,
+    "name": "Blue energy drink",
+    "originalName": "Энергетик синий"
+  },
+  {
+    "id": "en_black",
+    "category": "energy",
+    "rarity": "rare",
+    "value": 60000,
+    "name": "Black energy drink",
+    "originalName": "Энергетик чёрный"
+  },
+  {
+    "id": "mat_steel",
+    "category": "goods",
+    "rarity": "common",
+    "value": 35000,
+    "name": "Rolled steel",
+    "originalName": "Стальной прокат"
+  },
+  {
+    "id": "mat_cable",
+    "category": "goods",
+    "rarity": "common",
+    "value": 34000,
+    "name": "Copper cable",
+    "originalName": "Медный кабель"
+  },
+  {
+    "id": "mat_alloy",
+    "category": "goods",
+    "rarity": "common",
+    "value": 48000,
+    "name": "Alloy",
+    "originalName": "Сплав"
+  },
+  {
+    "id": "mat_armor",
+    "category": "goods",
+    "rarity": "uncommon",
+    "value": 92000,
+    "name": "Titanium armor",
+    "originalName": "Титановая броня"
+  },
+  {
+    "id": "mat_barrel",
+    "category": "goods",
+    "rarity": "uncommon",
+    "value": 75000,
+    "name": "Gun barrel",
+    "originalName": "Ствол"
+  },
+  {
+    "id": "mat_plate",
+    "category": "goods",
+    "rarity": "rare",
+    "value": 192000,
+    "name": "Armor plate",
+    "originalName": "Бронеплита"
+  },
+  {
+    "id": "mat_ring",
+    "category": "goods",
+    "rarity": "uncommon",
+    "value": 45000,
+    "name": "Cut ruby",
+    "originalName": "Огранённый рубин"
+  },
+  {
+    "id": "mat_necklace",
+    "category": "goods",
+    "rarity": "rare",
+    "value": 90000,
+    "name": "Cut sapphire",
+    "originalName": "Огранённый сапфир"
+  },
+  {
+    "id": "mat_crown",
+    "category": "goods",
+    "rarity": "epic",
+    "value": 330000,
+    "name": "Ювелирный набор",
+    "originalName": "Ювелирный набор"
+  },
+  {
+    "id": "mat_chip",
+    "category": "goods",
+    "rarity": "rare",
+    "value": 90000,
+    "name": "Crystal chip",
+    "originalName": "Кристальный чип"
+  },
+  {
+    "id": "mat_cutter",
+    "category": "goods",
+    "rarity": "epic",
+    "value": 200000,
+    "name": "Diamond cutter",
+    "originalName": "Алмазный резец"
+  },
+  {
+    "id": "mat_core",
+    "category": "goods",
+    "rarity": "epic",
+    "value": 340000,
+    "name": "Quantum core",
+    "originalName": "Квантовое ядро"
+  },
+  {
+    "id": "moon_atom",
+    "category": "goods",
+    "rarity": "epic",
+    "value": 250000,
+    "name": "Moon atom",
+    "originalName": "Лунный атом"
+  },
+  {
+    "id": "mj_phobos",
+    "category": "jewel",
+    "rarity": "uncommon",
+    "value": 135000,
+    "name": "«Phobos» cufflinks",
+    "originalName": "Запонки «Фобос»"
+  },
+  {
+    "id": "mj_lighter",
+    "category": "jewel",
+    "rarity": "rare",
+    "value": 225000,
+    "name": "«Olympus» lighter",
+    "originalName": "Зажигалка «Олимп»"
+  },
+  {
+    "id": "mj_cigcase",
+    "category": "jewel",
+    "rarity": "rare",
+    "value": 270000,
+    "name": "Titanium cigarette case",
+    "originalName": "Титановый портсигар"
+  },
+  {
+    "id": "mj_deimos",
+    "category": "jewel",
+    "rarity": "epic",
+    "value": 420000,
+    "name": "«Deimos» signet ring",
+    "originalName": "Перстень «Деймос»"
+  },
+  {
+    "id": "mj_dust",
+    "category": "jewel",
+    "rarity": "epic",
+    "value": 1170000,
+    "name": "«Red Dust» watch",
+    "originalName": "Часы «Красная пыль»"
+  },
+  {
+    "id": "mj_olymp",
+    "category": "jewel",
+    "rarity": "legendary",
+    "value": 2340000,
+    "name": "«Olympus» chronograph",
+    "originalName": "Хронограф «Олимп»"
+  }
+]
