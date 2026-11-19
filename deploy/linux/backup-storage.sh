@@ -45,6 +45,7 @@ backup_offsite_check() {
  [[ "${BACKUP_OFFSITE_MAX_HOURS:-36}" =~ ^[1-9][0-9]{0,2}$ ]] || die 'Invalid off-machine verification age'
  [[ -f "$PVP_ROOT/state/offsite-backup.receipt" && ! -L "$PVP_ROOT/state/offsite-backup.receipt" ]] || die 'Missing verified PC 1 copy; run copy-backups.ps1 first'
  read -r name hash verified extra < "$PVP_ROOT/state/offsite-backup.receipt"
+ [[ "$name" != *-rehearsal.tar.age ]] || die 'Rehearsal receipt is not a production recovery point'
  [[ "$name" =~ ^pvp-[0-9]{8}T[0-9]{6}Z-[a-z-]+\.tar\.age$ && "$hash" =~ ^[0-9a-f]{64}$ && "$verified" =~ ^[0-9]{10}$ && -z "$extra" ]] || die 'Invalid off-machine receipt'
  now="$(date -u +%s)"; max=$(( ${BACKUP_OFFSITE_MAX_HOURS:-36} * 3600 ))
  (( verified <= now && now - verified <= max )) || die 'PC 1 verification is stale; copy backups again'

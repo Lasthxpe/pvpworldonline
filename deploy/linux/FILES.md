@@ -59,3 +59,11 @@ Private backups: `backups/linux-preparation-20261119/`; country artifact: `backu
 - `deploy/linux/backup-copy.test.ps1`
 - `deploy/linux/pvpworld-backup-check.service`
 - `deploy/linux/pvpworld-backup-check.timer`
+
+- `deploy/linux/REHEARSAL.md`
+- `deploy/linux/backup-archive.sh`
+- `deploy/linux/rehearse-backup.sh`
+- `deploy/linux/rehearsal-identity.py`
+- `deploy/linux/rehearsal-identity.test.py`
+- `deploy/linux/rehearsal-fixture.py`
+- `deploy/linux/rehearsal.test.sh`

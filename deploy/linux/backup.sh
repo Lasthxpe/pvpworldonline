@@ -11,36 +11,9 @@ label="${1:-scheduled}"
 [[ "$label" =~ ^[a-z-]+$ ]] || die 'Invalid backup label'
 target="$BACKUP_DIR/pvp-$(date -u +%Y%m%dT%H%M%SZ)-$label"
 [[ ! -e "$target.tar.age" && ! -e "$target.tar.age.sha256" ]] || die 'Backup name already exists; retry next second'
-stage="$(mktemp -d "$BACKUP_DIR/.working-XXXXXX")"
-cleanup() {
- rm -f "$stage/database.dump" "$stage/runtime.env" "$stage/tunnel-token" "$stage/us-building-v2-plan.json" "$stage/archive.tar" "$stage/manifest.txt" "$stage/backup.tar.age" "$stage/backup.sha256"
- rmdir "$stage" 2>/dev/null || true
-}
-trap cleanup EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
-dc exec -T db pg_dump -U mapwars -d mapwars -Fc > "$stage/database.dump"
-[[ -s "$stage/database.dump" ]] || die 'Empty PostgreSQL dump'
-dc exec -T db pg_restore --list < "$stage/database.dump" > /dev/null
-cp "$RUNTIME" "$stage/runtime.env"
-files=(database.dump runtime.env)
-for optional in tunnel-token repairs/us-building-v2-plan.json; do
- if [[ -f "$PVP_ROOT/config/$optional" ]]; then
-  cp "$PVP_ROOT/config/$optional" "$stage/$(basename "$optional")"
-  files+=("$(basename "$optional")")
- fi
-done
-{ echo "UTC=$(date -u +%FT%TZ)"; echo "RELEASE=$RELEASE"; (cd "$stage"; sha256sum "${files[@]}"); } > "$stage/manifest.txt"
-files+=(manifest.txt)
-tar -cf "$stage/archive.tar" -C "$stage" "${files[@]}"
-age -r "$AGE_RECIPIENT" -o "$stage/backup.tar.age" "$stage/archive.tar"
-[[ -s "$stage/backup.tar.age" ]] || die 'Empty encrypted backup'
-hash="$(sha256sum "$stage/backup.tar.age" | cut -d ' ' -f1)"
-printf '%s  %s\n' "$hash" "$(basename "$target.tar.age")" > "$stage/backup.sha256"
-# A checksum sidecar is the completion marker. Copy only completed pairs.
-mv "$stage/backup.tar.age" "$target.tar.age"
-mv "$stage/backup.sha256" "$target.tar.age.sha256"
-(cd "$BACKUP_DIR"; sha256sum --check "$(basename "$target.tar.age.sha256")")
+backup_db() { dc exec -T db "$@"; }
+source "$CONTROL/backup-archive.sh"
+backup_archive "$target" "$RUNTIME"
 # Retain the acknowledged off-machine recovery point even beyond retention.
 ack=''; [[ ! -f "$PVP_ROOT/state/offsite-backup.receipt" ]] || read -r ack _ < "$PVP_ROOT/state/offsite-backup.receipt"
 while IFS= read -r -d '' old; do

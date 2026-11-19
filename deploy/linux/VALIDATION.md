@@ -84,3 +84,31 @@ No production database was queried or modified, no game started, no HDD was moun
 or changed, no Cloudflare route changed, and no migration/cutover was performed.
 The new encrypted-backup -> PC 1 -> isolated full-restore proof remains a cutover
 prerequisite, even though the earlier isolated PostgreSQL restore already passed.
+
+## Disposable encrypted recovery rehearsal — 20 November 2026
+
+[Operator commands and isolation contract](REHEARSAL.md).
+
+Executed on synthetic local fixtures for this change:
+
+* 15 orchestration cases: missing space, pre-existing names, wrong image revision,
+  restore/readiness/version/audit/dump/TOC/encryption failures, foreign volume/mount,
+  cleanup failure retaining encrypted evidence, and successful complete cleanup.
+* 4 identity tests (with multiple unsafe-mutation subcases) reject production
+  volumes, host bind redirection, wrong labels/images/networks and an audit helper
+  configured to run server.js rather than the read-only audit.
+* 18 existing normal-backup regression cases passed after extracting the shared
+  archive writer; original SSD/HDD checks and failure/retention behavior remain.
+* 11 Windows PowerShell 5.1 cases passed, including real age decrypt/hash checks,
+  rehearsal-only acknowledgement, verified recovery export and overwrite refusal.
+* 3 existing deployment-tool tests passed; shell syntax, PowerShell parsing and
+  Git whitespace checks passed. All 19 SQL migration files remain byte-identical.
+
+Docker/DB/storage/transport operations were simulated. age encryption, tar and
+hashes were real. Git Bash explicitly mocked Linux mode/flock checks. The new
+commands were NOT installed or executed on PC 2; actual PostgreSQL restoration,
+Linux ownership/locking, SSH transfer and the full PC 2 -> PC 1 -> PC 2 proof still
+require the operator run in REHEARSAL.md. No game, production database, HDD,
+Cloudflare route, remote deployment, commit, push or cutover was changed.
+
+Rehearsal evidence does not satisfy production off-machine backup readiness.

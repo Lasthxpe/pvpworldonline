@@ -73,6 +73,38 @@ try {
  [IO.File]::WriteAllText($sidecar,('0'*64)+'  '+$archiveName+"`n")
  Reject {& "$PSScriptRoot/copy-backups.ps1" @copyArgs} 'bad copied checksum'
  Assert ($global:PvpBackupTestAck -eq 1) 'Failed copy was acknowledged'
+ # A rehearsal copy/export is verified but must use a different remote receipt.
+ $archiveName=$archiveName.Replace('-test.tar.age','-rehearsal.tar.age')
+ [IO.File]::WriteAllText((Join-Path $source 'runtime.env'),'SYNTHETIC=1')
+ [IO.File]::WriteAllText((Join-Path $source 'audit.json'),'{"synthetic":true}')
+ [IO.File]::WriteAllText((Join-Path $source 'migrations.txt'),'synthetic checksum')
+ $members=@('database.dump','runtime.env','audit.json','migrations.txt')
+ $manifest=@('UTC=2026-11-20T00:00:00Z','RELEASE=synthetic')
+ foreach($member in $members){$manifest+=((Get-FileHash (Join-Path $source $member) -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$member)}
+ [IO.File]::WriteAllText((Join-Path $source 'manifest.txt'),($manifest -join "`n")+"`n")
+ & tar -cf $tarFile -C $source database.dump runtime.env audit.json migrations.txt manifest.txt
+ $rehearsalArchive=Join-Path $temp $archiveName
+ & age -r $recipient -o $rehearsalArchive $tarFile
+ if($LASTEXITCODE -ne 0){throw 'Rehearsal fixture encryption failed'}
+ $rehearsalHash=(Get-FileHash $rehearsalArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+ [IO.File]::WriteAllText(($rehearsalArchive+'.sha256'),$rehearsalHash+'  '+$archiveName+"`n")
+ Reject {& "$PSScriptRoot/copy-backups.ps1" @copyArgs} 'rehearsal cannot use production receipt'
+ Assert ($global:PvpBackupTestAck -eq 1) 'Rehearsal updated production acknowledgement'
+ $global:PvpBackupTestLastCommand=''
+ function ssh {
+  $global:LASTEXITCODE=0
+  $command=$args[-1]
+  if($command -like 'find *'){return $archiveName+'.sha256'}
+  $global:PvpBackupTestLastCommand=$command
+ }
+ & "$PSScriptRoot/copy-backups.ps1" @copyArgs -Rehearsal | Out-Null
+ Assert ($global:PvpBackupTestLastCommand -like '* --rehearsal') 'Wrong acknowledgement mode'
+ $recovery=Join-Path $temp 'private recovery'
+ & "$PSScriptRoot/verify-backup.ps1" -Archive $rehearsalArchive -Checksum ($rehearsalArchive+'.sha256') -IdentityFile $key -RecoveryDirectory $recovery | Out-Null
+ Assert ((Test-Path -LiteralPath (Join-Path $recovery 'database.dump')) -and (Test-Path -LiteralPath (Join-Path $recovery 'audit.json'))) 'Recovery export missing'
+ Assert (!(Test-Path -LiteralPath (Join-Path $recovery 'runtime.env'))) 'Private config exported unexpectedly'
+ $script:cases++;Write-Output 'PASS rehearsal copy and private recovery export'
+ Reject {& "$PSScriptRoot/verify-backup.ps1" -Archive $rehearsalArchive -Checksum ($rehearsalArchive+'.sha256') -IdentityFile $key -RecoveryDirectory $recovery} 'existing recovery directory preserved'
  Assert (@(Get-ChildItem -LiteralPath $temp -Recurse -Force | Where-Object {$_.Name -match '^\.(verify|incoming)-'}).Count -eq 0) 'Plaintext/partial test folders remain'
  Write-Output "PC 1 cases passed: $script:cases"
 } finally {

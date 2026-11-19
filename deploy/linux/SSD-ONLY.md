@@ -96,6 +96,12 @@ No script deliberately fills the real SSD to test this.
 
 ## 3. Produce a backup of the restored database, with game/tunnel stopped
 
+**If the earlier restore was disposable and no persistent DB exists**, follow
+[REHEARSAL.md](REHEARSAL.md) instead. It exercises the actual encrypted writer
+against a labelled disposable PostgreSQL instance. Do not create the future
+production volume or start a game to make the normal backup command below work.
+Rehearsal receipts deliberately do not satisfy production backup readiness.
+
 Use the already restored, stopped-for-game rehearsal setup. Do not run this
 against an unintended stack. The backup script performs only SELECT and pg_dump;
 it never starts a container or writes database records:

@@ -1,7 +1,8 @@
 param(
  [Parameter(Mandatory=$true)][string]$Archive,
  [Parameter(Mandatory=$true)][string]$Checksum,
- [Parameter(Mandatory=$true)][string]$IdentityFile)
+ [Parameter(Mandatory=$true)][string]$IdentityFile,
+ [string]$RecoveryDirectory)
 $ErrorActionPreference='Stop'
 $Archive=(Resolve-Path -LiteralPath $Archive).Path
 $IdentityFile=(Resolve-Path -LiteralPath $IdentityFile).Path
@@ -28,7 +29,7 @@ try {
  if($LASTEXITCODE -ne 0){throw 'Backup decryption failed'}
  $entries=@(& tar -tf $tarFile)
  if($LASTEXITCODE -ne 0){throw 'Backup archive listing failed'}
- $allowed=@('database.dump','runtime.env','manifest.txt','tunnel-token','us-building-v2-plan.json')
+ $allowed=@('database.dump','runtime.env','manifest.txt','tunnel-token','us-building-v2-plan.json','audit.json','migrations.txt')
  if($entries.Count -lt 3 -or @($entries | Select-Object -Unique).Count -ne $entries.Count){throw 'Invalid archive members'}
  foreach($entry in $entries){if($allowed -cnotcontains $entry){throw 'Unexpected archive member'}}
  foreach($required in @('database.dump','runtime.env','manifest.txt')){if($entries -cnotcontains $required){throw 'Missing required archive member'}}
@@ -40,7 +41,7 @@ try {
  $seen=@{}
  foreach($line in (Get-Content -LiteralPath (Join-Path $stage 'manifest.txt'))){
   if($line -cmatch '^(UTC|RELEASE)='){continue}
-  if($line -cnotmatch '^([0-9a-f]{64})  (database\.dump|runtime\.env|tunnel-token|us-building-v2-plan\.json)$'){throw 'Invalid internal manifest'}
+  if($line -cnotmatch '^([0-9a-f]{64})  (database\.dump|runtime\.env|tunnel-token|us-building-v2-plan\.json|audit\.json|migrations\.txt)$'){throw 'Invalid internal manifest'}
   $hash=$Matches[1];$member=$Matches[2]
   if($seen.ContainsKey($member) -or $entries -cnotcontains $member){throw 'Duplicate or absent manifest member'}
   if((Get-FileHash -LiteralPath (Join-Path $stage $member) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $hash){throw 'Internal backup checksum mismatch'}
@@ -48,6 +49,18 @@ try {
  }
  foreach($entry in $entries){if($entry -ne 'manifest.txt' -and !$seen.ContainsKey($entry)){throw 'Unverified backup member'}}
  if((Get-Item -LiteralPath (Join-Path $stage 'database.dump')).Length -eq 0){throw 'Empty database dump'}
+ if($RecoveryDirectory){
+  # Explicit recovery export after ALL verification. Never export provider config.
+  if($name -cnotmatch '-rehearsal\.tar\.age$' -or $entries -cnotcontains 'audit.json' -or $entries -cnotcontains 'migrations.txt'){throw 'Recovery export requires an audited rehearsal archive'}
+  $recovery=[IO.Path]::GetFullPath($RecoveryDirectory)
+  if(Test-Path -LiteralPath $recovery){throw 'RecoveryDirectory must be a new directory'}
+  New-Item -ItemType Directory -Path $recovery | Out-Null
+  if($env:OS -eq 'Windows_NT'){
+   & icacls $recovery /inheritance:r /grant:r "*$($sid):(OI)(CI)F" '*S-1-5-18:(OI)(CI)F' | Out-Null
+  } else {& chmod 700 $recovery}
+  if($LASTEXITCODE -ne 0){throw 'Cannot protect recovery export directory'}
+  foreach($member in @('database.dump','audit.json','migrations.txt')){Copy-Item -LiteralPath (Join-Path $stage $member) -Destination (Join-Path $recovery $member)}
+ }
  Write-Output $wanted
 } finally {
  $resolved=[IO.Path]::GetFullPath($stage)

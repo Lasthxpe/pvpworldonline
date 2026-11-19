@@ -7,7 +7,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf -- "$tmp"' EXIT
 export PVP_ROOT="$tmp/server" TEST_BIN="$tmp/bin" TEST_CASE=ok
 mkdir -p "$PVP_ROOT/control" "$PVP_ROOT/config" "$TEST_BIN" "$tmp/hdd"
-cp "$source_dir/"{common.sh,backup.sh,backup-storage.sh,ack-backup.sh} "$PVP_ROOT/control/"
+cp "$source_dir/"{common.sh,backup.sh,backup-storage.sh,backup-archive.sh,ack-backup.sh} "$PVP_ROOT/control/"
 # Git Bash can exercise control flow on Windows. Permissions/flock need native
 # Linux verification and are explicitly mocked ONLY in this test fixture.
 if [[ "$(uname -s)" = MINGW* || "$(uname -s)" = MSYS* ]]; then

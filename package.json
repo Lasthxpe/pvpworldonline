@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:backup:rehearsal": "bash deploy/linux/rehearsal.test.sh",
     "test:backup:linux": "bash deploy/linux/backup.test.sh",
     "test:backup:windows": "powershell -NoProfile -ExecutionPolicy Bypass -File deploy/linux/backup-copy.test.ps1",
     "test:legal": "node --test --test-concurrency=1 backend/legal.test.js backend/legal-postgres.test.js backend/privacy-retention.test.js",
