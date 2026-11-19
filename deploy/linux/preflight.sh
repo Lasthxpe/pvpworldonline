@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/common.sh"
+source "$CONTROL/backup-storage.sh"
+backup_storage_check
+backup_space_check
+backup_offsite_check
 docker version --format '{{.Server.Version}}'
 docker compose version
 dc config --quiet

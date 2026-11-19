@@ -49,3 +49,13 @@
 Repository support: `README.md`, `.gitignore`, `.gitattributes`, `.dockerignore`.
 
 Private backups: `backups/linux-preparation-20261119/`; country artifact: `backups/linux-country-20261119/`. Both excluded from Git.
+
+- `deploy/linux/SSD-ONLY.md`
+- `deploy/linux/backup-storage.sh`
+- `deploy/linux/backup-readiness.sh`
+- `deploy/linux/ack-backup.sh`
+- `deploy/linux/verify-backup.ps1`
+- `deploy/linux/backup.test.sh`
+- `deploy/linux/backup-copy.test.ps1`
+- `deploy/linux/pvpworld-backup-check.service`
+- `deploy/linux/pvpworld-backup-check.timer`

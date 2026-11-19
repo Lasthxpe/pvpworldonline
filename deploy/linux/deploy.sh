@@ -26,6 +26,10 @@ docker build --build-arg "NODE_BASE=$NODE_BASE" --build-arg "REVISION=$revision"
 docker run --rm --network none --entrypoint node "pvpworld:$revision" -e 'if(process.version!=="v24.22.3")process.exit(1)'
 if [[ "${2:-}" = --prepare-only ]]; then echo "Built private release $revision; no database or game started"; exit 0; fi
 authority
+source "$CONTROL/backup-storage.sh"
+backup_storage_check
+backup_space_check
+backup_offsite_check
 previous="$RELEASE"; export RELEASE="$revision"
 dc config --quiet
 db_id="$(dc ps -a -q db)"

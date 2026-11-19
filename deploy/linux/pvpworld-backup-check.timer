@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly PvP World off-machine backup freshness check
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -51,3 +51,36 @@ Follow [MIGRATION.md](MIGRATION.md) for the remaining physical setup and cutover
 ## First-commit cleanup follow-up
 
 The separate cleanup report under `reports/first-commit-ready-20261119/` records the newer security/startup checks. The historical private US repair artifact is optional for fresh/converted worlds and explicitly configured for legacy recovery; see [PRIVATE-REPAIR.md](../PRIVATE-REPAIR.md). Earlier preparation evidence above describes the original snapshot, before that cleanup. Production was not redeployed.
+
+## SSD-only backup adaptation — 20 November 2026
+
+See [SSD-ONLY.md](SSD-ONLY.md) for the current no-HDD cutover prerequisites.
+The earlier Windows-host preparation results above are historical, not evidence
+that these new controls have already been installed on PC 2.
+
+Executed locally for this change:
+
+* 18 backup fixture cases passed: absent/wrong/read-only volumes, explicit mode
+  and path guards, insufficient space, injected ENOSPC/dump/restore-list/tar/age/
+  publish failures, no pruning on failure, actual age round-trip and full manifest,
+  acknowledged/stale/tampered recovery points, and original HDD-mode compatibility.
+* 8 PC 1 verification/copy cases passed under Windows PowerShell 5.1: real age
+  decryption, ciphertext/internal hashes, wrong key, mocked SSH/SCP success/failure,
+  empty remote list, no false acknowledgement and temporary-file cleanup.
+* 3 deployment tooling tests passed; all Linux shell files passed bash syntax;
+  all deployment PowerShell files parsed; Git whitespace/source-secret checks passed.
+* All 19 PostgreSQL migration files remain byte-identical to HEAD.
+
+Docker's Linux engine was already stopped. It was NOT started, because that could
+restart existing production containers. Backup control-flow tests ran in Git Bash:
+Linux file-mode checks and flock were mocked ONLY inside the test harness. Native
+Linux permission/locking verification remains required on PC 2 (the same fixture
+suite includes a real overlapping-deploy lock rejection when run on Linux).
+Filesystem identity/free-space/DB commands were synthetic; encryption, decryption,
+archive operations and hashes were real. No disk was actually filled. Hardware
+I/O failures, real SSH, timers and PC 1 availability require operator verification.
+
+No production database was queried or modified, no game started, no HDD was mounted
+or changed, no Cloudflare route changed, and no migration/cutover was performed.
+The new encrypted-backup -> PC 1 -> isolated full-restore proof remains a cutover
+prerequisite, even though the earlier isolated PostgreSQL restore already passed.

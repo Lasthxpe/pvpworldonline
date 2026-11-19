@@ -5,6 +5,7 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
+UMask=0077
 User=pvpdeploy
 Group=pvpdeploy
 SupplementaryGroups=docker

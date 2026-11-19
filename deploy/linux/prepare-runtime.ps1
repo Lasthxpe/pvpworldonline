@@ -18,4 +18,4 @@ $result=foreach($line in $template){
 }
 $target=Join-Path $ExportDirectory 'linux-runtime.env'
 [IO.File]::WriteAllText($target,($result -join "`n")+"`n",(New-Object Text.UTF8Encoding($false)))
-Write-Output 'Private Linux draft created in export directory. Fill PostgreSQL password, pinned images, HDD UUID and age recipient. Payments remain disabled until authorized cutover.'
+Write-Output 'Private Linux draft created in export directory. Fill PostgreSQL password, pinned images, explicit backup mode/storage and age recipient. See SSD-ONLY.md when HDD is unavailable. Payments remain disabled until authorized cutover.'

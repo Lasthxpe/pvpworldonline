@@ -1,0 +1,12 @@
+[Unit]
+Description=Check PvP World backup storage and verified PC 1 recovery point
+
+[Service]
+Type=oneshot
+User=pvpdeploy
+Group=pvpdeploy
+SupplementaryGroups=docker
+Environment=PVP_ROOT=/srv/pvpworld
+UMask=0077
+ExecStart=/srv/pvpworld/control/backup-readiness.sh
+TimeoutStartSec=15min
