@@ -73,7 +73,12 @@ elif a[0]=='run':
         elif op=='driver.mjs':
             out=mount(mounts,'/study');run=json.loads((mount(mounts,'/runmeta')/'metadata.json').read_text())
             if case=='driver-fail':(out/'evidence'/('failure-'+run['id']+'.json')).write_text('{}');sys.exit(143)
-            result={**run,'metrics':{'ack':{'p50':1,'p95':2,'p99':3}},'workloadMatched':True,'errors':[],'timeouts':0,'disconnects':0,'serverAfter':{'state':{'ai':0},'profilingAllowed':False,'elapsedMs':60000,'measures':{'tick.interval':{'n':3600}}},'fullFrames':run['players']*60,'measurementSeconds':60}
+            result={**run,'planSHA':'synthetic-plan','expectedSubmittedSHA':'synthetic-submitted','metrics':{'ack':{'p50':1,'p95':2,'p99':3},'fullStateGap':{'mean':323}},'workloadMatched':True,'errors':[],'timeouts':0,'disconnects':0,'serverAfter':{'state':{'ai':0},'profilingAllowed':False,'elapsedMs':60000,'cpu':{'oneCorePercent':496},'measures':{'tick.interval':{'n':3600,'mean':258}}},'fullFrames':run['players']*60,'measurementSeconds':60}
+            if run.get('diagnosticEnabled'):
+                assert 'BENCH_DIAGNOSTICS=1' in a
+                files=['server.js','backend/store.js','backend/broadcast.js','backend/interest.js','sync-protocol.js','backend/world-stream.js']
+                d=dict(format=1,kind='synthetic CLI fixture; not performance evidence',run=run,window={'elapsedMs':60000},measures={},pendingPhaseWallMs={},effectiveHz={},threads=[],cpu={},counters={},boundaryExcluded={},sourceTransforms=[{'file':'/app/'+f} for f in files])
+                (out/'evidence'/(run['id']+'-diagnostics.json')).write_text(json.dumps(d))
             (out/'evidence'/(run['id']+'.json')).write_text(json.dumps(result));print('{"synthetic":true}')
         else:fail('Unexpected Node helper')
         save()

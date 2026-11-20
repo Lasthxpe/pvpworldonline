@@ -6,6 +6,9 @@ mode="${1:-controlled}"; sizes="${2:-1 10 20 25 30}"; repeats="${3:-5}"; image_a
 [[ "$repeats" =~ ^[1-9][0-9]?$ ]] || exit 1
 for n in $sizes; do [[ " 1 10 20 25 30 50 100 " = *" $n "* ]] || exit 1; done
 for image in "$image_a" "$image_b"; do [[ "$image" =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Use image IDs, not mutable tags'; exit 1; }; done
+diagnostic_mode="${BENCH_DIAGNOSTICS:-off}"
+[[ "$diagnostic_mode" = off || "$diagnostic_mode" = on || "$diagnostic_mode" = paired ]] || { echo 'BENCH_DIAGNOSTICS must be off/on/paired'; exit 1; }
+[[ "$diagnostic_mode" != paired || "$image_a" = "$image_b" ]] || { echo 'Paired diagnostics require one identical image for overhead calibration'; exit 1; }
 scripts="$(cd "$(dirname "$0")" && pwd)"; root="$(cd "$scripts/../../.." && pwd)"
 host_uid="$(id -u)"; host_gid="$(id -g)"
 (( host_uid > 0 && host_gid > 0 )) || { echo 'Run as pvpdeploy without sudo'; exit 1; }
@@ -101,27 +104,29 @@ remove_container pvp-bench-db
 for round in $(seq 1 "$repeats"); do
  for players in $sizes; do
   if (( round % 2 )); then versions='a b'; else versions='b a'; fi
-  [[ "$image_a" != "$image_b" ]] || versions=a
+  [[ "$image_a" != "$image_b" || "$diagnostic_mode" = paired ]] || versions=a
   for version in $versions; do
+   diagnostic_flag=0
+   if [[ "$diagnostic_mode" = on || "$diagnostic_mode" = paired && "$version" = b ]]; then diagnostic_flag=1; fi
    image="$image_a"; [[ "$version" = a ]] || image="$image_b"
    id="r$round-n$players-$version"; run_dir="$out/private/$id"; mkdir "$run_dir"; chmod 2770 "$run_dir"
    database
    sha256sum --check "$out/evidence/fixture.sha256" >/dev/null
    docker exec --user postgres -i pvp-bench-db pg_restore -U bench -d bench --no-owner --no-acl --exit-on-error < "$out/private/fixture.dump"
    bench_node --network "$network" --memory 512m -v "$run_dir:/runbench" "${env_db[@]}" -e "BENCH_VARIANT=$id" --entrypoint node "$image_a" /bench/rebase.mjs
-   python3 - "$run_dir/metadata.json" "$id" "$players" "$round" "$version" "$image" <<'PY'
+   python3 - "$run_dir/metadata.json" "$id" "$players" "$round" "$version" "$image" "$diagnostic_flag" <<'PY'
 import json,sys
-json.dump(dict(id=sys.argv[2],players=int(sys.argv[3]),round=int(sys.argv[4]),version=sys.argv[5],imageId=sys.argv[6]),open(sys.argv[1],'w'))
+json.dump(dict(id=sys.argv[2],players=int(sys.argv[3]),round=int(sys.argv[4]),version=sys.argv[5],imageId=sys.argv[6],diagnosticEnabled=sys.argv[7]=='1'),open(sys.argv[1],'w'))
 PY
    chmod 640 "$run_dir/metadata.json"
-   docker run -d --name pvp-bench-app --label pvpworld.role=linux-benchmark --label "pvpworld.run=$token" --network "$network" "${app_limits[@]}" --init "${node_access[@]}" -v "$run_dir:/runbench" "${env_db[@]}" -e NODE_ENV=development -e 'NODE_OPTIONS=--import /bench/identity.mjs --import /bench/instrument.mjs' -e BENCH_ALLOW_PROFILES=0 -e SAVE_FILE=/runbench/world.json -e WORLD_CACHE_DIR=/runbench/world-cache -e HOST=0.0.0.0 -e PORT=8770 -e PUBLIC_ORIGIN=http://127.0.0.1:18780 -e AI_PLAYERS=0 -e MAX_CONNECTIONS=100 -p 127.0.0.1:18780:8770 -p 127.0.0.1:18781:8771 "$image" >/dev/null
+   docker run -d --name pvp-bench-app --label pvpworld.role=linux-benchmark --label "pvpworld.run=$token" --network "$network" "${app_limits[@]}" --init "${node_access[@]}" -v "$run_dir:/runbench" "${env_db[@]}" -e "BENCH_DIAGNOSTICS=$diagnostic_flag" -e NODE_ENV=development -e 'NODE_OPTIONS=--import /bench/identity.mjs --import /bench/instrument.mjs' -e BENCH_ALLOW_PROFILES=0 -e SAVE_FILE=/runbench/world.json -e WORLD_CACHE_DIR=/runbench/world-cache -e HOST=0.0.0.0 -e PORT=8770 -e PUBLIC_ORIGIN=http://127.0.0.1:18780 -e AI_PLAYERS=0 -e MAX_CONNECTIONS=100 -p 127.0.0.1:18780:8770 -p 127.0.0.1:18781:8771 "$image" >/dev/null
    for _ in $(seq 1 180); do curl --fail --silent http://127.0.0.1:18780/api/ready >/dev/null && break; sleep 1; done
    curl --fail --silent http://127.0.0.1:18780/api/ready >/dev/null
    docker inspect pvp-bench-app --format '{"image":"{{.Image}}","memory":{{.HostConfig.Memory}},"swap":{{.HostConfig.MemorySwap}},"nanoCPUs":{{.HostConfig.NanoCpus}}}' > "$out/evidence/$id-resources.json"
    # Snapshot host contention; probes also capture cgroup CPU, memory, PSI and GC during the run.
    { date -u; cat /proc/loadavg /proc/pressure/cpu /proc/pressure/memory; free -b; } > "$out/evidence/$id-host.txt"
    docker exec --user postgres pvp-bench-db psql -U bench -d bench -Atc "SELECT row_to_json(d) FROM pg_stat_database d WHERE datname='bench'" > "$out/evidence/$id-db-before.json"
-   bench_node --network host --memory 1g -v "$out:/study" -v "$run_dir:/runmeta:ro" -e BENCH_DIR=/study -e RUN_METADATA=/runmeta/metadata.json --entrypoint node "$image_a" /bench/driver.mjs | tee "$out/evidence/$id.log"
+   bench_node --network host --memory 1g -e "BENCH_DIAGNOSTICS=$diagnostic_flag" -v "$out:/study" -v "$run_dir:/runmeta:ro" -e BENCH_DIR=/study -e RUN_METADATA=/runmeta/metadata.json --entrypoint node "$image_a" /bench/driver.mjs | tee "$out/evidence/$id.log"
    docker exec --user postgres pvp-bench-db psql -U bench -d bench -Atc "SELECT row_to_json(d) FROM pg_stat_database d WHERE datname='bench'" > "$out/evidence/$id-db-after.json"
    docker exec --user postgres pvp-bench-db cat /sys/fs/cgroup/cpu.stat > "$out/evidence/$id-db-cpu.txt"
    docker logs pvp-bench-app > "$out/evidence/$id-server.log" 2>&1
@@ -131,4 +136,5 @@ PY
  done
 done
 python3 "$helpers/summarize.py" "$out"
+if [[ "$diagnostic_mode" != off ]]; then python3 "$helpers/diagnostic-report.py" "$out"; fi
 echo "Completed isolated study: $out. Never publish private/ (synthetic session tokens)."

@@ -112,3 +112,37 @@ require the operator run in REHEARSAL.md. No game, production database, HDD,
 Cloudflare route, remote deployment, commit, push or cutover was changed.
 
 Rehearsal evidence does not satisfy production off-machine backup readiness.
+
+## Benchmark UID/GID correction — 20 November 2026
+
+[Audit and corrected Ubuntu commands](benchmark/README.md).
+
+The runner no longer overrides application/helper users with the host UID. It
+retains image node identity, adds only the host GID for fresh setgid benchmark
+paths, stages read-only helper copies, and probes image source readability plus
+container-to-host output access before fingerprinting/seeding. All DB exec calls
+use OS user postgres. Fixtures stream directly through stdout/stdin instead of
+copying owner-restricted files into PostgreSQL /tmp.
+
+Local validation:
+
+* 7 ownership/cleanup regression tests passed (host 1001/image 1000 model, mode/group
+  preparation, original source preservation, old evidence rejection, non-root
+  execution and nonce/image/mount-bound cleanup).
+* 5 complete Docker CLI fixture scenarios passed: matched A/B with alternating
+  order and 25/100 cohorts, capacity/single image, fingerprint failure, driver
+  exit-143 failure/cleanup and foreign-resource cleanup refusal. Docker and DAC
+  were simulated; these are not performance measurements.
+* 3 existing deployment-tool tests passed. Shell and Node syntax/Git whitespace
+  checks passed. The production Dockerfile/application, workload JSON and existing
+  fingerprint/rebase/driver/instrumentation code are unchanged after normal Git
+  EOL filtering. All 19 SQL migrations are byte-identical.
+
+The small permissions.test.sh native regression is provided for PC 2: default
+non-root image user, different host/image UIDs, read-only image filesystem and no
+network/game/database. It records mode-600 image source readability and verifies
+host-group inheritance/host readability of container output. It was NOT executed
+from this Windows workspace; Ubuntu native permissions and the next actual
+benchmark remain the operator verification step. No production image was rebuilt,
+no live configuration/database/HDD/Cloudflare changed, and nothing was committed,
+pushed or deployed. Previous benchmark evidence is never reused or removed.

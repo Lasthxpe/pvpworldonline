@@ -1,5 +1,9 @@
 # Native Linux benchmark: image UID and host UID
 
+For tick/broadcast/persistence profiling and matched instrumentation-overhead
+calibration, see [DIAGNOSTICS.md](DIAGNOSTICS.md). Diagnostics are opt-in and do
+not require rebuilding or changing the application image.
+
 Run as **pvpdeploy, without sudo**. No production image rebuild or permission change
 is needed. The observed host `1001:1001` / image `node 1000:1000` mismatch is supported.
 

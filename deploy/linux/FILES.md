@@ -67,3 +67,14 @@ Private backups: `backups/linux-preparation-20261119/`; country artifact: `backu
 - `deploy/linux/rehearsal-identity.test.py`
 - `deploy/linux/rehearsal-fixture.py`
 - `deploy/linux/rehearsal.test.sh`
+
+- `deploy/linux/benchmark/README.md`
+- `deploy/linux/benchmark/access-check.mjs`
+- `deploy/linux/benchmark/ownership.py`
+- `deploy/linux/benchmark/ownership.test.py`
+- `deploy/linux/benchmark/permissions.test.sh`
+- `deploy/linux/benchmark/fixture.py`
+- `deploy/linux/benchmark/fixture-python.py`
+- `deploy/linux/benchmark/fixture.test.sh`
+
+- `deploy/linux/benchmark/identity.mjs`

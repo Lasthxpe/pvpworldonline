@@ -1,0 +1,45 @@
+import fs from 'node:fs';
+import {performance} from 'node:perf_hooks';
+export const controlBytes=256;
+const now=()=>process.hrtime.bigint(),ms=n=>Number(n)/1e6;
+function threadCPU(){try{return process.threadCpuUsage?.()||null;}catch{return null;}}
+export function registerThread(control,slot){try{const tid=Number(/^(\d+)/.exec(fs.readFileSync('/proc/thread-self/stat','utf8'))?.[1]);if(tid>0)Atomics.store(new Int32Array(control,0,8),2+slot,tid);}catch{}}
+function threadSample(control){const a=new Int32Array(control,0,8);return ['main','tiles','routing'].map((role,i)=>{const tid=Atomics.load(a,2+i);try{const [runtime,waiting,slices]=fs.readFileSync('/proc/self/task/'+tid+'/schedstat','utf8').trim().split(/\s+/);return {role,tid,runtime:BigInt(runtime),waiting:BigInt(waiting),slices:Number(slices)};}catch{return {role,tid,unavailable:true};}});}
+export function observeGC(control,e){
+ const t=new BigInt64Array(control,64,2),start=Atomics.load(t,0),end=Atomics.load(t,1);if(!start)return;
+ const at=now(),eventStart=at-BigInt(Math.max(0,Math.round((performance.now()-e.startTime)*1e6))),eventEnd=eventStart+BigInt(Math.max(0,Math.round(e.duration*1e6)));
+ const left=eventStart>start?eventStart:start,right=end&&end<eventEnd?end:eventEnd;if(right<=left)return;
+ const slot=globalThis.__benchDiagnosticSlot||0,gc=new BigInt64Array(control,128,6);Atomics.add(gc,slot*2,1n);Atomics.add(gc,slot*2+1,right-left);
+}
+export class Diagnostics{
+ constructor({clock=now,cpu=threadCPU,processCPU=()=>process.cpuUsage(),threads=threadSample,cpuEvery=64}={}){Object.assign(this,{clock,cpu,processCPU,threads,cpuEvery});this.control=new SharedArrayBuffer(controlBytes);this.active=false;this.started=false;this.pending=false;this.phaseName='idle';this.inBroadcast=0;this.sampleSerial=new Map();this.live=new Set();this.tickId=0;}
+ start(){if(this.started)throw Error('Diagnostic window already used; use a fresh benchmark process');this.started=true;this.metrics=new Map();this.counters={};this.phaseWall={};this.trace=[];this.traceDropped=0;this.boundaryExcluded={};this.startNs=this.clock();this.phaseAt=this.startNs;this.processAt=this.processCPU();this.mainAt=this.cpu();this.threadsAt=this.threads(this.control);this.startUnixMs=performance.timeOrigin+performance.now();new BigInt64Array(this.control,128,6).fill(0n);const shared=new BigInt64Array(this.control,64,2);Atomics.store(shared,1,0n);Atomics.store(shared,0,this.startNs);this.active=true;return {format:1,id:1,startNs:String(this.startNs),startUnixMs:this.startUnixMs};}
+ count(key,n=1){if(this.active)this.counters[key]=(this.counters[key]||0)+n;}
+ add(key,value){if(!this.active||!Number.isFinite(value)||value<0)return;let h=this.metrics.get(key);if(!h){if(this.metrics.size>=192){this.count('metricNamesDropped');return;}h={n:0,sum:0,max:0,bins:new Uint32Array(256)};this.metrics.set(key,h);}h.n++;h.sum+=value;h.max=Math.max(h.max,value);h.bins[Math.max(0,Math.min(255,Math.floor(Math.log2(Math.max(value,2**-16))*8)+128))]++;}
+ begin(key,async=false){if(!this.active)return null;if(this.live.size>=4096){this.count('liveSpansDropped');return null;}let serial=(this.sampleSerial.get(key)||0)+1;this.sampleSerial.set(key,serial);const token={key,at:this.clock(),cpu:!async&&serial%this.cpuEvery===0?this.cpu():null};this.live.add(token);return token;}
+ end(token){if(!token||!this.live.delete(token)||!this.active)return;const elapsed=ms(this.clock()-token.at);this.add(token.key+'.wallMs',elapsed);if(token.cpu){const cpu=this.cpu();if(cpu)this.add(token.key+'.sampledThreadCpuMs',(cpu.user-token.cpu.user+cpu.system-token.cpu.system)/1000);}}
+ sync(key,fn){if(!this.active)return fn();const t=this.begin(key);try{return fn();}finally{this.end(t);}}
+ armTimer(period){this.period=period;this.nominalAt=this.clock()+BigInt(period)*1000000n;}
+ timer(pending,stopping,failed){const at=this.clock(),period=BigInt(this.period||100)*1000000n;const late=at>(this.nominalAt??at)?at-(this.nominalAt??at):0n;const missed=late/period;this.nominalAt=(this.nominalAt??at)+(missed+1n)*period;this.count('timer.callbacks');this.count('timer.missedNominalSlots',Number(missed));this.add('timer.latenessMs',ms(late));if(pending)this.count('timer.skipped.pending.'+this.phaseName);else if(stopping||failed)this.count('timer.skipped.stoppedOrFailed');}
+ tickAccepted(){this.tickId++;this.pending=true;this.pendingAt=this.clock();this.phaseAt=this.pendingAt;this.phaseName='runtimeQueueAndSetup';this.count('tick.accepted');this.phase('runtimeQueueAndSetup');}
+ phase(name){const at=this.clock();this.settlePhase(at);this.phaseName=name;this.phaseAt=at;if(this.active){if(this.trace.length<512)this.trace.push({tick:this.tickId,atMs:ms(at-this.startNs),phase:name});else this.traceDropped++;}}
+ settlePhase(at){if(this.active&&this.pending){const left=this.phaseAt>this.startNs?this.phaseAt:this.startNs;this.phaseWall[this.phaseName]=(this.phaseWall[this.phaseName]||0)+Math.max(0,ms(at-left));}this.phaseAt=at;}
+ tickEnd(){const at=this.clock();this.settlePhase(at);if(this.pending&&this.active){this.add('tick.pendingWindowClippedMs',ms(at-(this.pendingAt>this.startNs?this.pendingAt:this.startNs)));if(this.pendingAt>=this.startNs)this.add('tick.pendingDurationMs',ms(at-this.pendingAt));}this.count('tick.completed');this.pending=false;this.phaseName='idle';}
+ broadcastSend(fn){this.inBroadcast++;const t=this.begin('broadcast.recipient');this.count('broadcast.attemptedRecipients');try{return fn();}finally{this.end(t);this.inBroadcast--;}}
+ frame(text){return this.sync('broadcast.byteLength',()=>{const n=Buffer.byteLength(text);this.count('broadcast.bytes',n);return n;});}
+ transport(fn){const result=this.sync('broadcast.transportEnqueue',fn);this.count('broadcast.enqueued');return result;}
+ storeEncode(value){if(!this.active)return JSON.stringify(value);this.count('store.json.calls');this.storeSerial=(this.storeSerial||0)+1;return this.storeSerial%64?JSON.stringify(value):this.sync('store.jsonSampled',()=>JSON.stringify(value));}
+ query(client,sql,invoke){const word=/^\s*(BEGIN|COMMIT|ROLLBACK|SELECT|INSERT|UPDATE|DELETE)\b/i.exec(sql)?.[1].toUpperCase()||'OTHER',prefix='sql.'+(client.__benchDiagnosticWriter?'writer.':'pool.')+word;
+  if(!this.active)return invoke();
+  const wall=this.begin(prefix,true);let result;try{result=this.sync(prefix+'.dispatch',invoke);}catch(e){this.end(wall);this.count(prefix+'.errors');throw e;}
+  if(!result?.then){this.end(wall);this.count('sql.callbackStyleUnsupported');return result;}
+  return result.then(value=>{this.end(wall);return value;},error=>{this.end(wall);this.count(prefix+'.errors');throw error;});
+ }
+ stop(){if(!this.active)throw Error('No active diagnostic window');this.endNs=this.clock();Atomics.store(new BigInt64Array(this.control,64,2),1,this.endNs);this.settlePhase(this.endNs);const processEnd=this.processCPU(),mainEnd=this.cpu(),threadsEnd=this.threads(this.control);this.active=false;
+  for(const t of this.live)this.boundaryExcluded[t.key]=(this.boundaryExcluded[t.key]||0)+1;this.live.clear();
+  const elapsedMs=ms(this.endNs-this.startNs),summaries={};for(const [key,h]of this.metrics){const quantile=p=>{let c=0;for(let i=0;i<h.bins.length;i++){c+=h.bins[i];if(c>=Math.ceil(h.n*p))return Math.min(h.max,2**((i-128+1)/8));}return h.max;};summaries[key]={n:h.n,meanMs:h.sum/h.n,sumMs:h.sum,maxMs:h.max,p50UpperMs:quantile(.5),p95UpperMs:quantile(.95)};}
+  const sharedGC=new BigInt64Array(this.control,128,6);const threads=threadsEnd.map((e,i)=>{const b=this.threadsAt[i],stable=!e.unavailable&&!b.unavailable&&e.tid===b.tid;return {role:e.role,tid:e.tid,available:stable,...(stable?{runtimeMs:ms(e.runtime-b.runtime),runqueueWaitMs:ms(e.waiting-b.waiting),slices:e.slices-b.slices}:{}),gcDeliveredCount:Number(Atomics.load(sharedGC,i*2)),gcOverlapMs:ms(Atomics.load(sharedGC,i*2+1))};});
+  const totalCPU=(processEnd.user-this.processAt.user+processEnd.system-this.processAt.system)/1000,mainCPU=mainEnd&&this.mainAt?(mainEnd.user-this.mainAt.user+mainEnd.system-this.mainAt.system)/1000:null;
+  return {format:1,id:1,window:{startNs:String(this.startNs),endNs:String(this.endNs),startUnixMs:this.startUnixMs,elapsedMs,endUnixMs:this.startUnixMs+elapsedMs,clock:'process.hrtime.bigint',cohort:'spans wholly inside window; crossing operations excluded and counted'},cpu:{processMs:totalCPU,mainThreadMs:mainCPU,processOneCorePercent:totalCPU/elapsedMs*100},threads,threadSampling:'schedstat snapshots at main window boundaries; invalid if TID absent/changed; no sum of worker RSS',gcNote:'GC overlap is clipped to shared boundaries; observer deliveries after stop are not included',counters:this.counters,effectiveHz:{accepted:(this.counters['tick.accepted']||0)*1000/elapsedMs,executed:(this.counters['tick.executed']||0)*1000/elapsedMs,completed:(this.counters['tick.completed']||0)*1000/elapsedMs},pendingPhaseWallMs:this.phaseWall,pendingAtEnd:this.pending?this.phaseName:null,measures:summaries,boundaryExcluded:this.boundaryExcluded,cpuSampleEvery:this.cpuEvery,trace:this.trace,traceDropped:this.traceDropped};
+ }
+}
