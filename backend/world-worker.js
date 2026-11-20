@@ -3,6 +3,7 @@ import {geometryBounds,intersects} from '../assets/map-detail-selection.js';
 import {visualBuildingTiles} from './visual-building-tiles.js';
 import {distributeFood} from '../food-distribution.js';
 import {roadRoutePlan} from './road-route-plan.js';
+import {readRoads} from './road-features.js';
 import {cachedRoadRoute,routeTouchesBoundary} from './world-road-cache.js';
 import {buildingPolygons,individualBuilding} from './us-building-geometry.js';
 import {parentPort,workerData,threadId} from 'node:worker_threads';
@@ -52,11 +53,6 @@ function nearestCity(p){let best=null,score=Infinity;const sx=longitudeMetres(p[
  for(const c of cities)inspect(c);return best;
 }
 
-function readRoads(vector,x,y,z=14){const roads=[];
- const road=vector.layers.transportation;
-  for(let i=0;i<(road?.length||0);i++){const f=road.feature(i);if(['rail','aerialway','ferry','construction'].includes(f.properties.class))continue;const feature=f.toGeoJSON(x,y,z);if(!['LineString','MultiLineString'].includes(feature.geometry.type))continue;if(feature.geometry.type==='LineString')feature.geometry={type:'MultiLineString',coordinates:[feature.geometry.coordinates]};feature.properties={class:f.properties.class||'minor',layer:Number(f.properties.layer)||0};roads.push(feature);}
- return roads;
-}
 async function roadTile(x,y,z=14){
  const key=(z===14?'':z+':')+x+','+y,full=z===14?decoded.get(key):null,hit=roadDecoded.get(key);if(full)return full.roads;if(hit)return hit;if(pendingRoads.has(key))return pendingRoads.get(key);
  const task=(async()=>{const roads=readRoads(new VectorTile(new Pbf(new Uint8Array(await rawTile(x,y,true,z)))),x,y,z);roadDecoded.set(key,roads,JSON.stringify(roads).length*2);return roads;})();pendingRoads.set(key,task);try{return await task;}finally{pendingRoads.delete(key);}
