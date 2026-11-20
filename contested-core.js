@@ -2,7 +2,7 @@ import {ownedRows,ownershipIndex} from './ownership-index.js';
 import {contestedRules,contestedZones,contestedZoneAt,sectorKey} from './assets/contested-world.js';
 import {distance} from './navigation.js';
 
-export function initContested(g){g.contestedCounts=new Map();for(const [id,o]of Object.entries(g.state.owned))if(g.pointById.get(id)?.contestedZone)g.contestedCounts.set(o.owner,(g.contestedCounts.get(o.owner)||0)+1);}
+export function initContested(g){g.contestedCounts=new Map();for(const id in g.state.owned)if(g.pointById.get(id)?.contestedZone)g.contestedCounts.set(g.state.owned[id].owner,(g.contestedCounts.get(g.state.owned[id].owner)||0)+1);}
 export const contestedCount=(g,p)=>g.contestedCounts?.get(p.id)||0;
 export function capturePermit(g,p,q,now=Date.now()){
  if(!q?.contestedZone)return {allowed:true};

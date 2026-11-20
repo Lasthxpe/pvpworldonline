@@ -30,7 +30,7 @@ export function clearOwnerCashboxes(g,p,mines=false){
  }
 }
 export function restoreIncomeCollections(state){
- for(const o of Object.values(state.owned||{})){
+ for(const id in state.owned||{}){const o=state.owned[id];
   const p=state.players?.[o.owner];if(!p)continue;
   // Farms and buildings can be collected independently (e.g. courier).
   if(o.mine)o.mine.incomeAt??=o.incomeAt??state.time??Date.now();

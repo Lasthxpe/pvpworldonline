@@ -54,17 +54,18 @@ const root=path.dirname(fileURLToPath(import.meta.url)),cfg=config(),save=path.r
 const store=await createStore(cfg,save);
 let state=await store.load();migrateSessions(state);authState(state);
 const repairPlan=await loadUSRepairEvidence({required:needsUSRepairEvidence(state),baseDir:root});
-const repairClock=Date.now(),repairGame={state,clock:repairClock,pointById:new Map(Object.entries(state.owned||{}).filter(([id,o])=>id.startsWith('us-omt-')).map(([id,o])=>[id,o.mapPoint]))};if(state.usBuildingGeometryVersion!==2)for(const id of repairGame.pointById.keys()){const p=state.players?.[state.owned[id].owner];if(p){p.box??=0;p.mineBox??=0;settlePointIncome(repairGame,id,repairClock);}}
+const repairClock=Date.now(),repairGame={state,clock:repairClock,pointById:new Map()};if(state.usBuildingGeometryVersion!==2){for(const id in state.owned)if(id.startsWith('us-omt-'))repairGame.pointById.set(id,state.owned[id].mapPoint);for(const id of repairGame.pointById.keys()){const p=state.players?.[state.owned[id].owner];if(p){p.box??=0;p.mineBox??=0;settlePointIncome(repairGame,id,repairClock);}}}
 const usRepair=repairUSBuildingOwnership(state,repairPlan,{now:repairClock});if(usRepair.archive.length){const backupDir=process.env.WORLD_CACHE_DIR||path.join(root,'data/world-tiles-v1');await fs.mkdir(backupDir,{recursive:true});await fs.writeFile(path.join(backupDir,'ownership-repair-v2-'+Date.now()+'.json'),JSON.stringify(usRepair),{flag:'wx',mode:0o600});usRepair.archive.length=0;}repairGame.pointById.clear();
 const {points,districts,districtRouters,captureFeatures,router}=loadWorld(root);
-for(const [id,o]of Object.entries(state.owned||{}))if(['US','RU'].includes(o.mapPoint?.country)&&!o.mapPoint.contestedZone&&o.mapPoint?.id===id)points.push(o.mapPoint);
+for(const id in state.owned){const o=state.owned[id];if(['US','RU'].includes(o.mapPoint?.country)&&!o.mapPoint.contestedZone&&o.mapPoint?.id===id)points.push(o.mapPoint);}
 migrateRealDistricts(state,districts,districtRouters);
 const game=new Engine(points,router,state);game.districtRouters=districtRouters;game.captureIndex=new CaptureIndex(root,captureFeatures,game.pointById);game.economyTestMode=cfg.testCredits;game.accrualInterval=.1;game.passiveIncomeBatchSize=800;
 const world=new WorldStream(root,game);game.world=world;void world.warmSpawnPoints().catch(()=>{});
 // Staging can turn off bots; development retains existing behavior.
 const ai=new AIPlayers(game,{count:cfg.aiCount}),runtime=new Runtime(game,store),stats=metrics(),limits=new RateLimiter();
 ownershipIndex(game).territory.prepareOutlines();
-await store.commit(game.state,{reason:'startup-migration'});
+try{await store.commit(game.state,{reason:'startup-migration'});}catch(error){console.error('Startup persistence summary:',JSON.stringify(store.commitPlan||{}),'failed collection:',error.persistenceCollection||'preparation');throw error;}
+if(store.commitPlan)console.info('Startup persistence summary:',JSON.stringify(store.commitPlan));
 const chat=new ChatStore(store);await chat.ready;
 const avatars=new AvatarStore(store);
 game.commerceExperiment=process.env.COMMERCE_PRESENTATION_EXPERIMENT==='1';
