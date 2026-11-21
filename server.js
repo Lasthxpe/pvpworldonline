@@ -22,6 +22,7 @@ import {WorldStream} from './backend/world-stream.js';
 import {stopDisconnectedCartelCaptures} from './cartel-core.js';
 import {streamNavigation} from './backend/navigation-response.js';
 import {Payments} from './backend/payments.js';
+import {paymentOperatorAllowed,paymentOperation} from './backend/payment-operations.js';
 import {referralVisit,attributeReferral,referralStatus,needsReferralObservation,observeReferralIdentity,reviewReferral} from './backend/referrals.js';
 import {referralCookie,appendCookie,privateCookie,requestReferralEvidence,referralAdminAllowed,referralAdminReport,restoreReferralClick} from './backend/referral-http.js';
 import {miningOverview} from './mining-core.js';
@@ -69,7 +70,7 @@ if(store.commitPlan)console.info('Startup persistence summary:',JSON.stringify(s
 const chat=new ChatStore(store);await chat.ready;
 const avatars=new AvatarStore(store);
 game.commerceExperiment=process.env.COMMERCE_PRESENTATION_EXPERIMENT==='1';
-const payments=new Payments(runtime);
+const payments=new Payments(runtime,undefined,undefined,{observe:event=>console.warn('Payment reconciliation:',JSON.stringify(event))});
 const telegramBot=new TelegramBot(runtime),telegram=telegramHTTP({bot:telegramBot,runtime,send,body,allowedOrigin,limits,peer});
 const mail=emailDelivery(),emailLogin=new EmailLogin(runtime,mail);
 const legal=legalHTTP({runtime,cfg,send,limits,peer});
@@ -103,7 +104,7 @@ async function command(id,a,authToken){
 const server=http.createServer(async(req,res)=>{try{
  res.compress=/\bgzip\b/.test(req.headers['accept-encoding']||'');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');
  const url=new URL(req.url,'http://localhost'),token=cookie(req),p=sessionPlayer(game.state,token);
- if(url.pathname==='/api/metrics'&&cfg.metricsToken&&tokenHash(req.headers.authorization||'')===tokenHash('Bearer '+cfg.metricsToken))return send(res,200,stats.read(runtime,streams.size+sockets.size));
+ if(url.pathname==='/api/metrics'&&cfg.metricsToken&&tokenHash(req.headers.authorization||'')===tokenHash('Bearer '+cfg.metricsToken))return send(res,200,{...stats.read(runtime,streams.size+sockets.size),payments:payments.diagnostics()});
  if(url.pathname==='/api/health')return send(res,runtime.failed||store.failed?503:200,{ok:!runtime.failed&&!store.failed,storage:store.kind,revision:store.revision,players:Object.keys(game.state.players).length,points:points.length,coverage:['Israel','USA','Moscow'],mapMode:'bounded-streaming'});
  if(url.pathname==='/api/territory/outlines'&&req.method==='GET'){if(!p)return send(res,401,{error:'Войди в игру'});if(!limits.allow('territory:'+p.id,240,60000))return send(res,429,{error:'Подожди обновления карты'});const {range,since,view}=outlineRequest(url);return runtime.enqueue(()=>send(res,200,ownershipIndex(game).territory.outlineData(range,p.id,since,view)));}
  const buildingTilePath=/^\/assets\/world\/buildings-v[23]\/tiles\/(1[234])\/(\d+)\/(\d+)\.pbf$/.exec(url.pathname);if(buildingTilePath&&req.method==='GET'){if(!limits.allow('building-tiles:'+peer(req),180,60000))return send(res,429,{error:'Подожди загрузки карты'});const [,z,x,y]=buildingTilePath,data=await world.buildingTile(Number(z),Number(x),Number(y),res.compress);res.writeHead(200,{'Content-Type':'application/x-protobuf','Cache-Control':'public,max-age=31536000,immutable','Vary':'Accept-Encoding',...(res.compress?{'Content-Encoding':'gzip'}:{})});return res.end(data);}
@@ -123,6 +124,11 @@ const server=http.createServer(async(req,res)=>{try{
   if(url.pathname==='/api/control/stop'&&req.method==='POST'){send(res,200,{ok:true});setImmediate(shutdown);return;}
  }
  if(stopping||runtime.failed||store.failed)return send(res,503,{error:'Сервер временно недоступен'});
+ if(url.pathname==='/api/payments/operations'){
+  if(req.method!=='POST'||!paymentOperatorAllowed(req,process.env.PAYMENT_OPERATIONS_TOKEN))return send(res,404,{error:'Not found'});
+  if(!limits.allow('payment-operations',10,60000))return send(res,429,{error:'Try later'});
+  return send(res,200,await paymentOperation(payments,await body(req,4096)));
+ }
  if(url.pathname==='/api/payments/nowpayments/ipn'&&req.method==='POST'){
   if(!limits.allow('payment-ipn:'+peer(req),120,60000))return send(res,429,{error:'Too many notifications'});
   await payments.webhook(await body(req,32768),req.headers['x-nowpayments-sig']);return send(res,200,{ok:true});
@@ -201,7 +207,7 @@ const server=http.createServer(async(req,res)=>{try{
   if(!limits.allow('read:'+p.id,100,1000))return send(res,429,{error:'Слишком много запросов'});
   if(url.pathname==='/api/leaderboard'&&req.method==='GET'){if(!limits.allow('leaderboard:'+p.id,45,60000))return send(res,429,{error:'Подожди немного перед обновлением рейтинга.'});const options=leaderboardOptions(url.searchParams);return await runtime.enqueue(()=>{const current=sessionPlayer(game.state,token);if(current?.id!==p.id||game.state.accountLifecycle?.[p.id])return send(res,401,{error:'Войди в игру заново.'});return send(res,200,leaderboardResponse(game,current,options));});}
   if(url.pathname==='/api/payments/quote'){if(!limits.allow('payment-quote:'+p.id,40,60000))return send(res,429,{error:'Слишком много запросов. Подожди минуту.'});return send(res,200,await payments.quote(url.searchParams.get('coin'),Number(url.searchParams.get('cents'))));}
-  if(url.pathname==='/api/payments')return send(res,200,payments.status(p.id));
+  if(url.pathname==='/api/payments')return runtime.enqueue(()=>send(res,200,payments.status(p.id)));
   if(url.pathname==='/api/chat/unread')return send(res,200,await chat.unreadSummary(p.id,game.state.clans?.[p.clanId]?.members?.[p.id]&&!game.state.clans[p.clanId].archived?p.clanId:null,mutedChatKeys(p),p.chatPublicSince||0));
   if(url.pathname==='/api/chat/threads'){const threads=await chat.threads(p.id,mutedChatKeys(p));return send(res,200,{threads:threads.map(t=>({...t,muted:!!p.chatMuted?.['direct:'+t.peer],unread:p.chatMuted?.['direct:'+t.peer]?0:t.unread,name:game.state.players[t.peer]?.name||'Игрок',avatarId:game.state.players[t.peer]?.avatarId||null,emoji:game.state.players[t.peer]?.emoji||'👤',online:!!game.online?.has(t.peer),last:publicMessage(t.last,game.state.players)}))});}
   if(url.pathname==='/api/chat'){const run=async()=>{const target=chatTarget(game.state,p,{channel:url.searchParams.get('channel'),peer:url.searchParams.get('peer'),cartelId:url.searchParams.get('cartelId')});const data=await chat.history(p.id,target,url.searchParams.get('before'));if(target.channel==='cartel')chatTarget(game.state,p,{channel:'cartel',cartelId:target.cartelId});return send(res,200,{...data,muted:!!game.state.players[p.id].chatMuted?.[chatNotificationKey(target)],messages:data.messages.map(m=>publicMessage(m,game.state.players))});};return await run();}
@@ -269,7 +275,7 @@ let authMaintenanceBusy=false;const authMaintenance=setInterval(async()=>{if(sto
 let retentionBusy=false;async function maintainPrivacy(){if(stopping||retentionBusy)return;retentionBusy=true;try{await runRetention({runtime,store,chat,avatars});}catch(e){console.error('Privacy maintenance deferred:',e.code||'retry-required');}finally{retentionBusy=false;}}
 await maintainPrivacy();
 const retentionTimer=setInterval(maintainPrivacy,3600000);
-let paymentBusy=false;const paymentTimer=setInterval(async()=>{if(paymentBusy||stopping)return;paymentBusy=true;try{await payments.reconcile();}finally{paymentBusy=false;}},15000);
+let paymentBusy=false;const paymentTimer=setInterval(async()=>{if(paymentBusy||stopping)return;paymentBusy=true;try{await payments.reconcile();payments.publishAlerts();}finally{paymentBusy=false;}},15000);
 const heartbeat=setInterval(()=>{for(const [ws,s]of sockets){if(!s.alive){ws.terminate();continue;}s.alive=false;ws.ping();}for(const res of streams.keys())if(!res.destroyed)res.write(': heartbeat\n\n');},15000);
 let outboxBusy=false;
 const outboxTimer=store.pool?setInterval(async()=>{if(outboxBusy||stopping)return;outboxBusy=true;try{await processOutbox(store.pool,cfg.world);}catch(e){console.error('Outbox retry pending:',e.code||e.message);}finally{outboxBusy=false;}},2000):null;

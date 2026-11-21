@@ -1,6 +1,6 @@
 import {esc} from '../gear-display.js';
 import {usdText} from './payment-rules.js';
-const labels={creating:'Создаём счёт',creation_unknown:'Счёт требует проверки — если ты оплатил, обратись в поддержку',waiting:'Ожидает оплаты',confirming:'Подтверждение сети',confirmed:'Платёж подтверждён',sending:'Обрабатывается',partially_paid:'Оплачено не полностью',finished:'Проверяем платёж',credited:'Алмазы зачислены',expired:'Счёт истёк',failed:'Платёж не прошёл',refunded:'Возвращён',review_underpaid:'Недостаточная сумма — нужна проверка',sandbox_finished:'Тест завершён · алмазы не начисляются',archived:'Не оплачен · архив'};
+const labels={review:'Нужна проверка платежа · обратись в поддержку',partially_refunded:'Частичный возврат',creating:'Создаём счёт',creation_unknown:'Счёт требует проверки — если ты оплатил, обратись в поддержку',waiting:'Ожидает оплаты',confirming:'Подтверждение сети',confirmed:'Платёж подтверждён',sending:'Обрабатывается',partially_paid:'Оплачено не полностью',finished:'Проверяем платёж',credited:'Алмазы зачислены',expired:'Счёт истёк',failed:'Платёж не прошёл',refunded:'Возвращён',review_underpaid:'Недостаточная сумма — нужна проверка',sandbox_finished:'Тест завершён · алмазы не начисляются',archived:'Не оплачен · архив'};
 const amount=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
 function orderCard(o){
  const archived=o.status==='archived',payable=o.url&&!['archived','credited','expired','failed','refunded','sandbox_finished'].includes(o.status);

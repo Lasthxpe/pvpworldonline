@@ -1,5 +1,7 @@
 # NOWPayments setup for pvpworld.online
 
+**Current lifecycle controls and authorized recovery:** see [PAYMENT-LIFECYCLE-RUNBOOK.md](PAYMENT-LIFECYCLE-RUNBOOK.md). This older setup overview does not authorize activation; provider eligibility and external acceptance checks remain blocking. Ubuntu uses `/srv/pvpworld/config/runtime.env`, not the historical Windows file below.
+
 Code is installed but payment acceptance defaults OFF. Never put keys in chat,
 browser JavaScript, screenshots, or a public repository.
 
@@ -55,21 +57,21 @@ correct. Do not share `docker compose config`, environment dumps or secret value
 
 ## 3. Enable and verify
 
-After the checker succeeds, change NOWPAYMENTS_ENABLED to 1 in deploy/.env, save,
-and run `docker compose up -d --no-deps game` again. Refresh the game, then open
-Магазин → Пополнить. Make one $10 purchase using a currency whose checkout minimum
-allows it. Pay the exact displayed amount on the exact displayed network.
+A successful API-key checker is insufficient for live activation. Follow the
+staged acceptance gates in the lifecycle runbook: provider approval, synthetic
+and sandbox validation, representative-load callback testing, reviewed refund
+operations and explicit deployment/live-canary authorization. Do not enable
+checkout solely because credentials are present.
 
-The order must progress to «Алмазы зачислены» and credit 10 diamonds once. Reload
-the game and resend the notification in NOWPayments: the balance must not increase
-again. Confirm net funds arrive in Exodus. Real processor delivery and wallet
-settlement cannot be certified before this live acceptance test.
+The first-ever deposit can receive a 50% bonus capped at 100 diamonds; a $10
+payment can therefore credit 15 diamonds, rather than the historical 10-only
+expectation. Verify the exact saved paid/bonus breakdown and no duplicate award.
 
-To pause new checkouts, set NOWPAYMENTS_ENABLED=0 and recreate game. This also
-pauses notifications/reconciliation; re-enable with the same keys to process
-pending orders. Don't rotate keys casually: pending payments must be checked with
-the API key that created them. If rotation is necessary, reconcile pending orders
-first. Database backups must include `world_records` and `wallets` together.
+To pause new checkout while preserving existing settlement, checkout must be 0,
+settlement explicitly 1 and emergency stop 0. An emergency stop of 1 stops both.
+These controls require an approved service recreation; do not execute one during
+local development. Reconcile historical orders before changing credentials.
+Database backups must include payment records, wallets and ledgers together.
 
 ## Behavior and recovery
 
@@ -77,19 +79,19 @@ Orders are stored in PostgreSQL world_records (kind paymentOrders), with an
 operational SQL view payment_order_report. Order creation precedes the provider
 request. Unique request IDs prevent retry-created invoices. Provider timeouts
 leave a creation_unknown order; don't pay again until checking payment history
-with support. Unknown creation cannot automatically recover the invoice URL.
+with support. Unknown creation cannot automatically recover the invoice URL. The local operator API can bind a verified payment/invoice after checking saved price and identities; see the lifecycle runbook.
 
 Signed notifications are durably saved, then the server fetches payment status
 from NOWPayments. It checks order ID, invoice ID, payment ID, USD amount, finished
 status, and actual amount received. Credit and order settlement commit together.
-Retries never credit twice. No browser redirect can grant diamonds.
+Retries never credit twice within the existing single authoritative writer. No browser redirect can grant diamonds.
 
 Notifications normally reconcile within 15–75 seconds, plus blockchain/provider
 confirmation time. If notifications were missed, use NOWPayments' resend-IPN
 function. Known payment IDs retry automatically after downtime. An order with no
 received notification cannot be discovered by the current background checker.
 
-Refunds, disputes and extra deposits require manual review; the game never
+Refunds, disputes and extra deposits create durable review cases and require manual decisions; the game never
 automatically sends refunds or withdrawals. Refunding an already fulfilled order
 does not automatically remove spent diamonds. Sandbox mode uses separate sandbox
 credentials and never credits real diamonds. Live and sandbox order modes cannot
