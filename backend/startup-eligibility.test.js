@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {Engine} from '../engine.js';import {creditDiamonds} from '../economy-core.js';
+import fs from 'node:fs';import {initialOnlineBlock,initialOnlineSource} from './fixtures/startup-eligibility-source.js';import {xpForLevel} from '../xp-rules.js';import {startBattle} from '../combat-core.js';
+const initialize=game=>new Function('game',initialOnlineBlock)(game);
+test('real server initializer is before the first timer/listener and generic Engine defaults are unchanged',()=>{
+ const source=fs.readFileSync('server.js','utf8');assert.equal(source.split(initialOnlineBlock).length,2);const before=source.replace(initialOnlineBlock,'');assert.equal(initialOnlineSource('file:///app/server.js',before,'candidate'),source);assert.equal(initialOnlineSource('file:///app/server.js',before,'reference'),before);
+ assert.ok(source.indexOf(initialOnlineBlock)<source.indexOf('const tickTimer=setInterval'));assert.ok(source.indexOf(initialOnlineBlock)<source.indexOf('server.listen('));assert.throws(()=>initialOnlineSource('file:///app/server.js',source,'candidate'),/mismatch/);
+ const g=fixture(1);assert.equal(g.activePlayers,undefined);initialize(g);assert.ok(g.online instanceof Set);assert.equal(g.online.size,0);assert.equal(g.activePlayers,g.online);
+});
+function fixture(count){const points=[{id:'target',center:[35,32]},{id:'income',center:[36,33]}],g=new Engine(points,{nearest:p=>({point:p}),route:(a,b)=>({points:[a,b]})});for(let i=0;i<count;i++){const p=g.join('synthetic-'+i,'Synthetic');p.pos=[35,32];p.homePoint=null;p.bank=1000;p.taxi=1;p.bankAccruedAt=g.clock;p.energy=100;p.box=0;p.mineBox=0;p.jobs=[];}g.state.owned={income:{owner:'synthetic-0',stars:1,cash:0,incomeAt:g.clock}};return g;}
+test('uninitialized startup set processes ordinary offline players; explicit empty set avoids capture work while income continues',t=>{
+ t.mock.method(Date,'now',()=>1800000000000);const a=fixture(100),b=fixture(100);initialize(b);let examinedA=0,examinedB=0;const nearbyA=a.nearby.bind(a),nearbyB=b.nearby.bind(b);a.nearby=(...args)=>{examinedA++;return nearbyA(...args);};b.nearby=(...args)=>{examinedB++;return nearbyB(...args);};a.tick(1);b.tick(1);assert.ok(examinedA>=100);assert.equal(examinedB,0);assert.ok(Object.values(a.state.players).some(p=>p.jobs.length));assert.ok(Object.values(b.state.players).every(p=>!p.jobs.length));
+ for(const id of Object.keys(a.state.players))for(const key of ['bankBox','taxiBox','box','mineBox','energy','bankAccruedAt'])assert.equal(a.state.players[id][key],b.state.players[id][key],key);
+ assert.ok(b.state.players['synthetic-0'].box>0);assert.ok(b.state.players['synthetic-0'].bankBox>0);
+});
+test('active combat settles exactly once after startup sets are emptied',t=>{
+ let now=1800000000000;t.mock.method(Date,'now',()=>now);const g=fixture(2),a=g.state.players['synthetic-0'],b=g.state.players['synthetic-1'];a.xp=b.xp=xpForLevel(6);b.pos=[35.0001,32];g.online=new Set([a.id,b.id]);const id=startBattle(g,a,b.id,now,{consent:true}),battle=g.state.battles[id];initialize(g);now=battle.startedAt+battle.seconds*1000+1000;g.tick(1);assert.equal(a.activeFight,undefined);assert.equal(b.activeFight,undefined);const wins=(a.gearWins||0)+(b.gearWins||0),losses=(a.gearLosses||0)+(b.gearLosses||0);g.tick(1);assert.equal((a.gearWins||0)+(b.gearWins||0),wins);assert.equal((a.gearLosses||0)+(b.gearLosses||0),losses);assert.ok(a.lastGearFight);assert.ok(b.lastGearFight);
+});
+test('explicit empty set preserves the existing AI and paid offline-autocapture exceptions',t=>{
+ t.mock.method(Date,'now',()=>1800000000000);const g=fixture(3);g.online=new Set();g.activePlayers=g.online;const ai=g.state.players['synthetic-1'],paid=g.state.players['synthetic-2'];ai.ai=true;creditDiamonds(paid,2000,'synthetic');g.command(paid,{type:'economyBuy',product:'premium30',requestId:crypto.randomUUID()});g.command(paid,{type:'economyAutoCapture',enabled:true});g.tick(1);assert.equal(g.state.players['synthetic-0'].jobs.length,0);assert.ok(ai.jobs.length>0);assert.ok(paid.jobs.length>0);assert.equal(paid.commerce.autoCapture.enabled,true);
+});

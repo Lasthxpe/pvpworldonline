@@ -1,3 +1,4 @@
+import {approachTarget,joinPreparedApproach,APPROACH_BYTES} from './route-approach.js';
 import {moscowSpawnPoints} from '../assets/spawn-points.js';
 import {validBuildingTile} from './building-vector-tile.js';
 import {Worker} from 'node:worker_threads';
@@ -46,13 +47,28 @@ export class WorldStream{
  async ensure(pos){if(!this.isUS(pos))return;const dx=550/longitudeMetres(pos[1]),dy=550/111320,a=worldTile([pos[0]-dx,pos[1]+dy]),b=worldTile([pos[0]+dx,pos[1]-dy]),tiles=[];for(let x=a[0];x<=b[0];x++)for(let y=a[1];y<=b[1];y++)tiles.push(this.tile(x,y));await Promise.all(tiles);}
  cachedRoute(from,to,mode){const exact=this.routes.get(routeKey(from,to,mode));if(exact)return exact.route;
   for(const {value}of this.routes.rows.values()){if(value.mode!==mode||distance(value.to,to)>0.2||distance(value.from,from)>250)continue;const points=value.route.points,sx=longitudeMetres(from[1]);let best=null;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],ax=(a[0]-from[0])*sx,ay=(a[1]-from[1])*111320,dx=(b[0]-a[0])*sx,dy=(b[1]-a[1])*111320,t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(ax+dx*t,ay+dy*t);if(!best||d<best.d)best={d,i,point:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};}if(best&&best.d<=.5){const rest=[best.point,...points.slice(best.i)];return {...value.route,points:rest,distance:rest.slice(1).reduce((n,p,i)=>n+distance(rest[i],p),0)};}}
+  // A queued reversal can move away from the prepared start. This additional
+  // approach was itself road-routed by the worker before FIFO admission.
+  for(const {value}of this.routes.rows.values()){
+   if(value.mode!==mode||distance(value.to,to)>.2||distance(value.from,from)>250)continue;
+   for(const approach of value.approaches||[]){const result=joinPreparedApproach(from,value.route,approach);if(result)return result;}
+  }
   return null;
  }
  route(from,to,mode=0){const hit=this.cachedRoute(from,to,mode);if(hit)return hit;this.prepareRoute(from,to,mode).catch(()=>{});return null;}
  async prepareRoute(from,to,mode=0){const key=routeKey(from,to,mode),hit=this.cachedRoute(from,to,mode);if(hit)return hit;if(this.pendingRoutes.has(key))return this.pendingRoutes.get(key);const task=this.call('route',{from:[...from],to:[...to],mode}).then(result=>{this.routes.set(key,{from,to,mode,route:result},JSON.stringify(result).length*2+128);return result;});this.pendingRoutes.set(key,task);try{return await task;}finally{this.pendingRoutes.delete(key);}}
  nearest(to,mode=0){const point=this.landings.get(to.map(n=>n.toFixed(6)).join(',')+':'+mode);return point?{point}:null;}
  async landing(to,mode=0){const key=to.map(n=>n.toFixed(6)).join(',')+':'+mode;let point=this.landings.get(key);if(!point){const site=Object.values(this.game.state.plantations||{}).find(s=>distance(s.definition.center,to)<=s.definition.radius+20);if(site&&this.isUS(to)){const def=site.definition;for(let i=0;i<8;i++){const a=i*Math.PI/4,r=def.radius+180,target=[def.center[0]+Math.cos(a)*r/longitudeMetres(def.center[1]),def.center[1]+Math.sin(a)*r/111320];try{const candidate=await this.call('landing',{to:target,mode});if(distance(candidate,def.center)>=def.radius+30&&distance(candidate,def.center)<=650){point=candidate;break;}}catch{}}if(!point)throw Error('Нет безопасного места прибытия у плантации');}else point=await this.call('landing',{to,mode});this.landings.set(key,point,64);}await this.ensure(point);return point;}
- async prepare(p,a){if(!p)return;const v=vehicles.find(v=>v.id===p.vehicle),mode=v?.air?3:p.vehicle==='foot'?0:1;if(a.type==='move'&&mode!==3&&(this.isUS(p.pos)||this.isUS(a.to)||this.shouldRoute(p.pos,a.to))){if(!sameStreamedRegion(p.pos,a.to))throw Error('Между этими местами нет связанной дорожной сети');this.ensure(p.pos).catch(()=>{});await this.prepareRoute(p.pos,a.to,mode);}
+ async prepare(p,a){if(!p)return;const v=vehicles.find(v=>v.id===p.vehicle),mode=v?.air?3:p.vehicle==='foot'?0:1;if(a.type==='move'&&mode!==3&&(this.isUS(p.pos)||this.isUS(a.to)||this.shouldRoute(p.pos,a.to))){if(!sameStreamedRegion(p.pos,a.to))throw Error('Между этими местами нет связанной дорожной сети');this.ensure(p.pos).catch(()=>{});const from=[...p.pos],to=[...a.to],ahead=approachTarget(p),route=await this.prepareRoute(from,to,mode);
+  if(ahead){
+   // One optional, bounded road preparation, never inside the authoritative FIFO.
+   let approach;try{approach=await this.prepareRoute(ahead,from,mode);}catch{}
+   if(approach&&Buffer.byteLength(JSON.stringify(approach))<=APPROACH_BYTES){
+    const key=routeKey(from,to,mode),entry=this.routes.get(key)||{from,to,mode,route};
+    if(entry?.route===route){const updated={...entry,approaches:[approach,...(entry.approaches||[])].slice(0,4)};this.routes.set(key,updated,Buffer.byteLength(JSON.stringify(updated))*2+128);}
+   }
+  }
+ }
   if(a.type==='quickTravel'&&this.isUS(a.to))await this.landing(a.to,mode);
  }
  async warmSpawnPoints(){for(const site of moscowSpawnPoints){if(this.closed)return;await this.ensure(site.center);await this.prepareRoute(site.center,site.center,0);}}

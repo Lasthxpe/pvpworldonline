@@ -266,6 +266,8 @@ function sendBroadcast({connection,s,type}){
 const broadcaster=new BroadcastScheduler({runtime,recipients:()=>[...streams].map(([connection,s])=>({connection,s,type:'sse'})).concat([...sockets].map(([connection,s])=>({connection,s,type:'ws'}))),send:sendBroadcast,enabled:()=>!stopping&&!runtime.failed,phase:(name,ms)=>stats.phase(name,ms),onError:error=>{stats.error();console.error('State broadcast deferred:',error.code||error.message);}});
 function broadcast(){return broadcaster.request();}
 const worldTimer=setInterval(()=>world.refresh(),1000);
+// No listener has accepted clients yet. Keep ordinary offline characters inactive.
+game.online=new Set();game.activePlayers=game.online;
 const tickTimer=setInterval(()=>{
  if(pendingTick||stopping||runtime.failed)return;pendingTick=true;
  const now=performance.now(),dt=Math.min(5,(now-lastTick)/1000);lastTick=now;const start=performance.now();
