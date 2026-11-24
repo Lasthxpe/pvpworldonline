@@ -84,6 +84,9 @@ ENV
  chmod 600 "$PVP_ROOT/config/runtime.env"
 }
 count=0
+# The SSD upgrade command must include the archive dependency, not only its caller.
+grep -F 'install -m 700 deploy/linux/{common.sh,backup-storage.sh,backup-archive.sh,backup.sh,ack-backup.sh,backup-readiness.sh,preflight.sh,deploy.sh}' "$source_dir/SSD-ONLY.md" >/dev/null
+count=$((count+1)); echo 'PASS documented SSD install includes shared archive dependency'
 reject() {
  local label="$1"
  if bash "$PVP_ROOT/control/backup.sh" test > "$tmp/log" 2>&1; then echo "Unexpected success: $label"; exit 1; fi
@@ -114,6 +117,10 @@ for TEST_CASE in readonly disk-full dump-fail dump-disk-full restore-fail tar-fa
  export TEST_CASE; reject "$TEST_CASE"
 done
 export TEST_CASE=ok
+# A missing archive helper must fail closed without publishing or pruning backups.
+mv "$PVP_ROOT/control/backup-archive.sh" "$tmp/backup-archive.saved"
+reject missing-archive-helper
+mv "$tmp/backup-archive.saved" "$PVP_ROOT/control/backup-archive.sh"
 # Atomic completion check: unpaired ciphertext from publish failure is ignored.
 find "$BACKUP_TEST_DIR" -name '*-test.tar.age' -delete
 bash "$PVP_ROOT/control/backup.sh" success > "$tmp/success.log" 2>&1

@@ -46,9 +46,15 @@ Git workflow first. Do not rebuild/redeploy the game merely to test backups.
 From that reviewed checkout on PC 2, as pvpdeploy:
 
 ```bash
-install -m 700 deploy/linux/{common.sh,backup-storage.sh,backup.sh,ack-backup.sh,backup-readiness.sh,preflight.sh,deploy.sh} /srv/pvpworld/control/
+install -m 700 deploy/linux/{common.sh,backup-storage.sh,backup-archive.sh,backup.sh,ack-backup.sh,backup-readiness.sh,preflight.sh,deploy.sh} /srv/pvpworld/control/
 install -m 600 deploy/linux/{pvpworld-backup.service,pvpworld-backup.timer,pvpworld-backup-check.service,pvpworld-backup-check.timer} /srv/pvpworld/control/
 ```
+
+Install `backup.sh` and its required `backup-archive.sh` from the same reviewed
+revision. For an existing server, hold `state/deploy.lock` while replacing controls,
+preserve the previous files, and verify the installed bytes before running a backup.
+The shared helper must be installed before `backup.sh`; do not overwrite an
+unrecognized local control or change runtime settings to bypass validation.
 
 Keep `compose.yaml`, `schema.mjs`, `restore.sh` and other existing control files.
 No command here grants authority or starts the public game. Do not rerun bootstrap:
