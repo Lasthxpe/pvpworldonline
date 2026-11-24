@@ -58,12 +58,12 @@ export const fencePrice=item=>Math.round(rarityOf(item).fence*(1+item.upgrade*.1
 export const statValue=(item,stat,upgrade=item.upgrade)=>stat.start+(stat.max-stat.start)*Math.min(maxGearUpgrade,upgrade)/maxGearUpgrade;
 export const gearName=item=>`${gearCategories.find(c=>c.id===item.category)?.name||'Снаряжение'}${item.upgrade>0?' +'+item.upgrade:''}`;
 export function equippedGear(p){return Object.values(p.gearEquipped||{}).map(id=>(p.gear||[]).find(i=>i.uid===id)).filter(Boolean);}
-export function gearScore(p){return equippedGear(p).reduce((n,i)=>n+gearItemScore(i),0);}
-export function gearStats(p){const out={};for(const i of equippedGear(p))for(const s of i.stats)out[s.id]=(out[s.id]||0)+statValue(i,s);return out;}
+export function gearScore(p,equipment=equippedGear(p)){return equipment.reduce((n,i)=>n+gearItemScore(i),0);}
+export function gearStats(p,equipment=equippedGear(p)){const out={};for(const i of equipment)for(const s of i.stats)out[s.id]=(out[s.id]||0)+statValue(i,s);return out;}
 export const captureSlots=(p,cap)=>1+(p.energy>=1||autoCaptureEnergy(p)?Math.min(effectiveCrew(p),cap):0);
-export const effectiveCrew=p=>p.crew+(gearStats(p).crew||0);
+export const effectiveCrew=(p,stats=gearStats(p))=>p.crew+(stats.crew||0);
 export const maxCrewEnergy=p=>5000+(gearStats(p).energy||0);
-export function combatStats(p){const s=gearStats(p),spec=specializationBonuses(p),skin=skinBonus(p);return {
+export function combatStats(p,stats=gearStats(p)){const s=stats,spec=specializationBonuses(p),skin=skinBonus(p);return {
  attack:(100+(s.attack||0))*(1+spec.attack/100)*(1+(skin.attack||0)/100),defense:(50+(s.defense||0))*(1+spec.defense/100)*(1+(skin.defense||0)/100),health:(1000+(s.health||0))*(1+spec.health/100)*(1+(skin.health||0)/100),
  crit:Math.min(.5,.05+((s.crit||0)+(skin.crit||0))/100),critDamage:Math.max(1,1.5+(s.critDamage||0)/100),
  critResist:Math.min(.4,(s.critResist||0)/100),critDefense:Math.min(.5,(s.critDefense||0)/100),
