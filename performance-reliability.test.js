@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
+import crypto from 'node:crypto';import {syncBuiltinESMExports} from 'node:module';
 import {Engine} from './engine.js';import {Runtime} from './backend/runtime.js';
 import {CombatClock} from './assets/combat-clock.js';import {ownedRows} from './ownership-index.js';
 import {interestSnapshot} from './backend/interest.js';import {diffOwned} from './backend/store.js';
@@ -20,8 +21,13 @@ test('spatial subscriptions never enumerate distant ownership records',()=>{cons
 test('incremental persistence retains its old baseline until commit and handles additions, nested mutations and removals',()=>{const a={building_id:'a',owner_id:'p',cash:1,data:{owner:'p',cash:1}},baseline=new Map([['a',JSON.stringify(a)],['gone','{}']]),owned={a:{owner:'p',cash:1,mine:{cash:2}},b:{owner:'q',cash:0}},delta=diffOwned(baseline,owned,new Set(['a','b','gone']));assert.equal(delta.changed.length,2);assert.deepEqual(delta.removed,['gone']);assert.equal(baseline.get('a'),JSON.stringify(a));assert.equal(delta.patch.size,2);});
 
 test('a queued Guard uses trusted arrival time and blocks an attack even when a previous save delays processing',async t=>{
+ // Exercise the real PvP tick/queue path, but make its attack rolls deterministic.
+ // Accuracy is capped at 99%; an unseeded heavy miss has no heavy-hit log entry.
+ const originalRandomInt=crypto.randomInt;
+ const rolls=t.mock.method(crypto,'randomInt',(...args)=>args[0]===0&&args[1]===2**32?2**31:originalRandomInt(...args));syncBuiltinESMExports();
+ t.after(()=>{rolls.mock.restore();syncBuiltinESMExports();});
  const {g,a,b}=setup();let now=Date.parse('2026-11-16T12:00:00Z');t.mock.method(Date,'now',()=>now);startBattle(g,a,b.id,now,{consent:true});const battle=g.state.battles[a.activeFight];
  const stats={attack:100,defense:0,health:10000,attackSpeed:1,crit:0,critDamage:1.5,critResist:0,critDefense:0,accuracy:1,evasion:0,penetration:0,lifesteal:0,shield:0,recovery:0},fighters=[a,b].map(p=>({id:p.id,name:p.name,stats:{...stats},score:0}));battle.participants=fighters;battle.live=createCombatState(fighters);now=battle.startedAt+4000;tickBattles(g,now);
  let release,entered;const gate=new Promise(r=>release=r),ready=new Promise(r=>entered=r);let commits=0;const runtime=new Runtime(g,{commit:async()=>{if(++commits===1){entered();await gate;}},receipt:async()=>null});const blocker=runtime.run(()=>{});await ready;
- const pendingTick=runtime.run(()=>tickBattles(g,now));now=battle.startedAt+4800;const guard=runtime.command(a.id,{type:'combatGuard',requestId:'guard-arrival-test',receivedAt:0,clientTime:0});await new Promise(r=>setTimeout(r,5));now=battle.startedAt+5500;release();await blocker;await pendingTick;const ack=await guard;assert.ok(ack.combat);assert.equal(battle.live.f[0].guardAt,4.8);assert.equal(g.pendingGuardInputs.size,0);tickBattles(g,now);const hit=battle.live.log.find(e=>e.to===a.id&&e.heavy);assert.ok(hit.guarded);assert.ok(hit.perfect);
+ const pendingTick=runtime.run(()=>tickBattles(g,now));now=battle.startedAt+4800;const guard=runtime.command(a.id,{type:'combatGuard',requestId:'guard-arrival-test',receivedAt:0,clientTime:0});await new Promise(r=>setTimeout(r,5));now=battle.startedAt+5500;release();await blocker;await pendingTick;const ack=await guard;assert.ok(ack.combat);assert.equal(battle.live.f[0].guardAt,4.8);assert.equal(g.pendingGuardInputs.size,0);tickBattles(g,now);const hit=battle.live.log.find(e=>e.to===a.id&&e.heavy);assert.ok(hit,'deterministic fifth attack exists');assert.equal(hit.at,5);assert.equal(hit.miss,false);assert.ok(hit.guarded);assert.ok(hit.perfect);assert.ok(rolls.mock.calls.some(call=>call.arguments[0]===0&&call.arguments[1]===2**32));
 });
