@@ -8,6 +8,7 @@ import {campaignChapters,campaignCaptureTarget} from '../campaign-rules.js';
 import {syncCampaign} from '../campaign-core.js';
 import {cities,quote} from '../empire-core.js';
 import {tickBattles,continueCombatLesson} from '../combat-core.js';
+import {hireCost} from '../economy-rules.js';
 import {captureSeconds} from '../progression.js';
 export function fixture({legacy=true}={}){
  const points=Array.from({length:1100},(_,i)=>({id:'house-'+i,city:'tutorial-city',cityName:'Учебный город',center:[35+i*.0000001,32]}));
@@ -21,7 +22,7 @@ export function runChapter(g,p,index){
  switch(index){
   case 0:visit(g,p,'empire');break;
   case 1:{visit(g,p,'protection');if(c.facts.protected){g.command(p,{type:'campaignReview',id:'protected'});break;}const city=cities(g,p)[0].id,offer=quote(cities(g,p),p,{city,hours:6});if(p.cash<offer.cost)g.command(p,{type:'campaignProtectionHelp'});g.command(p,{type:'protection',city,hours:6,method:'cash',maxCost:offer.cost});break;}
-  case 2:visit(g,p,'daily');g.command(p,{type:'hire'});break;
+  case 2:visit(g,p,'daily');g.command(p,{type:'hire',expectedCrew:p.crew,maxCost:hireCost(p)});break;
   case 3:g.command(p,{type:'setHome',id:g.points[0].id});g.command(p,{type:'homeUpgrade'});break;
   case 4:visit(g,p,'item');g.command(p,{type:'gearEquip',id:c.starterUid});g.command(p,{type:'gearUpgrade',id:c.starterUid});visit(g,p,'workshop');break;
   case 5:practiceTutorial(g,p);break;

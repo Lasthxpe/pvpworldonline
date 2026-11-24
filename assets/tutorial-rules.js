@@ -3,7 +3,7 @@ import {characterLevel} from '../xp-rules.js';
 // Shared IDs and access rules; presentation never grants gameplay rewards.
 const lesson=(id,title,panel,action,target,body,extra={})=>({id,title,panel,action,target,body,level:action?requirement({type:action}):1,...extra});
 export const tutorialLessons=[
- lesson('map','Твой первый район','Map',null,'#map','Нажми на дорогу, чтобы идти. Остановись рядом с серым домом: захват начнётся сам. Цвет дома покажет владельца.'),
+ lesson('map','Твой первый район','Map',null,'#map','Нажми на дорогу, чтобы идти. Подойди к доступному дому и оставайся в его радиусе до конца таймера — двигаться можно. Цвет дома покажет владельца.'),
  lesson('crew','Больше одновременных захватов','Crew','hire','[data-action="hire"]','Каждый активный наёмник добавляет одновременный захват. Первый наёмник бесплатный; места в машине команду не ограничивают.',{captures:3,automatic:true}),
  lesson('income','Доход твоих домов','Income','collect','[data-collect-income]','Доход накапливается и без тебя. Нажми на кассу внизу, чтобы получить деньги; фермы собираются вместе с домами.'),
  lesson('protection','Сохрани свои владения','Empire','protection','[data-protect]','Открой защиту города, выбери срок и проверь цену. Автозащита платная: она расширяет покрытие на новые дома и при нехватке денег приостанавливается.'),

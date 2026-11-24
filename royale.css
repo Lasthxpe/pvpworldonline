@@ -648,3 +648,6 @@ dialog.public-profile>header>div:last-child{min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){:root #drawer #content .spec-hero{padding:14px;gap:10px}.spec-hero h2{font-size:21px}.spec-hero p{font-size:11px;line-height:1.5}.spec-hero .spec-points{flex-basis:88px;padding:10px 5px}.spec-points b{font-size:32px}.spec-points span{font-size:10px}.spec-points small{font-size:9px}}
 
 @media(max-width:600px){.spec-hero h2{font-size:clamp(16px,4.7vw,21px);white-space:nowrap}.spec-hero .spec-points{flex-basis:80px}.spec-hero>div>small{font-size:8px;letter-spacing:.05em}}
+
+#hud .hud-wallet-label{display:block;font-size:9px;line-height:1.1;font-weight:500;color:var(--muted,#a9becb);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .hud-player small .player-level-number{display:inline;font-size:inherit;line-height:inherit;letter-spacing:inherit}

@@ -66,7 +66,7 @@ export function syncCampaign(g,p){
  c.facts.battle ||= !!p.combatTutorialCompleted;
  c.facts.collected ||= !!p.firstCollect;
 
- // Entry grants are durable and restricted to their intended purchase.
+ // Cash assistance is spendable wallet money; home/upgrade coupons are purpose-specific.
  const grant=(id,fn)=>{if(!c.grants[id]){c.grants[id]=true;fn();}};
  for(let n=0;n<campaignChapters.length;n++){
   if(c.chapter===1&&!c.facts.protected)grant('protection',()=>{g.earn(p,campaignRules.protectionCredit);});
