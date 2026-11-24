@@ -1,0 +1,42 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {legalReleaseFiles,documentHash} from './prepare-coinremitter-legal-release.mjs';
+const old={version:'1.0',hash:'old-accepted-hash',documents:Array.from({length:6},(_,i)=>({slug:'document-'+i}))};
+const pages=()=>Object.fromEntries([...old.documents.map(doc=>[doc.slug+'.html','<main>Версия 1.0 · Действует с 17 ноября 2026 года\r\nBody</main>']),['index.html','<main>Версия 1.0 · Действует с 17 ноября 2026 года</main>']]);
+test('new version/hash uses exact normalized documents; old inputs are preserved',()=>{
+ const input=pages(),before=JSON.stringify(input),result=legalReleaseFiles(input,old,'2026-11-24');
+ assert.equal(JSON.stringify(input),before);assert.equal(old.version,'1.0');assert.notEqual(result.release.hash,old.hash);
+ assert.equal(result.release.version,'1.1');assert.equal(result.release.effectiveDate,'2026-11-24');
+ assert.match(result.files['index.html'],/24 ноября 2026 года/);
+ assert.equal(result.release.hash,documentHash(old.documents.map(doc=>[doc.slug+'.html',result.files[doc.slug+'.html']])));
+ assert.equal(documentHash([['a','one\r\ntwo']]),documentHash([['a','one\ntwo']]));
+ assert.notEqual(documentHash([['a','one']]),documentHash([['b','one']]));
+ const changedIndex=pages();changedIndex['index.html']+='<a>Existing navigation remains</a>';
+ assert.equal(legalReleaseFiles(changedIndex,old,'2026-11-24').release.hash,result.release.hash);
+});
+test('invalid date, base, missing heading and missing document are refused',()=>{
+ for(const date of ['','2026-02-30','tomorrow'])assert.throws(()=>legalReleaseFiles(pages(),old,date));
+ assert.throws(()=>legalReleaseFiles(pages(),{...old,version:'1.1'},'2026-11-24'));
+ const input=pages();input['document-0.html']='unexpected';assert.throws(()=>legalReleaseFiles(input,old,'2026-11-24'));
+ delete input['document-0.html'];assert.throws(()=>legalReleaseFiles(input,old,'2026-11-24'));
+});
+test('actual legal module refuses old consent, requires explicit new proof and retains old history',async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pvp-legal-release-check-'));await fs.mkdir(path.join(root,'backend'));await fs.mkdir(path.join(root,'legal'));
+ const result=legalReleaseFiles(pages(),old,'2026-11-24');
+ await fs.writeFile(path.join(root,'package.json'),JSON.stringify({type:'module'}));await fs.writeFile(path.join(root,'legal/release.json'),result.files['release.json']);
+ await fs.copyFile(new URL('../backend/legal.js',import.meta.url),path.join(root,'backend/legal.js'));
+ await fs.writeFile(path.join(root,'backend/security.js'),"export const tokenHash=x=>x;export const newToken=()=> 'synthetic';");
+ await fs.writeFile(path.join(root,'backend/referral-http.js'),"export const appendCookie=()=>{};");
+ const legal=await import(pathToFileURL(path.join(root,'backend/legal.js')).href),p={id:'synthetic-player',legalAcceptance:{hash:old.hash,version:'1.0',at:123,adult:true}};
+ const previous={player:p.id,...p.legalAcceptance},state={players:{[p.id]:p},legalAcceptanceHistory:{[p.id+':'+old.hash]:previous}};
+ assert.equal(legal.legalAccepted(p),false);assert.throws(()=>legal.requireLegal(p),{status:428});
+ assert.equal(legal.recoverLegal(state,p,{headers:{}}),false);
+ assert.throws(()=>legal.acceptLegal(state,p,{hash:old.hash,adult:true},'test'));
+ legal.acceptLegal(state,p,{hash:result.release.hash,adult:true},'test',456);
+ assert.equal(legal.legalAccepted(p),true);assert.equal(p.legalAcceptance.at,456);assert.equal(state.legalAcceptanceHistory[p.id+':'+old.hash],previous);
+ assert.equal(Object.keys(state.legalAcceptanceHistory).length,2);
+});

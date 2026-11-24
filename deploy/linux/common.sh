@@ -19,7 +19,23 @@ export STACK_NAME="${STACK_NAME:-pvpworld}"
 mkdir -p "$PVP_ROOT/state" "$PVP_ROOT/releases" "$PVP_ROOT/staging"
 export RELEASE="${RELEASE:-unconfigured}"
 if [[ -f "$PVP_ROOT/state/release.env" ]]; then source "$PVP_ROOT/state/release.env"; export RELEASE; fi
-dc() { docker compose --project-name "$STACK_NAME" --env-file "$RUNTIME" -f "$CONTROL/compose.yaml" "$@"; }
+dc() {
+ local payment_mode="${COINREMITTER_MODE:-disabled}"
+ local compose_files=(-f "$CONTROL/compose.yaml")
+ case "$payment_mode" in
+  disabled) ;;
+  production)
+   [[ -f "$CONTROL/coinremitter.compose.yaml" ]] || die 'Missing reviewed Coinremitter overlay'
+   compose_files+=(-f "$CONTROL/coinremitter.compose.yaml") ;;
+  *) die 'Invalid Coinremitter mode' ;;
+ esac
+ docker compose --project-name "$STACK_NAME" --env-file "$RUNTIME" "${compose_files[@]}" "$@"
+}
+payment_preflight() {
+ if [[ "${COINREMITTER_MODE:-disabled}" = production ]]; then
+  dc run --rm --no-deps -T -e NODE_OPTIONS= --entrypoint node game /app/deploy/linux/payment-preflight.mjs
+ fi
+}
 lock_deploy() { exec 9>"$PVP_ROOT/state/deploy.lock"; flock -n 9 || die 'Another deployment/restore is running'; }
 wait_ready() {
   for _ in $(seq 1 120); do

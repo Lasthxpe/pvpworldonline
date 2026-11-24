@@ -1,0 +1,18 @@
+# Optional overlay selected by common.sh ONLY for COINREMITTER_MODE=production.
+# No credentials in environment/arguments. Never creates missing host folders.
+services:
+  game:
+    environment:
+      COINREMITTER_MODE: production
+      COINREMITTER_PRIVATE_DIR: /run/pvpworld-payments
+      COINREMITTER_CONTROL_DIR: /run/pvpworld-payment-control
+    volumes:
+      - type: bind
+        source: '${PVP_ROOT}/config/coinremitter-private'
+        target: /run/pvpworld-payments
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: '${PVP_ROOT}/state/coinremitter-control'
+        target: /run/pvpworld-payment-control
+        bind: {create_host_path: false}

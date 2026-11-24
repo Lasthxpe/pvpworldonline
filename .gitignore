@@ -61,6 +61,12 @@ coverage/
 **/service-account*.json
 **/token.json
 **/tokens.json
+# Payment credentials and durable operational controls belong outside Git.
+**/coinremitter-private/
+**/coinremitter-control/
+**/wallet-secrets.json
+**/*credentials*.dpapi*
+**/*.age
 **/*.p12
 **/*.pgdump
 **/*.backup

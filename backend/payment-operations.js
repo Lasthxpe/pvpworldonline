@@ -1,6 +1,8 @@
 import {timingSafeEqual,createHash} from 'node:crypto';
 import {providerId,verifiedPayment,reviewCase,fingerprint,paymentError} from './payment-verification.js';
 import {settlePayment,canonical} from './payments.js';
+import {withPaymentOrder} from './payment-records.js';
+import {compareRawHistory} from './payment-history-page.js';
 
 const tokenDigest=s=>createHash('sha256').update(s).digest();
 export function paymentOperatorAllowed(req,token){
@@ -8,11 +10,15 @@ export function paymentOperatorAllowed(req,token){
 }
 export async function paymentOperation(payments,action){
  if(payments.operatorBusy)throw paymentError('operator_busy',503);payments.operatorBusy=true;
- try{return await operate(payments,action);}finally{payments.operatorBusy=false;}
+ try{return action.orderId?await withPaymentOrder(payments.runtime,action.orderId,()=>operate(payments,action)):await operate(payments,action);}finally{payments.operatorBusy=false;}
 }
 async function operate(payments,action){
  payments.available();
- if(action?.type==='report')return payments.runtime.enqueue(()=>({metrics:payments.diagnostics(),orders:Object.values(payments.orders).filter(o=>o.mode===payments.cfg.mode&&(!action.orderId||o.id===action.orderId)).sort((a,b)=>b.createdAt-a.createdAt).slice(0,50).map(o=>({id:o.id,cents:o.cents,mode:o.mode,status:o.status,invoiceId:o.invoiceId||null,paymentId:o.paymentId||null,checks:o.checks,reconciliation:o.reconciliation||{},reviews:Object.values(o.reviews||{}),operations:Object.values(o.operations||{}).slice(-5)}))}));
+ if(action?.type==='report'){
+  if(action.page===true){const page=await payments.runtime.store.paymentRecords?.historyPage(null,{provider:'nowpayments',mode:payments.cfg.mode,after:action.after,limit:50});if(!page)throw paymentError('history_unavailable');return {...page,orders:page.orders.map(legacyOperationView)};}
+  const history=await payments.runtime.store.paymentRecords?.recent('nowpayments',50)??[];
+  return payments.runtime.enqueue(()=>({metrics:payments.diagnostics(),orders:[...new Map([...history,...Object.values(payments.orders)].map(o=>[o.id,o])).values()].filter(o=>(!o.provider||o.provider==='nowpayments')&&o.mode===payments.cfg.mode&&(!action.orderId||o.id===action.orderId)).sort(compareRawHistory).slice(0,50).map(legacyOperationView)}));
+ }
  if(!payments.settlementEnabled)throw paymentError('settlement_disabled',503);
  if(!['recover','open_dispute','resolve_review'].includes(action?.type)||!/^[-a-zA-Z0-9]{8,100}$/.test(action.requestId||'')||!/^[-a-zA-Z0-9._:]{3,100}$/.test(action.reference||'')||typeof action.orderId!=='string'||action.orderId.length>100)throw paymentError('invalid_operation',400);
  const allowed=['type','requestId','reference','orderId','expectedMode','expectedCents','expectedInvoiceId','paymentId','approveCurrency','caseId','expectedEvidenceHash','resolution'];if(Object.keys(action).some(k=>!allowed.includes(k)))throw paymentError('invalid_operation',400);
@@ -41,3 +47,4 @@ async function operate(payments,action){
   o.operations[action.requestId]={hash,at:payments.now(),actor:'local-operator-token',type:action.type,reference:action.reference,caseId:action.caseId||result.caseId||null,evidenceHash:action.expectedEvidenceHash||null,resolution:action.resolution||null,result};return result;
  },{reason:action.type==='recover'?'payment.nowpayments.settlement':'payment.operator.'+action.type,operation:action.type});
 }
+function legacyOperationView(o){return {id:o.id,cents:o.cents,mode:o.mode,status:o.status,invoiceId:o.invoiceId||null,paymentId:o.paymentId||null,checks:o.checks,reconciliation:o.reconciliation||{},reviews:Object.values(o.reviews||{}),operations:Object.values(o.operations||{}).slice(-5)};}

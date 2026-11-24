@@ -32,6 +32,7 @@ backup_space_check
 backup_offsite_check
 previous="$RELEASE"; export RELEASE="$revision"
 dc config --quiet
+payment_preflight
 db_id="$(dc ps -a -q db)"
 if [[ -n "$db_id" ]]; then
  [[ "$(docker inspect "$db_id" --format '{{.State.Running}}')" = true ]] || die 'Existing DB is stopped; investigate before deploying'

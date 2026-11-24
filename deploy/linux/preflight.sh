@@ -7,6 +7,7 @@ backup_offsite_check
 docker version --format '{{.Server.Version}}'
 docker compose version
 dc config --quiet
+payment_preflight
 [[ "$(stat -c %a "$PVP_ROOT/config")" = 700 ]] || die 'Private config directory must have mode 700'
 [[ "${POSTGRES_IMAGE:-}" = postgres@sha256:* ]] || die 'Pin PostgreSQL 17 digest'
 [[ "${NODE_BASE:-}" = *@sha256:* ]] || die 'Pin Node 24.22.3 digest'

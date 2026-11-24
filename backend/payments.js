@@ -1,7 +1,9 @@
-import {firstDepositStatus,firstDepositBonus} from '../assets/first-deposit-rules.js';
+import {firstDepositStatus} from '../assets/first-deposit-rules.js';
 import {paymentCoins,maxPaymentCents} from '../assets/payment-rules.js';
 import {createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
-import {creditDiamonds} from '../economy-core.js';
+import {fulfillPurchasedDiamonds} from './payment-fulfillment.js';
+import {withPaymentOrder} from './payment-records.js';
+import {legacySummary,legacyAges} from './payment-legacy-monitoring.js';
 import {providerId,verifiedPayment,compareDecimal,zeroPaid,reviewCase,fingerprint,paymentError,providerJSON} from './payment-verification.js';
 
 const fail=(message,status=400)=>Object.assign(Error(message),{status});
@@ -39,20 +41,25 @@ export function unpaidArchiveAt(o,now=Date.now()){
  }
  const at=lastActivity+unpaidArchiveMs;return now>=at?at:null;
 }
-const publicOrder=(o,now=Date.now())=>{
+export const publicOrder=(o,now=Date.now())=>{
  const archivedAt=unpaidArchiveAt(o,now),review=Object.values(o.reviews||{}).some(c=>c.state==='open')||Object.values(o.reconciliation||{}).some(r=>r.halted);
  const verifiedStatus=o.creditedAt?o.attempts?.[o.paymentId]?.status:o.status;
  const refunded=['refunded','partially_refunded'].includes(verifiedStatus)?verifiedStatus:null;
  return {id:o.id,cents:o.cents,coin:o.coin||null,bonusCents:o.bonusCents||0,status:review?'review':refunded||(o.creditedAt?'credited':archivedAt?'archived':o.status),reviewRequired:review,providerStatus:refunded||o.status,archivedAt,url:archivedAt||review||o.creditedAt||refunded?null:o.url||null,createdAt:o.createdAt,creditedAt:o.creditedAt||null};
 };
 export class Payments{
- constructor(runtime,cfg=paymentConfig(),fetcher=fetch,{now=Date.now,observe=()=>{}}={}){this.runtime=runtime;this.cfg=cfg;this.fetch=fetcher;this.now=now;this.observe=observe;this.inflight=new Map();this.checking=new Set();this.lastAttempt=new Map();this.quoteCache=new Map();this.quotePending=new Map();this.ipns=new Map();this.acknowledged=new Map();this.activeIngress=0;this.reconciling=false;this.apiActive=0;this.apiNext=0;this.apiBudget={tokens:4,at:this.now()};this.metrics={rejected:0,callbacks:0,errors:0,verified:0,maxCallbackMs:0};}
+ constructor(runtime,cfg=paymentConfig(),fetcher=fetch,{now=Date.now,observe=()=>{}}={}){this.runtime=runtime;runtime.game.paymentRecords=runtime.store.paymentRecords;this.cfg=cfg;this.fetch=fetcher;this.now=now;this.observe=observe;this.inflight=new Map();this.checking=new Set();this.lastAttempt=new Map();this.quoteCache=new Map();this.quotePending=new Map();this.ipns=new Map();this.acknowledged=new Map();this.activeIngress=0;this.reconciling=false;this.apiActive=0;this.apiNext=0;this.apiBudget={tokens:4,at:this.now()};this.metrics={rejected:0,callbacks:0,errors:0,verified:0,maxCallbackMs:0};}
  get settlementEnabled(){return !this.cfg.emergencyStop&&(this.cfg.settlementEnabled??this.cfg.enabled);}
  available(){if(this.runtime.failed||this.runtime.store.failed)throw paymentError('runtime_unavailable',503);if(this.runtime.depth>=4||(this.runtime.pendingCommands?.length||0)>=8)throw paymentError('backpressure',503);}
  signal(code){this.metrics.errors++;this.metrics.lastError=code;try{this.observe({component:'payments',code});}catch{/* Telemetry cannot change transaction results. */}}
- publishAlerts(){if(this.lastAlertAt&&this.now()-this.lastAlertAt<60000)return;const d=this.diagnostics();if(d.reviewCases||d.haltedAttempts||d.uncertainOrders||d.missingNotifications||d.fundedPending){this.lastAlertAt=this.now();try{this.observe({component:'payments',code:'attention_required',reviewCases:d.reviewCases,haltedAttempts:d.haltedAttempts,uncertainOrders:d.uncertainOrders,missingNotifications:d.missingNotifications,fundedPending:d.fundedPending});}catch{/* Monitoring must not affect settlement. */}}}
- get orders(){return this.runtime.game.state.paymentOrders||{};}
- status(player){const now=Date.now(),orders=Object.values(this.orders).filter(o=>o.player===player).map(o=>publicOrder(o,now));const attention=o=>!['archived','credited','expired','failed','refunded','sandbox_finished'].includes(o.status);orders.sort((a,b)=>Number(attention(b))-Number(attention(a))||b.createdAt-a.createdAt);return {enabled:this.cfg.enabled,mode:this.cfg.mode,firstDeposit:firstDepositStatus(this.runtime.game.state.players[player]||{id:player},Object.values(this.orders)),packs:paymentPacks,coins:paymentCoins,maxCents:maxPaymentCents,orders:orders.slice(0,20)};}
+ publishAlerts(){if(this.lastAlertAt&&this.now()-this.lastAlertAt<60000)return;const d=this.diagnostics();if(d.diagnosticsIncomplete||d.reviewCases||d.haltedAttempts||d.uncertainOrders||d.missingNotifications||d.fundedPending){this.lastAlertAt=this.now();try{this.observe({component:'payments',code:'attention_required',diagnosticsIncomplete:!!d.diagnosticsIncomplete,unclassifiedRecords:d.unclassifiedRecords||0,reviewCases:d.reviewCases,haltedAttempts:d.haltedAttempts,uncertainOrders:d.uncertainOrders,missingNotifications:d.missingNotifications,fundedPending:d.fundedPending});}catch{/* Monitoring must not affect settlement. */}}}
+ get orders(){return Object.fromEntries(Object.entries(this.runtime.game.state.paymentOrders||{}).filter(([,o])=>!o.provider||o.provider==='nowpayments'));}
+ status(player,provided){const now=Date.now(),source=provided??Object.values(this.orders),orders=source.filter(o=>o.player===player).map(o=>publicOrder(o,now));const attention=o=>!['archived','credited','expired','failed','refunded','sandbox_finished'].includes(o.status);orders.sort((a,b)=>Number(attention(b))-Number(attention(a))||b.createdAt-a.createdAt);return {enabled:this.cfg.enabled,mode:this.cfg.mode,firstDeposit:firstDepositStatus(this.runtime.game.state.players[player]||{id:player},source,this.runtime.store.paymentRecords?.paidPlayers.has(player)),packs:paymentPacks,coins:paymentCoins,maxCents:maxPaymentCents,orders:orders.slice(0,20)};}
+ async statusAsync(player){
+  const archive=this.runtime.store.paymentRecords;if(!archive)return this.status(player);
+  const history=await archive.history(player,{provider:'nowpayments'});
+  return this.runtime.enqueue(()=>this.status(player,[...new Map([...history,...Object.values(this.orders).filter(order=>order.player===player)].map(order=>[order.id,order])).values()]));
+ }
  async api(route,body){
   if(this.cfg.emergencyStop)throw paymentError('emergency_stop',503);
   if(this.apiActive>=2||this.now()<this.apiNext)throw paymentError('provider_throttled',503);
@@ -89,16 +96,18 @@ export class Payments{
   const key=player+':'+requestId;if(this.inflight.has(key))return this.inflight.get(key);
   const job=this.createOnce(player,cents,requestId,coin);this.inflight.set(key,job);try{return await job;}finally{this.inflight.delete(key);}
  }
- async createOnce(player,cents,requestId,coin){
-  const prior=await this.runtime.enqueue(()=>{const o=Object.values(this.orders).find(o=>o.player===player&&o.requestId===requestId);if(o&&(o.cents!==cents||o.coin!==coin))throw fail('Этот запрос уже использован');return o?publicOrder(o):null;});
+ createOnce(player,cents,requestId,coin){const id=randomUUID();return withPaymentOrder(this.runtime,id,()=>this.createPrepared(player,cents,requestId,coin,id));}
+ async createPrepared(player,cents,requestId,coin,id){
+  const prior=await this.runtime.enqueue(async()=>{const o=Object.values(this.orders).find(o=>o.player===player&&o.requestId===requestId)??await this.runtime.store.paymentRecords?.request(player,requestId);if(o&&(o.cents!==cents||o.coin!==coin))throw fail('Этот запрос уже использован');return o?publicOrder(o):null;});
   if(prior)return prior;
   const quote=await this.quote(coin,cents);if(!quote.eligible)throw fail('Минимум для этой валюты — $'+(quote.minimumCents/100).toFixed(2),409);
   let order,existing=false;
-  await this.runtime.run(g=>{
-   g.state.paymentOrders??={};const old=Object.values(g.state.paymentOrders).find(o=>o.player===player&&o.requestId===requestId);
+  await this.runtime.run(async g=>{
+   g.state.paymentOrders??={};const old=Object.values(g.state.paymentOrders).find(o=>o.player===player&&o.requestId===requestId)??await this.runtime.store.paymentRecords?.request(player,requestId);
    if(old){if(old.cents!==cents||old.coin!==coin)throw fail('Этот запрос уже использован');order={...old};existing=true;return;}
-   if(Object.values(g.state.paymentOrders).filter(o=>o.player===player&&o.createdAt>Date.now()-3600000).length>=5)throw fail('Не более пяти счетов в час. Проверь историю.',429);
-   order={id:randomUUID(),player,cents,coin,quote,requestId,mode:this.cfg.mode,status:'creating',createdAt:Date.now(),checks:[],events:[]};g.state.paymentOrders[order.id]=order;
+   const recent=this.runtime.store.paymentRecords?await this.runtime.store.paymentRecords.recentCount(player,Date.now()):Object.values(g.state.paymentOrders).filter(o=>o.player===player&&o.createdAt>Date.now()-3600000).length;
+   if(recent>=5)throw fail('Не более пяти счетов в час. Проверь историю.',429);
+   order={id,player,cents,coin,quote,requestId,mode:this.cfg.mode,status:'creating',createdAt:Date.now(),checks:[],events:[]};g.state.paymentOrders[order.id]=order;
   },{reason:'payment.order.created'});
   if(existing)return publicOrder(order);
   try{
@@ -116,13 +125,14 @@ export class Payments{
   if(this.acknowledged.has(key))return;if(this.ipns.has(key))return this.ipns.get(key);
   if(this.activeIngress>=2){this.metrics.rejected++;throw paymentError('callback_busy',503);}
   const started=performance.now();this.activeIngress++;
-  const job=this.runtime.run(g=>{const o=g.state.paymentOrders?.[data.order_id];if(!o||o.mode!==this.cfg.mode)throw fail('Unknown payment order',404);
+  const job=withPaymentOrder(this.runtime,data.order_id,()=>this.runtime.run(g=>{const o=g.state.paymentOrders?.[data.order_id];if(!o||o.mode!==this.cfg.mode)throw fail('Unknown payment order',404);
    o.checks??=[];if(!o.checks.includes(id)){if(o.checks.length>=20)throw fail('Too many payment attempts');o.checks.push(id);}
    o.events??=[];if(!o.events.some(e=>e.digest===digest)){o.events.push({at:this.now(),paymentId:id,status:String(data.payment_status).slice(0,40),digest});o.events=o.events.slice(-30);o.notificationVersions??={};o.notificationVersions[id]=(o.notificationVersions[id]||0)+1;}
-  },{reason:'payment.notification'}).then(()=>{this.acknowledged.set(key,true);if(this.acknowledged.size>256)this.acknowledged.delete(this.acknowledged.keys().next().value);this.metrics.callbacks++;this.metrics.maxCallbackMs=Math.max(this.metrics.maxCallbackMs,performance.now()-started);}).finally(()=>{this.activeIngress--;this.ipns.delete(key);});
+  },{reason:'payment.notification'})).then(()=>{this.acknowledged.set(key,true);if(this.acknowledged.size>256)this.acknowledged.delete(this.acknowledged.keys().next().value);this.metrics.callbacks++;this.metrics.maxCallbackMs=Math.max(this.metrics.maxCallbackMs,performance.now()-started);}).finally(()=>{this.activeIngress--;this.ipns.delete(key);});
   this.ipns.set(key,job);return job;
  }
- async check(orderId){
+ check(orderId){return withPaymentOrder(this.runtime,orderId,()=>this.checkLoaded(orderId));}
+ async checkLoaded(orderId){
   if(!this.settlementEnabled||this.checking.size)return;this.available();
   this.checking.add(orderId);this.lastAttempt.set(orderId,this.now());if(this.lastAttempt.size>256)this.lastAttempt.delete(this.lastAttempt.keys().next().value);
   try{
@@ -133,8 +143,14 @@ export class Payments{
   }finally{this.checking.delete(orderId);}
  }
  due(o,id){if(!o.invoiceId)return false;const r=o.reconciliation?.[id]||{},dirty=(o.notificationVersions?.[id]||0)>(r.checkedGeneration??-1);if(r.halted||r.nextAt>this.now())return false;if(o.creditedAt)return dirty;if(dirty)return true;const a=o.attempts?.[id];return !a||!['failed','expired','refunded','partially_refunded'].includes(a.status)&&!unpaidArchiveAt(o,this.now());}
- async reconcile(){if(!this.settlementEnabled||this.reconciling)return;this.reconciling=true;try{this.available();const order=await this.runtime.enqueue(()=>{let selected;for(const o of Object.values(this.orders))if(o.mode===this.cfg.mode&&(o.checks||[]).some(id=>this.due(o,id))&&(!selected||(o.lastReconciledAt||0)<(selected.lastReconciledAt||0)))selected=o;return selected?.id;});if(order)await this.check(order);}catch(e){if(!e.paymentCode)this.signal('reconcile_unavailable');}finally{this.reconciling=false;}}
- diagnostics(){const out={...this.metrics,settlementEnabled:this.settlementEnabled,checkoutEnabled:!!this.cfg.enabled&&!this.cfg.emergencyStop,emergencyStop:!!this.cfg.emergencyStop,activeCallbacks:this.activeIngress,reviewCases:0,haltedAttempts:0,uncertainOrders:0,missingNotifications:0,fundedPending:0};for(const o of Object.values(this.orders)){if(o.mode!==this.cfg.mode)continue;out.reviewCases+=Object.values(o.reviews||{}).filter(c=>c.state==='open').length;out.haltedAttempts+=Object.values(o.reconciliation||{}).filter(r=>r.halted).length;if(['creating','creation_unknown'].includes(o.status)&&this.now()-o.createdAt>300000)out.uncertainOrders++;if(!o.creditedAt&&!(o.checks||[]).length&&this.now()-o.createdAt>300000&&!unpaidArchiveAt(o,this.now()))out.missingNotifications++;if(!o.creditedAt&&Object.values(o.attempts||{}).some(a=>a.fundedAt&&this.now()-a.fundedAt>300000&&a.actuallyPaid!=null&&!zeroPaid(a.actuallyPaid)))out.fundedPending++;}return out;}
+ async reconcile(){if(!this.settlementEnabled||this.reconciling)return;this.reconciling=true;try{this.available();await this.runtime.store.paymentRecords?.refreshLegacyHealth(this.now());let order;if(this.runtime.store.paymentRecords){const rows=await this.runtime.store.paymentRecords.legacyDue(this.cfg.mode,this.now());order=rows.find(o=>(o.checks||[]).some(id=>this.due(o,id)))?.id;}else order=await this.runtime.enqueue(()=>{let selected;for(const o of Object.values(this.orders))if(o.mode===this.cfg.mode&&(o.checks||[]).some(id=>this.due(o,id))&&(!selected||(o.lastReconciledAt||0)<(selected.lastReconciledAt||0)))selected=o;return selected?.id;});if(order)await this.check(order);}catch(e){if(!e.paymentCode)this.signal('reconcile_unavailable');}finally{this.reconciling=false;}}
+ diagnostics(){
+  const out={...this.metrics,settlementEnabled:this.settlementEnabled,checkoutEnabled:!!this.cfg.enabled&&!this.cfg.emergencyStop,emergencyStop:!!this.cfg.emergencyStop,activeCallbacks:this.activeIngress,reviewCases:0,haltedAttempts:0};
+  if(this.runtime.store.paymentRecords)return {...out,...this.runtime.store.paymentRecords.legacyDiagnostics(this.cfg.mode)};
+  const orders=Object.values(this.orders).filter(order=>order.mode===this.cfg.mode),health=legacyAges(orders,this.now());
+  for(const order of orders){const summary=legacySummary(order);out.reviewCases+=summary.reviewCases;out.haltedAttempts+=summary.haltedAttempts;health.diagnosticsIncomplete||=summary.diagnosticsIncomplete;}
+  return {...out,...health};
+ }
 }
 export function settlePayment(g,orderId,paymentId,data,mode,{approveCurrency=null}={}){
  const o=g.state.paymentOrders?.[orderId];if(!o)throw paymentError('missing_order');
@@ -162,10 +178,6 @@ export function settlePayment(g,orderId,paymentId,data,mode,{approveCurrency=nul
  if(mode!=='live'){o.status='sandbox_finished';return;}
  if(Object.values(o.reviews||{}).some(c=>c.state==='open'&&['dispute','refund'].includes(c.kind)))return;
  const p=g.state.players[o.player];if(!p||p.deleted||g.state.accountLifecycle?.[o.player]){reviewCase(o,'account_unavailable',paymentId,{status:v.status,source:'provider_get'},now);return;}
- const eligible=firstDepositStatus(p,Object.values(g.state.paymentOrders)).eligible,bonusCents=firstDepositBonus(o.cents,eligible);
- creditDiamonds(p,o.cents,'nowpayments:'+paymentId,{source:'nowpayments'});
- if(bonusCents)creditDiamonds(p,bonusCents,'first-deposit:'+paymentId,{source:'firstDepositBonus',nonWithdrawable:true});
- if(eligible)p.commerce.firstRealDeposit={orderId:o.id,paymentId,at:now,bonusCents};o.bonusCents=bonusCents;
- o.paymentId=paymentId;o.creditedAt=now;o.status='credited';
+ fulfillPurchasedDiamonds(g,o,{provider:'nowpayments',paymentId,now});
  if(compareDecimal(v.paid,v.due)>0)reviewCase(o,'excess_payment',paymentId,{coin:v.coin,due:v.due,paid:v.paid,source:'provider_get'},now);
 }

@@ -11,6 +11,8 @@ import {Pool} from 'pg';
 import {tokenHash} from './security.js';
 import {isDeepStrictEqual} from 'node:util';
 import {jsonbBulk} from './jsonb-batches.js';
+import {PaymentRecords} from './payment-records.js';
+import {savePaymentBindings} from './payment-bindings.js';
 
 const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,canonical(v)])):x;
 const encode=x=>JSON.stringify(x),without=(obj,keys)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!keys.includes(k)));
@@ -62,27 +64,32 @@ export class PostgresStore{
   this.financeSeen=new Set();this.ledgerSeen=new Map();this.ledgerIds=new WeakMap();
   this.options={connectionString:databaseURL,max:5,connectionTimeoutMillis:5000,idleTimeoutMillis:30000};
   this.tls=tls;this.tlsCA=tlsCA;this.failed=false;
+  this.paymentRecords=new PaymentRecords(this);
  }
  async open(){
   if(this.tls)this.options.ssl={rejectUnauthorized:true,...(this.tlsCA?{ca:await fs.readFile(this.tlsCA,'utf8')}:{})};
-  this.pool=new Pool(this.options);this.pool.on('error',()=>{this.failed=true;});this.writer=await this.pool.connect();
-  this.writer.on('error',()=>{this.failed=true;});
-  const lock=await this.writer.query('SELECT pg_try_advisory_lock(hashtextextended($1,0)) AS acquired',['mapwars-world:'+this.world]);
-  if(!lock.rows[0].acquired){this.writer.release();await this.pool.end();throw Error('This world already has an authoritative writer. Do not run a second simulation against it.');}
-  await this.writer.query('CREATE TABLE IF NOT EXISTS schema_migrations(version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())');
-  for(const file of (await fs.readdir(new URL('./migrations/',import.meta.url))).filter(f=>f.endsWith('.sql')).sort()){
-   const sql=await fs.readFile(new URL('./migrations/'+file,import.meta.url),'utf8'),checksum=tokenHash(sql),old=await this.writer.query('SELECT checksum FROM schema_migrations WHERE version=$1',[file]);
-   if(old.rows.length){if(old.rows[0].checksum!==checksum)throw Error('Applied migration was modified: '+file);continue;}
-   await this.writer.query('BEGIN');try{await this.writer.query(sql);await this.writer.query('INSERT INTO schema_migrations(version,checksum) VALUES($1,$2)',[file,checksum]);await this.writer.query('COMMIT');}catch(e){await this.writer.query('ROLLBACK');throw e;}
+  this.pool=new Pool(this.options);this.pool.on('error',()=>{this.failed=true;});
+  try{
+   this.writer=await this.pool.connect();this.writer.on('error',()=>{this.failed=true;});
+   const lock=await this.writer.query('SELECT pg_try_advisory_lock(hashtextextended($1,0)) AS acquired',['mapwars-world:'+this.world]);
+   if(!lock.rows[0].acquired)throw Error('This world already has an authoritative writer. Do not run a second simulation against it.');
+   await this.writer.query('CREATE TABLE IF NOT EXISTS schema_migrations(version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())');
+   for(const file of (await fs.readdir(new URL('./migrations/',import.meta.url))).filter(f=>f.endsWith('.sql')).sort()){
+    const sql=await fs.readFile(new URL('./migrations/'+file,import.meta.url),'utf8'),checksum=tokenHash(sql),old=await this.writer.query('SELECT checksum FROM schema_migrations WHERE version=$1',[file]);
+    if(old.rows.length){if(old.rows[0].checksum!==checksum)throw Error('Applied migration was modified: '+file);continue;}
+    await this.writer.query('BEGIN');try{await this.writer.query(sql);await this.writer.query('INSERT INTO schema_migrations(version,checksum) VALUES($1,$2)',[file,checksum]);await this.writer.query('COMMIT');}catch(e){await this.writer.query('ROLLBACK');throw e;}
+   }
+   return this;
+  }catch(error){
+   this.writer?.release(true);this.writer=null;await this.pool.end();this.pool=null;throw error;
   }
-  return this;
  }
  async load(){
   const query=(s)=>this.pool.query(s,[this.world]);
   const w=await query('SELECT metadata,revision FROM worlds WHERE id=$1');if(!w.rows.length)return {};
   this.revision=Number(w.rows[0].revision);const s={...w.rows[0].metadata,players:{},owned:{},authSessions:{},accounts:{},emailAccounts:{},gearListings:[],gearOffers:[],battles:{},paymentOrders:{},clans:w.rows[0].metadata.clans||{},plantations:w.rows[0].metadata.plantations||{}};
   const [players,wallets,gear,records,sessions,accounts,emailAccounts]=await Promise.all([
-   query('SELECT * FROM characters WHERE world_id=$1'),query('SELECT * FROM wallets WHERE world_id=$1'),query('SELECT * FROM gear_instances WHERE world_id=$1'),query('SELECT * FROM world_records WHERE world_id=$1'),query('SELECT * FROM sessions WHERE world_id=$1'),query('SELECT * FROM accounts WHERE world_id=$1'),query('SELECT * FROM email_accounts WHERE world_id=$1')]);
+   query('SELECT * FROM characters WHERE world_id=$1'),query('SELECT * FROM wallets WHERE world_id=$1'),query('SELECT * FROM gear_instances WHERE world_id=$1'),query("SELECT * FROM world_records WHERE world_id=$1 AND kind<>'paymentOrders'"),query('SELECT * FROM sessions WHERE world_id=$1'),query('SELECT * FROM accounts WHERE world_id=$1'),query('SELECT * FROM email_accounts WHERE world_id=$1')]);
   for(const row of players.rows)s.players[row.id]={...row.state,gear:[]};
   for(const row of wallets.rows){const p=s.players[row.character_id];if(['diamonds','bonus_diamonds'].includes(row.currency)){p.commerce??={};p.commerce.balanceCents=(p.commerce.balanceCents||0)+Number(row.balance);if(row.currency==='bonus_diamonds')p.commerce.bonusCents=Number(row.balance);}else p[row.currency]=Number(row.balance);}
   const items=new Map(gear.rows.map(i=>[i.id,i.data]));for(const row of gear.rows)if(row.location==='inventory')s.players[row.owner_id].gear.push(row.data);
@@ -95,6 +102,12 @@ export class PostgresStore{
    if(page.rows.length<2000)break;after=page.rows.at(-1).building_id;
   }
   for(const row of records.rows){const d=row.data.itemUid?{...without(row.data,['itemUid']),item:items.get(row.data.itemUid)}:row.data;if(['battles','paymentOrders','clans','plantations'].includes(row.kind))s[row.kind][row.id]=d;else s[row.kind].push(d);}
+  await this.paymentRecords.initialize();
+  const resident=await this.pool.query("SELECT id,octet_length(jsonb_build_object('kind',kind,'id',id,'data',data)::text) AS bytes FROM world_records WHERE world_id=$1 AND kind='paymentOrders' LIMIT $2",[this.world,this.paymentRecords.maxResident+1]);
+  if(resident.rows.length<=this.paymentRecords.maxResident&&resident.rows.reduce((n,row)=>n+row.bytes,0)<=this.paymentRecords.maxBytes){
+   const paymentRows=await this.pool.query("SELECT id,data FROM world_records WHERE world_id=$1 AND kind='paymentOrders' AND id=ANY($2::text[])",[this.world,resident.rows.map(row=>row.id)]);
+   for(const row of paymentRows.rows)s.paymentOrders[row.id]=row.data;
+  }
   for(const row of sessions.rows)s.authSessions[row.token_hash]={...row.data,playerId:row.character_id,expiresAt:new Date(row.expires_at).getTime(),...(row.revoked_at?{revokedAt:new Date(row.revoked_at).getTime()}:{})};
   for(const row of accounts.rows)s.accounts[row.username]={playerId:row.character_id,passwordHash:row.password_hash};
   for(const row of emailAccounts.rows)s.emailAccounts[row.email]={playerId:row.character_id,linkedAt:Number(row.linked_at),...(row.verified_at?{verifiedAt:Number(row.verified_at)}:{})};
@@ -161,8 +174,10 @@ export class PostgresStore{
    if(changes.accounts.removed.length)await c.query('DELETE FROM accounts WHERE world_id=$1 AND username=ANY($2::text[])',[world,changes.accounts.removed]);
    for(const key of changes.identities.removed){const n=key.indexOf(':');await c.query('DELETE FROM auth_identities WHERE world_id=$1 AND provider=$2 AND subject=$3',[world,key.slice(0,n),key.slice(n+1)]);}
    await bulk(`INSERT INTO auth_identities(world_id,provider,subject,character_id,verified_at,label) SELECT $1,provider,subject,character_id,verified_at,label FROM jsonb_to_recordset($2) AS x(provider text,subject text,character_id text,verified_at bigint,label text) ON CONFLICT(world_id,provider,subject) DO UPDATE SET verified_at=EXCLUDED.verified_at,label=EXCLUDED.label WHERE auth_identities.character_id=EXCLUDED.character_id`,changes.identities.changed);
-   await bulk(`INSERT INTO world_records(world_id,kind,id,data) SELECT $1,kind,id,data FROM jsonb_to_recordset($2) AS x(kind text,id text,data jsonb) ON CONFLICT(world_id,kind,id) DO UPDATE SET data=EXCLUDED.data`,changes.records.changed);
-   for(const key of changes.records.removed){const n=key.indexOf(':');await c.query('DELETE FROM world_records WHERE world_id=$1 AND kind=$2 AND id=$3',[world,key.slice(0,n),key.slice(n+1)]);}
+   const recordsWritten=await bulk(`INSERT INTO world_records(world_id,kind,id,data) SELECT $1,kind,id,data FROM jsonb_to_recordset($2) AS x(kind text,id text,data jsonb) ON CONFLICT(world_id,kind,id) DO UPDATE SET data=EXCLUDED.data WHERE world_records.kind<>'paymentOrders' OR CASE WHEN world_records.data->>'recordType'='coinremitterBinding' THEN world_records.data->>'orderId'=EXCLUDED.data->>'orderId' AND EXCLUDED.data->>'recordType'='coinremitterBinding' ELSE coalesce(world_records.data->>'player','')=coalesce(EXCLUDED.data->>'player','') AND coalesce(world_records.data->>'provider','nowpayments')=coalesce(EXCLUDED.data->>'provider','nowpayments') END`,changes.records.changed);
+   if(recordsWritten.rowCount!==changes.records.changed.length)throw Object.assign(Error('Payment identity conflict'),{code:'23505'});
+   await savePaymentBindings(c,world,changes.records.changed);
+   for(const key of changes.records.removed){const n=key.indexOf(':');if(key.slice(0,n)==='paymentOrders')throw Error('Financial records cannot be deleted');await c.query('DELETE FROM world_records WHERE world_id=$1 AND kind=$2 AND id=$3',[world,key.slice(0,n),key.slice(n+1)]);}
    if(events.length)await bulk(`WITH inserted AS (INSERT INTO game_events(world_id,revision,event_type,character_id,entity_id,rules_version,payload) SELECT $1,$3,event_type,character_id,entity_id,'foundation-1',payload FROM jsonb_to_recordset($2) AS x(event_type text,character_id text,entity_id text,payload jsonb) RETURNING id) INSERT INTO outbox(event_id) SELECT id FROM inserted`,events, [revision]);
    // Final account cleanup is committed with world/identity changes. Historical
    // finance remains pseudonymous; messages and uploaded profile images do not.
@@ -174,7 +189,7 @@ export class PostgresStore{
    }
    const receipts=[...(context.receipts||[]),...(context.receipt?[context.receipt]:[])];
    if(receipts.length)await bulk(`INSERT INTO command_receipts(world_id,character_id,request_id,signature,result,revision) SELECT $1,player,id,signature,result,$3 FROM jsonb_to_recordset($2) AS x(player text,id text,signature text,result jsonb)`,receipts, [revision]);
-   await c.query('COMMIT');for(const p of Object.values(state.players)){if(p.ledger?.length>256)p.ledger=p.ledger.slice(-256);this.ledgerSeen.set(p.id,new Set(journalIds.get(p.id)));}this.revision=revision;this.financeSeen=new Set((state.cartelFinance||[]).map(e=>e.id));state.cartelFinancePending=[];for(const [key,change]of Object.entries(changes))if(change.patch){for(const id of change.removed)this.baseline[key].delete(id);for(const [id,text]of change.patch)this.baseline[key].set(id,text);}else this.baseline[key]=change.next;if(state.referrals?.audit.length>2000){state.referrals.audit.splice(0,state.referrals.audit.length-2000);this.baseline.referralAudit=new Map(referralRows(state).referralAudit.map(row=>[row.id,encode(row)]));}if(state.referrals&&Object.keys(state.referrals.clicks).length>10000){const retained=Object.values(state.referrals.clicks).sort((a,b)=>b.createdAt-a.createdAt).slice(0,10000);state.referrals.clicks=Object.fromEntries(retained.map(c=>[c.id,c]));const ids=new Set(retained.map(c=>c.id));this.baseline.referralClicks=new Map([...this.baseline.referralClicks].filter(([id])=>ids.has(id)));}return revision;
+   await c.query('COMMIT');this.paymentRecords.noteCommitted(changes.records.changed,this.baseline.records);for(const p of Object.values(state.players)){if(p.ledger?.length>256)p.ledger=p.ledger.slice(-256);this.ledgerSeen.set(p.id,new Set(journalIds.get(p.id)));}this.revision=revision;this.financeSeen=new Set((state.cartelFinance||[]).map(e=>e.id));state.cartelFinancePending=[];for(const [key,change]of Object.entries(changes))if(change.patch){for(const id of change.removed)this.baseline[key].delete(id);for(const [id,text]of change.patch)this.baseline[key].set(id,text);}else this.baseline[key]=change.next;if(state.referrals?.audit.length>2000){state.referrals.audit.splice(0,state.referrals.audit.length-2000);this.baseline.referralAudit=new Map(referralRows(state).referralAudit.map(row=>[row.id,encode(row)]));}if(state.referrals&&Object.keys(state.referrals.clicks).length>10000){const retained=Object.values(state.referrals.clicks).sort((a,b)=>b.createdAt-a.createdAt).slice(0,10000);state.referrals.clicks=Object.fromEntries(retained.map(c=>[c.id,c]));const ids=new Set(retained.map(c=>c.id));this.baseline.referralClicks=new Map([...this.baseline.referralClicks].filter(([id])=>ids.has(id)));}return revision;
   }catch(e){try{await c.query('ROLLBACK');}catch{this.failed=true;}if(/^08|^57P01$|^ECONN/.test(e.code||''))this.failed=true;throw e;}
  }
  async health(){if(this.failed)return false;await this.pool.query('SELECT 1');return true;}

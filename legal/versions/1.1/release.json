@@ -1,0 +1,37 @@
+{
+  "version": "1.1",
+  "effectiveDate": "2026-11-24",
+  "hash": "30c7119c60358b86385d6b324804b6e7453e3583c6c419786121737c4726323f",
+  "documents": [
+    {
+      "slug": "terms-of-use",
+      "title": "Пользовательское соглашение",
+      "url": "/legal/terms-of-use.html"
+    },
+    {
+      "slug": "privacy-policy",
+      "title": "Политика конфиденциальности",
+      "url": "/legal/privacy-policy.html"
+    },
+    {
+      "slug": "payments-and-refunds",
+      "title": "Политика платежей алмазов и возвратов",
+      "url": "/legal/payments-and-refunds.html"
+    },
+    {
+      "slug": "community-rules",
+      "title": "Правила сообщества",
+      "url": "/legal/community-rules.html"
+    },
+    {
+      "slug": "referrals-and-promotions",
+      "title": "Правила реферальной программы и предложений",
+      "url": "/legal/referrals-and-promotions.html"
+    },
+    {
+      "slug": "cookies-and-storage",
+      "title": "Политика cookies и локального хранения",
+      "url": "/legal/cookies-and-storage.html"
+    }
+  ]
+}

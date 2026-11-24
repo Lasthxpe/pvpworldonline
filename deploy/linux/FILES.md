@@ -22,6 +22,9 @@
 - `deploy/linux/bootstrap.sh`
 - `deploy/linux/common.sh`
 - `deploy/linux/compose.yaml`
+- `deploy/linux/coinremitter.compose.yaml`
+- `deploy/linux/payment-preflight.mjs`
+- `deploy/linux/payment-start-permission.mjs`
 - `deploy/linux/copy-backups.ps1`
 - `deploy/linux/country-manifest.json`
 - `deploy/linux/db-audit.mjs`

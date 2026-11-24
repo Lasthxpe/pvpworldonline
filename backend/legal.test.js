@@ -38,7 +38,7 @@ test('guest approval expires and cannot be forged by setting a version cookie',(
 test('legal API validates checkboxes, records authenticated acceptance and keeps preference independent',async()=>{
  const state={players:{a:{id:'a'}}},runtime={game:{state},run:async f=>f({state})};let response,cookies=[];
  const handler=legalHTTP({runtime,cfg:{production:true},send:(r,s,d)=>response={status:s,data:d},limits:{allow:()=>true},peer:()=>''}),res={getHeader:()=>cookies,setHeader:(k,v)=>cookies=v},req={method:'POST',headers:{}};
- await assert.rejects(handler(req,res,new URL('https://test/api/legal/accept'),state.players.a,{version:'1.0',hash:legalRelease.hash,adult:false,terms:true}));
+ await assert.rejects(handler(req,res,new URL('https://test/api/legal/accept'),state.players.a,{version:legalRelease.version,hash:legalRelease.hash,adult:false,terms:true}));
  await handler(req,res,new URL('https://test/api/legal/preferences'),null,{referralStorage:false});assert.ok(cookies.some(x=>x.startsWith('rmr_device=;')));assert.equal(legalAccepted(state.players.a),false);
- await handler(req,res,new URL('https://test/api/legal/accept'),state.players.a,{version:'1.0',hash:legalRelease.hash,adult:true,terms:true});assert.ok(legalAccepted(state.players.a));assert.equal(response.status,200);
+ await handler(req,res,new URL('https://test/api/legal/accept'),state.players.a,{version:legalRelease.version,hash:legalRelease.hash,adult:true,terms:true});assert.ok(legalAccepted(state.players.a));assert.equal(response.status,200);
 });
