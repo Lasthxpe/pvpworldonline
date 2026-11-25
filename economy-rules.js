@@ -20,4 +20,5 @@ export const diamondValue=cents=>(Math.max(0,cents||0)/100).toLocaleString('ru-R
 
 export const hireCost=p=>p.crew===0?0:Math.round(500*2**Math.min(p.crew,5)*1.065**Math.max(0,p.crew-5)/10)*10;
 
+export const firstCollectionBonus=500;
 export const totalCashbox=p=>['box','mineBox','bankBox','taxiBox','displayBox'].reduce((n,key)=>n+(Number(p[key])||0),0);

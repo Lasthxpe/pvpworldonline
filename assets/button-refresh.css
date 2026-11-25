@@ -46,3 +46,10 @@
 }
 @media(max-width:360px){.player-profile .player-utilities .ui-button{font-size:11px;padding:10px 7px}.player-profile .player-utilities .ui-button svg{width:25px;height:25px;flex-basis:25px;padding:4px}.player-profile .player-core>div{padding:11px 7px!important}.player-profile .player-core strong{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.ui-button{transition:none!important}.ui-button:active{transform:none!important}}
+
+#nav .cash-register .cash-first-bonus{color:#f6dc9d;font-size:10px;line-height:1.15}
+#nav .cash-register:has(.cash-first-bonus)>.cash-copy{gap:2px}
+@media(max-width:800px),(max-height:500px) and (pointer:coarse){
+ #nav .mobile-dock .cash-register .cash-copy b{font-size:clamp(11px,calc(118px / var(--cash-digits,4)),20px);line-height:1.15;white-space:normal;text-overflow:clip}
+ #nav .mobile-dock .cash-register .cash-first-bonus{font-size:9px;line-height:1.1;white-space:normal}
+}

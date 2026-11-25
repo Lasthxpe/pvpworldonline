@@ -83,7 +83,8 @@ for(const type of ['collect','collectPoint','courier'])test(`${type}: positive c
  assert.ok(Math.abs(f.p.cash-before-box-500)<1e-7);
  const again=new Engine(f.points,f.router,await f.store.load()),p=again.state.players[f.p.id];again.accrue(60);
  const runtime=new Runtime(again,f.store),cash=p.cash,nextBox=p.box;
- await runtime.command(p.id,{type:'collect',requestId:'later'});
+ const nextType={collect:'collectPoint',collectPoint:'courier',courier:'collect'}[type];
+ await runtime.command(p.id,{type:nextType,id:f.points[0].id,requestId:'later'});
  assert.ok(Math.abs(p.cash-cash-nextBox)<1e-7);assert.equal(p.firstCollect,true);
 });
 
@@ -141,4 +142,18 @@ test('recap skips legacy/later/no-capture accounts and respects hint preferences
  assert.equal(r.visible({...p,campaign:{...p.campaign,captures:0}},opts),false);
  assert.equal(r.visible(p,opts),true);assert.equal(r.visible({...p,id:'other'},opts),true);
  assert.equal(r.visible(p,opts),false);
+});
+
+test('a capture can finish during movement and leaving range cancels the unfinished job',()=>{
+ const point={id:'capture-house',center:[35,32]},router={nearest:point=>({point})};
+ const g=new Engine([point],router),p=g.join('runner','Runner');
+ const positions=[35,35.00004,34.99996].map(x=>[x,32]);
+ p.pos=[35+(g.snapshot(p.id).stats.radius-1)/94400,32];g.beginMotion(p,[[35.001,32]]);
+ g.tick(.1);assert.equal(p.jobs[0].id,point.id);
+ for(let i=0;i<100&&p.jobs.length;i++)g.tick(.1);
+ assert.equal(g.state.owned[point.id],undefined);assert.equal(p.jobs.length,0);
+ p.pos=positions[0];g.beginMotion(p,Array.from({length:12},(_,i)=>positions[1+i%2]));
+ for(let i=0;i<100&&!g.state.owned[point.id];i++)g.tick(.1);
+ assert.ok(p.route.length>0);assert.equal(g.state.owned[point.id]?.owner,p.id);
+ assert.equal(p.campaign.captures,1);
 });

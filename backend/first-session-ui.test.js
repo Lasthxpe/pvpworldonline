@@ -63,7 +63,7 @@ test('actual campaign updater recaps captures missed during intro, defers to dia
 
 for(const width of [320,360,390,430,1280])test(`money labels and controls render in the existing ${width}px navigation structure`,
  {skip:!domModule},async t=>{
- const f=await browser(t,width),{shell,page}=await import('../royale-ui.js');f.p.cash=4800;f.p.box=.2;
+ const f=await browser(t,width),{shell,page}=await import('../royale-ui.js');f.p.cash=4800;f.p.box=.2;f.p.firstCollect=true;
  const state=f.g.snapshot(f.p.id);shell(state,'');
  assert.equal(document.querySelector('.hud-wallet-label').textContent,'Кошелёк');
  assert.match(document.querySelector('.hud-player').getAttribute('aria-label'),/Кошелёк/);
@@ -81,4 +81,107 @@ test('active help and protection review use actual rates, movement and explicit 
  const crew=crewMenu(g.snapshot(p.id),()=>'<button></button>');assert.ok(!crew.includes('начинаются на остановке'));
  const source=fs.readFileSync(new URL('../campaign-ui.js',import.meta.url),'utf8');
  assert.ok(!source.includes('домов, включая новые'));assert.match(source,/Новые дома включаются за дополнительную оплату/);
+});
+
+test('welcome acknowledges once, allows retry and focuses the map tracker without opening Campaign',
+ {skip:!domModule},async t=>{
+ const f=await browser(t),{updateIntroGuide}=await import('../assets/intro-guide.js'),
+  {updateCampaignUI}=await import('../campaign-ui.js?test='+randomUUID());
+ const proto=f.dom.window.HTMLDialogElement.prototype;
+ if(!proto.showModal)proto.showModal=function(){this.open=true;this.querySelector('[autofocus]')?.focus();};
+ if(!proto.close)proto.close=function(){this.open=false;};
+ const prior=Object.getOwnPropertyDescriptor(globalThis,'performance');let now=0;
+ Object.defineProperty(globalThis,'performance',{configurable:true,value:{now:()=>now}});
+ t.after(()=>Object.defineProperty(globalThis,'performance',prior));
+ const opened=[],controls={open:id=>opened.push(id),toast:()=>{}};
+ const requests=[];let release,ok=false;
+ const introControls={onMap:()=>document.querySelector('.campaign-tracker-open').focus(),action:async command=>{
+  requests.push(command);
+  if(!ok)return new Promise(resolve=>release=resolve);
+  f.state.me.introGuideStage=2;updateCampaignUI(f.state,controls);return true;
+ }};
+ updateCampaignUI(f.state,controls);updateIntroGuide(f.state,introControls);
+ assert.equal(document.querySelector('#campaign-map-cue'),null);
+ now=1500;updateIntroGuide(f.state,introControls);
+ const dialog=document.querySelector('.intro-dialog'),next=dialog.querySelector('[data-intro-next]');
+ assert.equal(next.textContent,'На карту');assert.match(dialog.textContent,/Подходящие здания захватываются автоматически.*Двигаться можно/);
+ const failed=next.onclick();assert.equal(next.disabled,true);
+ dialog.dispatchEvent(new f.dom.window.Event('cancel',{cancelable:true}));
+ assert.deepEqual(requests,[{type:'introGuide',step:2}]);release(false);await failed;
+ assert.equal(next.disabled,false);assert.equal(document.activeElement,next);assert.ok(dialog.open);
+ ok=true;await next.onclick();assert.equal(document.querySelector('.intro-dialog'),null);
+ assert.deepEqual(opened,[]);assert.equal(document.activeElement.className,'campaign-tracker-open');
+ assert.match(document.querySelector('#campaign-map-cue').textContent,/Нажми на дорогу или выбери дом/);
+ assert.doesNotMatch(document.querySelector('.campaign-tracker-copy').textContent,/>/);
+ f.state.me.campaign.captures=1;updateCampaignUI(f.state,controls);
+ assert.equal(document.activeElement.className,'campaign-tracker-open');
+ assert.equal(document.activeElement.getAttribute('aria-describedby'),'campaign-map-cue');
+ assert.match(document.querySelector('#campaign-map-cue').textContent,/другой доступный дом/);
+ document.activeElement.click();assert.deepEqual(opened,['Campaign']);assert.equal(f.state.me.campaign.captures,1);
+});
+
+test('house card distinguishes a route, Stop, in-progress capture and authoritative ownership',async()=>{
+ const {pointView}=await import('../point-ui.js'),{pointDetails}=await import('../point-core.js'),{capturePoint}=await import('../world-systems.js');
+ const id='synthetic-house',g=new Engine([{id,center:spawn}],{nearest:point=>({point})}),p=g.join('synthetic-card','Synthetic');
+ p.pos=spawn;g.beginMotion(p,[[spawn[0]+.001,spawn[1]]]);
+ const btn=(text,type,id)=>'<button data-action="'+type+'" data-id="'+id+'">'+text+'</button>';
+ const view=(overrides={})=>pointView({...g.snapshot(p.id),selectedPoint:id},{...pointDetails(g,p,id),...overrides},btn);
+ assert.match(view(),/data-action="stop" data-id="">Остановиться<\/button>/);
+ assert.match(view(),/Захват автоматический.*двигаться можно/);
+ assert.match(view({inRange:false}),/Подойти к дому/);
+ assert.match(view({capturable:false,safeBlocked:true}),/Чужие здания нельзя захватывать/);
+ assert.match(view({capturable:false,home:true}),/Личный дом нельзя захватить/);
+ assert.match(view({capturable:false,protectionUntil:Date.now()+60000}),/пока действует защита города/);
+ p.jobs=[{id:'other',elapsed:1,duration:5}];assert.match(view(),/мест заняты/);
+ p.jobs=[{id,elapsed:5,duration:5}];assert.match(view(),/aria-valuenow="99"/);assert.match(view(),/Пока никто/);assert.match(view(),/двигаться можно/);
+ capturePoint(g,p,g.pointById.get(id),0);assert.match(view(),/>Ты<\/button>/);assert.doesNotMatch(view(),/data-house-capture/);
+});
+
+test('dock shows the same truthful cash and bonus before collection in visible and accessible copy',
+ {skip:!domModule},async t=>{
+ const {state}=await browser(t),{shell}=await import('../royale-ui.js');
+ for(const [amount,label] of [[0,'Касса пуста'],[.005,'Меньше $1'],[.999,'Меньше $1'],[1,'$1'],[1.257,'$1,25'],[25,'$25'],[99999.999,'$99 999,99'],[120000,'$120 тыс.']]){
+  state.me.box=amount;shell(state,'');
+  const dock=document.querySelector('[data-collect-income]');
+  assert.equal(dock.querySelector('b').textContent,label);assert.equal(dock.disabled,amount===0);
+  assert.ok(dock.getAttribute('aria-label').includes(label));
+  assert.equal(dock.title,dock.getAttribute('aria-label'));
+  assert.equal(dock.querySelector('.cash-first-bonus')?.textContent,amount>0?'Первый сбор +$500':undefined);
+  assert.equal(dock.getAttribute('aria-label').includes('Первый сбор +$500'),amount>0);
+ }
+ state.me.firstCollect=true;shell(state,'');
+ assert.equal(document.querySelector('.cash-first-bonus'),null);
+ assert.equal(document.querySelector('[data-collect-income] small').textContent,'К сбору');
+ assert.doesNotMatch(document.querySelector('[data-collect-income]').getAttribute('aria-label'),/\$500/);
+});
+
+test('income collection shares one pending intent across surfaces and restores controls after failure',
+ {skip:!domModule},async t=>{
+ await browser(t);
+ const {createIncomeCollectionInteraction}=await import('../assets/income-collection-ui.js');
+ const nav=document.querySelector('#nav'),panel=document.createElement('main');
+ nav.innerHTML='<button data-collect-income></button>';
+ panel.innerHTML='<button data-empire-courier></button><button data-action="collectPoint" disabled></button>';
+ document.body.append(panel);
+ let release;const sent=[];
+ const collection=createIncomeCollectionInteraction(action=>{
+  sent.push(action);return new Promise(resolve=>release=resolve);
+ });
+ const courier={type:'courier'},point={type:'collectPoint',id:'synthetic'};
+ const first=collection.run(courier);
+ assert.equal(panel.querySelector('[data-empire-courier]').disabled,true);
+ assert.equal(nav.firstElementChild.getAttribute('aria-busy'),'true');
+ assert.equal(await collection.run(courier),false);
+ assert.equal(await collection.run({type:'collect'}),false);
+ assert.equal(await collection.run(point),false);
+ assert.deepEqual(sent,[courier]);
+ panel.innerHTML='<button data-action="collectPoint"></button><button data-empire-courier disabled></button>';
+ collection.syncControls(panel);
+ assert.equal(panel.firstElementChild.disabled,true);
+ release(false);assert.equal(await first,false);
+ assert.equal(nav.firstElementChild.disabled,false);assert.equal(panel.firstElementChild.disabled,false);
+ assert.equal(panel.lastElementChild.disabled,true);
+ const next=collection.run(point);release(true);assert.equal(await next,true);
+ assert.deepEqual(sent,[courier,point]);
+ assert.equal(panel.firstElementChild.hasAttribute('aria-busy'),false);
 });
