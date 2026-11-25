@@ -51,26 +51,40 @@ export function updateTutorials(state,c){
   // Check relevance before resuming: removed DOM cannot retain follow state.
   if(!lessonContextMatches(current,context,originContext,following)){removeCard();current=null;suspended=false;tutorialScheduler.closed(now);return;}
   if(blocked||busy){if(card){removeCard();suspended=true;}resumeAt=0;return;}
-  if(!card&&suspended){if(!resumeAt)resumeAt=now+1200;if(now<resumeAt)return;mount(current,state);suspended=false;}
+  if(!card&&suspended){if(!resumeAt)resumeAt=now+1200;if(now<resumeAt)return;mount(current);suspended=false;}
   if(card)positionCard();return;
  }
  const l=tutorialScheduler.choose(p,{now,context,blocked,busy});if(!l)return;
- manual=tutorialScheduler.manual===l.id;current=l;originContext=context;following=l.id!=='mining'||!!p.miningGuide?.started;suspended=false;completedAtStart=lessonStatus(p,l)==='completed'||l.id==='combat'&&!!p.combatTutorialCompleted||l.id==='mining'&&!!p.miningGuide?.completed;tutorialScheduler.shown(l,now);mount(l,state);send('shown');
+ manual=tutorialScheduler.manual===l.id;current=l;originContext=context;following=l.id!=='mining'||!!p.miningGuide?.started;suspended=false;completedAtStart=lessonStatus(p,l)==='completed'||l.id==='combat'&&!!p.combatTutorialCompleted||l.id==='mining'&&!!p.miningGuide?.completed;tutorialScheduler.shown(l,now);mount(l);send('shown');
 }
 async function send(event){if(!current||pending)return false;pending=true;const id=current.id;try{return await controls.action({type:'tutorialEvent',id,event});}finally{pending=false;}}
-function mount(l,state){
- removeCard();card=document.createElement('aside');card.id='tutorial-coach';card.className='tutorial-coach';const ownCard=card;card.setAttribute('role','region');card.setAttribute('aria-label','Обучение: '+l.title);if(following)card.dataset.follow='true';
- const heading=document.createElement('div');heading.className='tutorial-heading';heading.innerHTML=interfaceIcon('help');const text=document.createElement('div');text.innerHTML='<small>КАК ИГРАТЬ · '+(completedAtStart?'ПОВТОР':'ПО ШАГАМ')+'</small>';const h=document.createElement('h3');h.textContent=l.title;text.append(h);heading.append(text);card.append(heading);
+function lessonTarget(l){
+ if(l.target==='#map')return null;
+ const mining=l.id==='mining'?controls.getState().me.miningGuide:null;
+ return resolveTarget(l.id==='mining'&&!mining?.started&&!mining?.completed?'[data-mining="guide"]':l.target);
+}
+function mount(l){
+ removeCard();card=document.createElement('aside');card.id='tutorial-coach';card.className='tutorial-coach';const ownCard=card;card.setAttribute('role','region');card.setAttribute('aria-label','Обучение: '+l.title);
+ const heading=document.createElement('div');heading.className='tutorial-heading';heading.innerHTML=interfaceIcon('help');const h=document.createElement('h3');h.textContent=l.title;heading.append(h);card.append(heading);
  const body=document.createElement('p');body.textContent=l.body;card.append(body);
- const buttons=document.createElement('div');buttons.className='tutorial-actions';const go=document.createElement('button');go.textContent='Показать';const ack=document.createElement('button');ack.textContent='Понятно';ack.className='secondary';const later=document.createElement('button');later.textContent='Позже';later.className='secondary';buttons.append(go,ack,later);card.append(buttons);
+ const buttons=document.createElement('div');buttons.className='tutorial-actions';
+ const ack=document.createElement('button');ack.type='button';ack.textContent='Понятно';
+ const more=document.createElement('button');more.type='button';more.className='secondary';more.textContent='Подробнее';
+ buttons.append(ack,more);card.append(buttons);
  const status=document.createElement('small');status.className='tutorial-feedback';status.setAttribute('role','status');card.append(status);
- const finish=async event=>{if(pending)return;buttons.querySelectorAll('button').forEach(b=>b.disabled=true);const ok=await send(event);if(card!==ownCard||current?.id!==l.id)return;if(ok){removeCard();current=null;tutorialScheduler.closed(performance.now());}else{buttons.querySelectorAll('button').forEach(b=>b.disabled=false);status.textContent='Не удалось сохранить. Попробуй ещё раз — награды не изменились.';}};
- ack.onclick=()=>finish('ack');later.onclick=()=>finish('defer');
+ const finish=async event=>{
+  if(pending)return false;
+  ack.disabled=more.disabled=true;
+  const ok=await send(event);
+  if(card!==ownCard||current!==l)return false;
+  if(!ok){ack.disabled=more.disabled=false;status.textContent='Не удалось сохранить. Попробуй ещё раз — награды не изменились.';return false;}
+  removeCard();current=null;tutorialScheduler.closed(performance.now());return true;
+ };
+ ack.onclick=()=>finish('ack');
+ more.onclick=async()=>{if(await finish('defer')){selectGuideArticle(l.id);controls.open('Guide');}};
  card.dismissLesson=()=>finish('defer');
- go.onclick=async()=>{if(l.id==='mining'&&!state.me.miningGuide?.started&&!state.me.miningGuide?.completed){go.disabled=true;if(!await controls.action({type:'miningGuideStart'})){go.disabled=false;status.textContent='Не удалось начать. Попробуй ещё раз.';return;}go.disabled=false;}if(card!==ownCard||current?.id!==l.id)return;following=true;controls.navigate(l);card.dataset.follow='true';target?.classList.remove('tutorial-target');target=l.target==='#map'?null:resolveTarget(l.target);if(target){target.classList.add('tutorial-target');target.scrollIntoView({block:'nearest',behavior:'instant'});status.textContent='Нажми выделенную кнопку. Действие остаётся за тобой.';}else{status.textContent='Раздел открыт. Если нужной кнопки ещё нет, сначала выбери подходящий дом или предмет.';}positionCard();};
- const more=document.createElement('button');more.className='tutorial-reference';more.textContent='Статья в руководстве';more.onclick=()=>{const id=l.id;finish('defer').then(()=>{if(!current){selectGuideArticle(id);controls.open('Guide');}});};card.append(more);
  card.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish('defer');}};
- document.body.append(card);if(following&&l.target!=='#map'){target=resolveTarget(l.target);target?.classList.add('tutorial-target');target?.scrollIntoView({block:'nearest',behavior:'instant'});}guidanceOpened();positionCard();if(manual)go.focus({preventScroll:true});
+ document.body.append(card);target=lessonTarget(l);target?.classList.add('tutorial-target');target?.scrollIntoView({block:'nearest',behavior:'instant'});guidanceOpened();positionCard();if(manual)ack.focus({preventScroll:true});
 }
 export function coachPlacement({width,height,top=0,left=0,cardWidth,cardHeight,target,navTop=height}){
  const gap=12,xMin=left+gap,xMax=left+width-cardWidth-gap,yMin=top+gap,yMax=Math.max(yMin,Math.min(top+height-gap,navTop-gap)-cardHeight);
@@ -98,8 +112,7 @@ function measureCard(width,height){
  return measurements={key,expanded,compact};
 }
 function positionCard(){if(!card)return;const vp=window.visualViewport,width=vp?.width||innerWidth,height=vp?.height||innerHeight,top=vp?.offsetTop||0,left=vp?.offsetLeft||0;const editing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);card.hidden=editing;if(editing)return;
- if(target&&!target.isConnected)target=null;
- if(card.dataset.follow==='true'){const next=current.target==='#map'?null:resolveTarget(current.target);if(next!==target){target?.classList.remove('tutorial-target');target=next;target?.classList.add('tutorial-target');}}
+ const next=lessonTarget(current);if(next!==target){target?.classList.remove('tutorial-target');target=next;target?.classList.add('tutorial-target');}
  const rect=target?.getBoundingClientRect(),nav=document.querySelector('#nav')?.getBoundingClientRect(),sizes=measureCard(width,height);
  const safe=coachLayout({width,height,top,left,cardWidth:card.offsetWidth,target:rect,navTop:nav?.top>top?nav.top:top+height},sizes.expanded,sizes.compact);
  card.classList.toggle('tutorial-compact',safe.compact);const value=safe.x+':'+safe.y;if(value!==lastPosition){card.style.left=safe.x+'px';card.style.top=safe.y+'px';lastPosition=value;}
