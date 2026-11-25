@@ -33,13 +33,13 @@ export function campaignMarketLesson(state){
 }
 export function campaignHelp(){return '';}
 const firstCaptureRecap=new FirstCaptureRecap();
-let playerId='',revision=null,stepKey='';
+let playerId='',revision=null,stepKey='',recapTimer;
 export function updateCampaignUI(state,{open,toast,hints=true}){
  const p=state.me,c=p.campaign;let tracker=document.querySelector('#campaign-tracker');
  document.body.classList.toggle('campaign-active',!!c?.active&&!c.completedAt);
  if(playerId!==p.id){playerId=p.id;revision=c?.revision;stepKey='';}
  if(c&&revision!==c.revision){const r=c.lastReward;if(r)toast(`${c.completedAt?'Путь к империи пройден':'Глава завершена'} · +${num(r.xp)} XP · +$${num(r.cash)}${r.gear?' · Редкая вещь: '+r.gear.name:''} · ур. ${state.stats.level}`);revision=c.revision;}
- const objective=campaignObjective(p);if(!objective){tracker?.remove();return;}
+ const objective=campaignObjective(p);if(!objective){window.clearTimeout(recapTimer);tracker?.remove();stepKey='';return;}
  if(!tracker){tracker=document.createElement('aside');tracker.id='campaign-tracker';tracker.setAttribute('aria-label',campaignRules.name);document.body.append(tracker);}
  const chapter=campaignChaptersFor(p)[c.chapter],progress=objective.id==='captures'?`${Math.max(0,Math.min(chapter.captures,c.captures-campaignCaptureTarget(c.chapter-1,p)))}/${chapter.captures}`:'';
  const captureRemaining=objective.id==='captures'?Math.max(0,campaignCaptureTarget(c.chapter,p)-c.captures):0,objectiveText=objective.id==='captures'?'Захвати ещё '+captureRemaining+' '+(captureRemaining%100>=11&&captureRemaining%100<=14?'домов':captureRemaining%10===1?'дом':captureRemaining%10>=2&&captureRemaining%10<=4?'дома':'домов'):objective.text;
@@ -49,11 +49,12 @@ export function updateCampaignUI(state,{open,toast,hints=true}){
   ? (c.captures>0?'Нажми на дорогу или выбери другой доступный дом.':'Нажми на дорогу или выбери дом, чтобы подойти.') : '';
  const key=c.chapter+':'+objective.id+':'+progress+':'+recap+':'+mapCue;
  if(key===stepKey)return;stepKey=key;
+ window.clearTimeout(recapTimer);
  const active=document.activeElement;
  const focusedControl=tracker.contains(active)&&(active.matches('.campaign-tracker-toggle')?'.campaign-tracker-toggle':
   active.matches('.campaign-first-recap button')&&recap?'.campaign-first-recap button':'.campaign-tracker-open');
  tracker.classList.toggle('is-minimized',trackerMinimized);tracker.innerHTML=`<button class="campaign-tracker-open" type="button" aria-label="${campaignRules.name}: ${objectiveText}${progress?' '+progress:''}"${mapCue?' aria-describedby="campaign-map-cue"':''}><span class="campaign-tracker-mark" aria-hidden="true">${c.chapter+1}</span><span class="campaign-tracker-copy"><small>ПУТЬ К ИМПЕРИИ · ${c.chapter+1}/9</small><b>${objectiveText}</b><span>${objective.id==='claim'?'НАГРАДА ГОТОВА · ':progress?`<strong>${progress} зданий</strong> · `:''}+${num(chapter.xp)} XP · $${num(chapter.cash)}</span>${mapCue?`<span id="campaign-map-cue">${mapCue}</span>`:''}</span><span class="campaign-tracker-arrow" aria-hidden="true">›</span></button><button class="campaign-tracker-toggle" type="button" aria-label="${trackerMinimized?'Развернуть задание':'Свернуть задание'}" aria-expanded="${!trackerMinimized}">${trackerMinimized?'＋':'−'}</button>`;
- if(recap){const note=document.createElement('div');note.className='campaign-first-recap';note.setAttribute('role','note');note.setAttribute('aria-label','Первый захват');const text=document.createElement('p');text.textContent=firstCaptureRecapText;const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Закрыть объяснение первого захвата');close.onclick=()=>{firstCaptureRecap.dismiss(p.id);stepKey='';updateCampaignUI(state,{open,toast,hints});};note.append(text,close);tracker.append(note);}
+ if(recap){const note=document.createElement('div');note.className='campaign-first-recap';note.setAttribute('role','note');note.setAttribute('aria-label','Первый захват');const text=document.createElement('p');text.textContent=firstCaptureRecapText;const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Закрыть объяснение первого захвата');const dismiss=()=>{const focused=document.activeElement===close;firstCaptureRecap.dismiss(p.id);note.remove();stepKey='';if(focused)tracker.querySelector('.campaign-tracker-open')?.focus({preventScroll:true});};close.onclick=()=>{window.clearTimeout(recapTimer);dismiss();};note.append(text,close);tracker.append(note);recapTimer=window.setTimeout(dismiss,Math.max(0,firstCaptureRecap.until-performance.now()));}
  tracker.querySelector('.campaign-tracker-open').onclick=()=>open('Campaign');tracker.querySelector('.campaign-tracker-toggle').onclick=()=>{trackerMinimized=!trackerMinimized;try{localStorage.setItem('pvp-campaign-minimized',trackerMinimized?'1':'0');}catch{}document.body.classList.toggle('campaign-minimized',trackerMinimized);stepKey='';updateCampaignUI(state,{open,toast,hints});};document.body.classList.toggle('campaign-minimized',trackerMinimized);
  if(focusedControl)tracker.querySelector(focusedControl)?.focus({preventScroll:true});
 }

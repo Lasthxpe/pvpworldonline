@@ -1,26 +1,10 @@
-import {guidanceReady,guidanceOpened} from './guidance-flow.js';
 import {ui,money} from '../royale-ui.js';
 import {hireCost} from '../economy-rules.js';
 import {maxCrewEnergy,effectiveCrew,energyRecoveryPerMinute} from '../gear-rules.js';
-import {crewRecruitGuidePending} from '../crew-recruitment.js';
 const form=(n,one,few,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many;
 export function crewMenu(state,btn){
  const p=state.me,s=state.stats,cap=s.hireCrewCap??s.crewCap,active=p.energy>=1?Math.min(effectiveCrew(p),s.crewCap):0,energyCap=Math.ceil(maxCrewEnergy(p)),energy=Math.floor(p.energy),cost=hireCost(p),full=p.crew>=cap;
  const pending=ui.hiringPlayer===p.id;
  const hire=btn(pending?'Нанимаем…':full?'Лимит достигнут':p.crew?'Нанять · '+money(cost):'Нанять бесплатно','hire','',full||pending,`data-hire-crew="${p.crew}" data-hire-max-cost="${cost}"${pending?' aria-busy="true"':''}`);
  return `<div class="crew-command"><section class="crew-recruit-card"><div class="crew-recruit-top"><div class="crew-count"><strong>${effectiveCrew(p)}</strong><span>/ ${s.crewCap}</span><small>наёмников в банде</small></div><div class="crew-hire ${ui.crewRecruitGuide&&p.crew===0?'crew-recruit-target':''}">${hire}</div></div><div class="crew-cap-track" role="progressbar" aria-label="Вместимость банды" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${Math.min(p.crew,cap)}"><i style="width:${Math.min(100,p.crew/Math.max(1,cap)*100)}%"></i></div><p class="crew-recruit-note">${p.crew} нанято${effectiveCrew(p)>p.crew?` · +${effectiveCrew(p)-p.crew} от снаряжения`:""} · Мест для найма: ${cap}<br>${full?'Каждый уровень даёт ещё 2 места, до 100.':p.crew?'Следующий наёмник: '+money(cost):'Первый наёмник — бесплатно. Без зарплаты.'}</p><div class="crew-capture-total"><span>Одновременно захватываешь</span><b>${1+active} ${form(1+active,'точку','точки','точек')}</b></div><small>Ты + ${active} ${form(active,'помощник','помощника','помощников')} · у каждого своя полоса захвата</small>${ui.crewRecruitGuide&&p.crew===0?'<p class="crew-first-hint">↑ Нажми «Нанять бесплатно», чтобы получить первого помощника.</p>':''}</section><section class="crew-energy-card"><div class="crew-section-title"><h3>Энергия банды</h3><b>${energy.toLocaleString('ru-RU')} <span>/ ${energyCap.toLocaleString('ru-RU')}</span></b></div><div class="crew-energy-track" role="progressbar" aria-label="Энергия банды" aria-valuemin="0" aria-valuemax="${energyCap}" aria-valuenow="${Math.min(energy,energyCap)}"><i style="width:${Math.min(100,p.energy/energyCap*100)}%"></i></div><div class="crew-energy-caption"><span>+${energyRecoveryPerMinute} в минуту</span><span>1 захват = 1 энергия</span></div>${btn('Восстановить · фастфуд','panel','Food')}</section><div class="crew-quick-stats"><div><small>Радиус захвата</small><b>${Math.ceil(s.radius)} м</b></div><div><small>Один захват</small><b>${Number(s.captureSeconds.toFixed(1)).toLocaleString('ru-RU')} с</b></div></div><details class="crew-help"><summary>Как это работает</summary><p>Каждый активный наёмник захватывает ещё одно здание в твоей зоне. Каждый уровень даёт 2 места для наёмников, до 100. Банда добавляет по 1 м к радиусу, максимум 50 м.</p><p>У всей банды одна шкала энергии. При нуле помощники отдыхают, а ты продолжаешь сам. Энергия восстанавливается сама или едой.</p><p>Захват начинается и в движении. Чтобы завершить его, оставайся в радиусе дома весь таймер.</p></details></div>`;
-}
-const offered=new Set();
-export function showCrewRecruitGuide(state,{action,open}){
- const p=state.me;if(p.introGuideStage===0||p.introGuideStage===1)return;
- if(p.crew>0){ui.crewRecruitGuide=false;const d=document.querySelector('#crew-recruit-guide');if(d){d.close();d.remove();}return;}
- if(!guidanceReady(state)||document.body.classList.contains('panel-open')||!crewRecruitGuidePending(p)||offered.has(p.id)||document.querySelector('dialog[open]')||p.activeFight)return;
- offered.add(p.id);
- const dialog=document.createElement('dialog');dialog.id='crew-recruit-guide';dialog.className='crew-recruit-guide';dialog.setAttribute('aria-labelledby','crew-recruit-title');
- dialog.innerHTML='<button class="crew-recruit-close" aria-label="Закрыть подсказку о наёмниках">×</button><span class="crew-recruit-eyebrow">ПЕРВЫЕ 3 ЗАХВАТА</span><h2 id="crew-recruit-title">Вдвоём — быстрее</h2><p>Наёмник захватывает ещё один дом рядом с тобой — со своей полосой прогресса. У всей банды общая энергия.</p><div class="crew-recruit-free"><b>Первый наёмник бесплатно</b><span>Без зарплаты и дополнительных условий</span></div><button class="crew-recruit-continue">Показать, где нанять →</button><button class="crew-recruit-later">Позже</button>';
- const dismiss=()=>{dialog.close();dialog.remove();action({type:'crewRecruitGuide'});};
- dialog.querySelector('.crew-recruit-close').onclick=dismiss;dialog.querySelector('.crew-recruit-later').onclick=dismiss;
- dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
- dialog.querySelector('.crew-recruit-continue').onclick=()=>{dismiss();ui.crewRecruitGuide=true;open('Crew');document.querySelector('.crew-hire button')?.focus({preventScroll:true});};
- document.body.append(dialog);guidanceOpened();dialog.showModal();
 }

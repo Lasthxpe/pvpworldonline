@@ -54,9 +54,8 @@ test('actual campaign updater recaps captures missed during intro, defers to dia
  const before=structuredClone(f.state.me);updateCampaignUI(f.state,controls);
  let note=document.querySelector('.campaign-first-recap');assert.ok(note);assert.equal(note.getAttribute('role'),'note');
  assert.match(note.textContent,/Первый захват засчитан/);assert.equal(popups,0);assert.deepEqual(f.state.me,before);
- const dialog=document.createElement('dialog');dialog.open=true;document.body.append(dialog);updateCampaignUI(f.state,controls);
- assert.equal(document.querySelector('.campaign-first-recap'),null);dialog.remove();updateCampaignUI(f.state,controls);now+=7000;updateCampaignUI(f.state,controls);
- note=document.querySelector('.campaign-first-recap');assert.ok(note);note.querySelector('button').focus();note.querySelector('button').click();
+ now+=4999;updateCampaignUI(f.state,controls);
+ note=document.querySelector('.campaign-first-recap');assert.ok(note);note.querySelector('button').focus();now+=1;updateCampaignUI(f.state,controls);assert.equal(document.activeElement.className,'campaign-tracker-open');
  assert.equal(document.querySelector('.campaign-first-recap'),null);updateCampaignUI(f.state,controls);assert.equal(document.querySelector('.campaign-first-recap'),null);
  assert.deepEqual(f.state.me,before);assert.equal(popups,0);
 });
@@ -106,9 +105,11 @@ test('welcome acknowledges once, allows retry and focuses the map tracker withou
  const dialog=document.querySelector('.intro-dialog'),next=dialog.querySelector('[data-intro-next]');
  assert.equal(next.textContent,'На карту');assert.match(dialog.textContent,/Подходящие здания захватываются автоматически.*Двигаться можно/);
  const failed=next.onclick();assert.equal(next.disabled,true);
+ const status=dialog.querySelector('[role="status"]');assert.match(status.textContent,/Сохраняем/);
  dialog.dispatchEvent(new f.dom.window.Event('cancel',{cancelable:true}));
  assert.deepEqual(requests,[{type:'introGuide',step:2}]);release(false);await failed;
  assert.equal(next.disabled,false);assert.equal(document.activeElement,next);assert.ok(dialog.open);
+ assert.match(status.textContent,/Не удалось сохранить/);
  ok=true;await next.onclick();assert.equal(document.querySelector('.intro-dialog'),null);
  assert.deepEqual(opened,[]);assert.equal(document.activeElement.className,'campaign-tracker-open');
  assert.match(document.querySelector('#campaign-map-cue').textContent,/Нажми на дорогу или выбери дом/);
@@ -135,12 +136,16 @@ test('house card distinguishes a route, Stop, in-progress capture and authoritat
  p.jobs=[{id:'other',elapsed:1,duration:5}];assert.match(view(),/мест заняты/);
  p.jobs=[{id,elapsed:5,duration:5}];assert.match(view(),/aria-valuenow="99"/);assert.match(view(),/Пока никто/);assert.match(view(),/двигаться можно/);
  capturePoint(g,p,g.pointById.get(id),0);assert.match(view(),/>Ты<\/button>/);assert.doesNotMatch(view(),/data-house-capture/);
+ assert.match(view({cash:.004}),/Меньше \$0,01/);
+ assert.match(view({cash:.004}),/Собрать из кассы/);
+ assert.match(view({cash:.004}),/Первый сбор \+\$500/);
+ assert.doesNotMatch(view({cash:0}),/Первый сбор/);
 });
 
 test('dock shows the same truthful cash and bonus before collection in visible and accessible copy',
  {skip:!domModule},async t=>{
  const {state}=await browser(t),{shell}=await import('../royale-ui.js');
- for(const [amount,label] of [[0,'Касса пуста'],[.005,'Меньше $1'],[.999,'Меньше $1'],[1,'$1'],[1.257,'$1,25'],[25,'$25'],[99999.999,'$99 999,99'],[120000,'$120 тыс.']]){
+ for(const [amount,label] of [[0,'Касса пуста'],[.005,'Меньше $1'],[.999,'Меньше $1'],[1,'$1'],[1.257,'$1'],[25,'$25'],[99999.999,'$99 999'],[120000,'$120 тыс.']]){
   state.me.box=amount;shell(state,'');
   const dock=document.querySelector('[data-collect-income]');
   assert.equal(dock.querySelector('b').textContent,label);assert.equal(dock.disabled,amount===0);
@@ -153,6 +158,63 @@ test('dock shows the same truthful cash and bonus before collection in visible a
  assert.equal(document.querySelector('.cash-first-bonus'),null);
  assert.equal(document.querySelector('[data-collect-income] small').textContent,'К сбору');
  assert.doesNotMatch(document.querySelector('[data-collect-income]').getAttribute('aria-label'),/\$500/);
+ state.me.cash=500.039;shell(state,'');
+ const {systemsHud}=await import('../systems-ui.js');systemsHud(state);
+ assert.equal(document.querySelector('.hud-player b').textContent,'$500');
+ assert.match(document.querySelector('.hud-player').getAttribute('aria-label'),/\$500\. Мой профиль/);
+});
+
+test('shared guide accepts one early exit and drops stale intent after changing panels',
+ {skip:!domModule},async t=>{
+ const {state}=await browser(t),{requestTutorial,updateTutorials}=await import('../assets/tutorial-coordinator.js?test='+randomUUID());
+ state.me.tutorials={visits:{map:true}};
+ const events=[],panels=[];let release;
+ const c={panel:null,getState:()=>state,navigate:()=>{},open:id=>panels.push(id),action:({event})=>{
+  events.push(event);
+  return event==='shown'?new Promise(resolve=>{release=resolve;}):Promise.resolve(true);
+ }};
+ function show(){assert.equal(requestTutorial('map',state,c),true);updateTutorials(state,c);return document.querySelector('#tutorial-coach');}
+ let card=show();const [ack,more]=card.querySelectorAll('button');
+ const first=ack.onclick();assert.equal(ack.disabled,true);assert.match(card.querySelector('[role="status"]').textContent,/Сохраняем/);
+ await more.onclick();assert.deepEqual(events,['shown']);
+ release(false);await first;assert.deepEqual(events,['shown','ack']);assert.equal(card.isConnected,false);
+ card=show();const stale=card.querySelector('.secondary').onclick();
+ c.panel='Guide';updateTutorials(state,c);assert.equal(card.isConnected,false);
+ release(true);await stale;
+ assert.deepEqual(events,['shown','ack','shown']);assert.deepEqual(panels,[]);
+});
+
+test('Crew dock pulses at twenty captures until opened or already hired',
+ {skip:!domModule},async t=>{
+ const {state}=await browser(t),{shell,ui}=await import('../royale-ui.js');
+ const pulse=()=>{shell(state,'');return !!document.querySelector('#nav [data-menu="Crew"].crew-invitation');};
+ state.me.lifetimeCaptures=19;assert.equal(pulse(),false);
+ state.me.lifetimeCaptures=20;assert.equal(pulse(),true);assert.equal(pulse(),true);
+ ui.crewInviteOpening=state.me.id;assert.equal(pulse(),false);ui.crewInviteOpening=null;
+ state.me.crewRecruitGuideSeen=true;assert.equal(pulse(),false);
+ state.me.crewRecruitGuideSeen=false;state.me.crew=1;assert.equal(pulse(),false);
+});
+
+test('vehicle guide highlights the whole row and only guides to exit after confirmed Primus purchase',
+ {skip:!domModule},async t=>{
+ const {state,dom}=await browser(t),{updateFirstVehicle}=await import('../assets/first-vehicle-guide.js?test='+randomUUID());
+ const drawer=document.createElement('section');drawer.id='drawer';document.body.append(drawer);
+ drawer.innerHTML='<button id="close">×</button><article class="garage-row" data-garage-vehicle="primus"><button data-vehicle-preview="primus">Примус</button><button data-vehicle-preview="primus">›</button></article>';
+ const proto=dom.window.HTMLElement.prototype;
+ proto.getBoundingClientRect=()=>({width:360,height:60});proto.scrollIntoView=()=>{};
+ const c={panel:'Garage'},p=state.me;p.firstVehicle={status:'active',grantedAt:1};p.introGuideStage=2;p.cash=3000;
+ updateFirstVehicle(state,c);
+ const row=drawer.querySelector('.garage-row');assert.equal(row.querySelectorAll('button').length,2);assert.ok(row.classList.contains('tutorial-target'));
+ row.outerHTML='<span hidden data-vehicle-preview="primus" aria-pressed="true"></span><button data-action="buyVehicle" data-id="primus">Купить</button>';
+ updateFirstVehicle(state,c);const buy=drawer.querySelector('[data-action="buyVehicle"]'),close=drawer.querySelector('#close');
+ assert.ok(buy.classList.contains('tutorial-target'));
+ const confirm=document.createElement('dialog');confirm.open=true;document.body.append(confirm);updateFirstVehicle(state,c);
+ assert.ok(!close.classList.contains('tutorial-target'));
+ confirm.remove();updateFirstVehicle(state,c);assert.ok(buy.classList.contains('tutorial-target'));
+ p.firstVehicle.status='completed';p.vehicle='primus';updateFirstVehicle(state,c);
+ assert.ok(close.classList.contains('tutorial-target'));assert.ok(!buy.classList.contains('tutorial-target'));
+ c.panel=null;updateFirstVehicle(state,c);c.panel='Garage';updateFirstVehicle(state,c);
+ assert.ok(!close.classList.contains('tutorial-target'));
 });
 
 test('income collection shares one pending intent across surfaces and restores controls after failure',

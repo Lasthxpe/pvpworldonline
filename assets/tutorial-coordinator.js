@@ -29,13 +29,8 @@ export function criticalGuidanceState(state){const p=state.me;return !!p.activeF
 function unsafe(state){const join=document.querySelector('#join');return document.hidden||criticalGuidanceState(state)||!!document.querySelector('dialog[open],.legal-overlay,[data-checkout-active]')||!!(join&&join.style.display!=='none');}
 export function lessonContextMatches(l,context,origin,following=false){return context===(following?(l.context||l.panel):origin);}
 export function helpAvailable(p,id){const l=lessonById(id);return lessonEligible(p,l)&&!['completed','dismissed','deferred'].includes(lessonStatus(p,l));}
-export function updateHelpInvitations(state){
- // A small marker replaces the automatic third-capture recruitment popup.
- const crew=helpAvailable(state.me,'crew')&&state.me.crew===0;
- document.querySelectorAll('#nav [data-menu="Crew"] .dock-glyph').forEach(el=>el.classList.toggle('help-available',crew));
-}
 export function campaignHelpLesson(destination,p){
- return ({Protection:'protection',Crew:'crew',Home:'home',Starter:p.campaign?.learned?.equipped?'enhancement':'equipment',Workshop:'workshop',Combat:'combat',MarketGear:'market',Listing:'market',Compare:'market',Trade:'trading',Daily:'goals',Clans:'cartels',Specializations:'specializations'})[destination]||null;
+ return ({Protection:'protection',Home:'home',Starter:p.campaign?.learned?.equipped?'enhancement':'equipment',Workshop:'workshop',Combat:'combat',MarketGear:'market',Listing:'market',Compare:'market',Trade:'trading',Daily:'goals',Clans:'cartels',Specializations:'specializations'})[destination]||null;
 }
 export function updateTutorials(state,c){
  const now=performance.now(),p=state.me;controls=c;
@@ -46,24 +41,24 @@ export function updateTutorials(state,c){
  if(p.activeFight||p.territoryFight||state.combat)document.querySelectorAll('dialog.intro-dialog,dialog#mining-intro').forEach(d=>{d.close();d.remove();});
  const visited=tutorialLessons.find(l=>(l.context||l.panel)===context&&lessonEligible(p,l));if(visited&&!p.tutorials?.visits?.[visited.id]&&!visitsInFlight.has(p.id+':'+visited.id)){const key=p.id+':'+visited.id;visitsInFlight.add(key);c.action({type:'tutorialEvent',id:visited.id,event:'visit'}).then(ok=>{if(!ok)visitsInFlight.delete(key);});}
  if(current){
-  const finishedEncounter=current.id==='combat'&&p.combatTutorialCompleted||current.id==='mining'&&p.miningGuide?.completed;
+  const finishedEncounter=current.id==='combat'&&p.combatTutorialCompleted||current.id==='mining'&&p.miningGuide?.completed||current.id==='crew'&&p.crew>0;
   if(!pending&&(!manual&&lessonStatus(p,current)==='completed'||!completedAtStart&&finishedEncounter)){removeCard();current=null;suspended=false;tutorialScheduler.closed(now);return;}
   // Check relevance before resuming: removed DOM cannot retain follow state.
   if(!lessonContextMatches(current,context,originContext,following)){removeCard();current=null;suspended=false;tutorialScheduler.closed(now);return;}
   if(blocked||busy){if(card){removeCard();suspended=true;}resumeAt=0;return;}
-  if(!card&&suspended){if(!resumeAt)resumeAt=now+1200;if(now<resumeAt)return;mount(current);suspended=false;}
+  if(!card&&suspended){if(!resumeAt)resumeAt=now+1200;if(now<resumeAt||pending)return;mount(current);suspended=false;}
   if(card)positionCard();return;
  }
- const l=tutorialScheduler.choose(p,{now,context,blocked,busy});if(!l)return;
- manual=tutorialScheduler.manual===l.id;current=l;originContext=context;following=l.id!=='mining'||!!p.miningGuide?.started;suspended=false;completedAtStart=lessonStatus(p,l)==='completed'||l.id==='combat'&&!!p.combatTutorialCompleted||l.id==='mining'&&!!p.miningGuide?.completed;tutorialScheduler.shown(l,now);mount(l);send('shown');
+ const l=tutorialScheduler.choose(p,{now,context,blocked,busy:busy||pending});if(!l)return;
+ manual=tutorialScheduler.manual===l.id;current=l;originContext=context;following=l.id!=='mining'||!!p.miningGuide?.started;suspended=false;completedAtStart=lessonStatus(p,l)==='completed'||l.id==='combat'&&!!p.combatTutorialCompleted||l.id==='mining'&&!!p.miningGuide?.completed;tutorialScheduler.shown(l,now);mount(l,send('shown'));
 }
-async function send(event){if(!current||pending)return false;pending=true;const id=current.id;try{return await controls.action({type:'tutorialEvent',id,event});}finally{pending=false;}}
+async function send(event){if(!current||pending)return false;pending=true;const id=current.id;try{return await controls.action({type:'tutorialEvent',id,event});}catch{return false;}finally{pending=false;}}
 function lessonTarget(l){
  if(l.target==='#map')return null;
  const mining=l.id==='mining'?controls.getState().me.miningGuide:null;
  return resolveTarget(l.id==='mining'&&!mining?.started&&!mining?.completed?'[data-mining="guide"]':l.target);
 }
-function mount(l){
+function mount(l,shown){
  removeCard();card=document.createElement('aside');card.id='tutorial-coach';card.className='tutorial-coach';const ownCard=card;card.setAttribute('role','region');card.setAttribute('aria-label','Обучение: '+l.title);
  const heading=document.createElement('div');heading.className='tutorial-heading';heading.innerHTML=interfaceIcon('help');const h=document.createElement('h3');h.textContent=l.title;heading.append(h);card.append(heading);
  const body=document.createElement('p');body.textContent=l.body;card.append(body);
@@ -73,8 +68,11 @@ function mount(l){
  buttons.append(ack,more);card.append(buttons);
  const status=document.createElement('small');status.className='tutorial-feedback';status.setAttribute('role','status');card.append(status);
  const finish=async event=>{
-  if(pending)return false;
+  if(ack.disabled)return false;
   ack.disabled=more.disabled=true;
+  status.textContent='Сохраняем…';
+  await shown;
+  if(card!==ownCard||current!==l)return false;
   const ok=await send(event);
   if(card!==ownCard||current!==l)return false;
   if(!ok){ack.disabled=more.disabled=false;status.textContent='Не удалось сохранить. Попробуй ещё раз — награды не изменились.';return false;}

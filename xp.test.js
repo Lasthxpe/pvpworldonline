@@ -12,13 +12,13 @@ import {dailyGoal} from './progression-actions.js';
 import {crewRecruitGuidePending} from './crew-recruitment.js';
 const setup=()=>{const points=Array.from({length:8},(_,i)=>({id:String(i),city:i<4?'a':'b',center:[35+i*.000001,32]})),router={nearest:p=>({point:p}),route:(p,to)=>({points:[to]})},g=new Engine(points,router),p=g.join('p','Player'),q=g.join('q','Other');p.pos=[35,32];q.pos=[35.00001,32];g.online=new Set(['p','q']);return {g,p,q,points,router};};
 const at=(p,l)=>{p.xp=xpForLevel(l);migrateXP(p);};
-test('third lifetime capture unlocks a durable, once-only free-recruit introduction',()=>{
+test('twentieth lifetime capture unlocks a durable, once-only free-recruit introduction',()=>{
  const {g,p,q,points,router}=setup();
- for(let i=0;i<2;i++)capturePoint(g,p,points[i],0);
+ p.lifetimeCaptures=17;for(let i=0;i<2;i++)capturePoint(g,p,points[i],0);
  assert.equal(crewRecruitGuidePending(p),false);
- assert.throws(()=>g.command(p,{type:'crewRecruitGuide'}),/3/);
+ assert.throws(()=>g.command(p,{type:'crewRecruitGuide'}),/20/);
  capturePoint(g,p,points[2],0);assert.equal(crewRecruitGuidePending(p),true);
- capturePoint(g,q,points[2],0);assert.equal(p.captured,2);assert.equal(p.lifetimeCaptures,3);assert.equal(crewRecruitGuidePending(p),true);
+ capturePoint(g,q,points[2],0);assert.equal(p.captured,2);assert.equal(p.lifetimeCaptures,20);assert.equal(crewRecruitGuidePending(p),true);
  g.command(p,{type:'crewRecruitGuide'});g.command(p,{type:'crewRecruitGuide'});
  const restored=new Engine(points,router,structuredClone(g.state));assert.equal(crewRecruitGuidePending(restored.state.players.p),false);
  assert.equal(p.cash,0);g.command(p,{type:'hire'});assert.equal(p.cash,0);assert.equal(p.crew,1);assert.equal(crewRecruitGuidePending(p),false);

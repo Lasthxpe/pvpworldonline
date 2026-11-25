@@ -294,6 +294,7 @@ dialog.public-child{width:min(500px,calc(100vw - 24px))}.public-child>h2{padding
  #side-tools button,#side-tools #center{width:44px;height:44px;min-height:44px;padding:11px}
  #side-tools .tool-divider{margin:2px 5px}
  #toast{top:calc(var(--mobile-top) + 171px);bottom:auto;width:max-content;height:max-content;min-height:0;max-width:calc(100vw - 36px);font-size:13px;line-height:1.4;z-index:100;pointer-events:none}
+ #toast[data-tone="income"]{top:auto;bottom:calc(var(--dock-height) + var(--mobile-bottom) + 80px)}
  #drawer,#drawer[data-profile=true]{zoom:1;position:fixed;top:calc(var(--mobile-top) + 6px);left:6px;right:6px;bottom:calc(var(--dock-height) + var(--mobile-bottom) + 5px);transform:none;width:auto;max-width:none;height:auto;min-height:0;max-height:none;border-radius:20px;display:flex;flex-direction:column;z-index:11;overflow:hidden}
  #drawer[hidden]{display:none}
  .drawerHead{height:auto;min-height:62px;padding:8px 12px;flex:0 0 auto;gap:8px;box-sizing:border-box}

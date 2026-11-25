@@ -4,6 +4,7 @@ import {interfaceIcon} from './interface-icons.js';
 import {guidanceOpened} from './guidance-flow.js';
 let player='',card=null,target=null,controls=null,running=false,offered=false,paused=false,busy=false,lastPanel='',phaseKey='',layoutKey='';
 function clear(){card?.remove();card=null;target?.classList.remove('tutorial-target');target=null;phaseKey='';layoutKey='';}
+export function finishFirstVehicleExit(){if(phaseKey==='exit'){clear();running=false;}}
 function visible(selector){return [...document.querySelectorAll(selector)].find(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden';});}
 export function vehicleGuideStep(p,panel,selectedPrimus=false){
  if(p.firstVehicle?.status==='completed')return 'done';
@@ -18,6 +19,11 @@ function blocked(state){const join=document.querySelector('#join');return docume
 export function updateFirstVehicle(state,c){
  const p=state.me;latestPlayer=p;controls=c;
  if(player!==p.id){clear();player=p.id;running=p.firstVehicle?.status==='active';offered=running;paused=false;lastPanel='';}
+ if(running&&p.firstVehicle?.status==='completed'&&p.vehicle===rules.vehicle&&c.panel==='Garage'&&['buy','exit'].includes(phaseKey)){
+  if(blocked(state)){target?.classList.remove('tutorial-target');target=null;}
+  else highlight('exit','#drawer:not([hidden]) #close');
+  return;
+ }
  if(!firstVehiclePending(p)){
   clear();running=false;return;
  }
@@ -38,7 +44,7 @@ export function updateFirstVehicle(state,c){
  const selectors={
   menu:'#desktop-main-menu,[data-menu="MobileMenu"]',
   garage:'#content [data-menu="Garage"],#content [data-action="panel"][data-id="Garage"]',
-  select:'[data-vehicle-preview="primus"]',
+  select:'.garage-row[data-garage-vehicle="primus"]',
   buy:'[data-action="buyVehicle"][data-id="primus"]',
   equip:'[data-action="vehicle"][data-id="primus"]',
   funds:'[data-collect-income]:not([disabled])'

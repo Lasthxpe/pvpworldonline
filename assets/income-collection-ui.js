@@ -1,4 +1,17 @@
+import {firstCollectionBonus} from '../economy-rules.js';
+
 const collectionButtons='[data-collect-income],[data-action="collect"],[data-action="collectPoint"],[data-empire-courier]';
+const cashFormat=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2,roundingMode:'trunc'});
+
+export function cashAmount(value){
+ const amount=Number(value)||0;
+ if(amount>0&&amount<.01)return 'Меньше $0,01';
+ return '$'+cashFormat.format(Math.abs(amount)>=1?Math.trunc(amount):amount);
+}
+
+export function firstCollectionHint(amount,collected){
+ return amount>0&&!collected?'Первый сбор +$'+firstCollectionBonus:'';
+}
 
 export function createIncomeCollectionInteraction(send,root=document){
  let pending=false;

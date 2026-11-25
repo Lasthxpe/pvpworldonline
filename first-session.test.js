@@ -144,6 +144,31 @@ test('recap skips legacy/later/no-capture accounts and respects hint preferences
  assert.equal(r.visible(p,opts),false);
 });
 
+test('recap expires five seconds after showing even if temporarily hidden',()=>{
+ const {p}=fixture({legacy:false}),r=new FirstCaptureRecap();p.introGuideStage=2;p.campaign.captures=1;
+ assert.equal(r.visible(p,{now:100,ready:false}),false);
+ assert.equal(r.visible(p,{now:200,ready:true}),true);
+ assert.equal(r.visible(p,{now:2000,ready:false}),false);
+ assert.equal(r.visible(p,{now:5199,ready:true}),true);
+ assert.equal(r.visible(p,{now:5200,ready:true}),false);
+});
+
+test('registered welcome gate survives reload and a failed confirmation before allowing capture',async()=>{
+ const house={id:'welcome-house',center:[35,32]},router={nearest:point=>({point})};
+ const original=new Engine([house],router),p=original.join('pending','Pending');
+ p.pos=house.center;p.captureIntroPending=true;
+ const g=new Engine([house],router,structuredClone(original.state)),newcomer=g.state.players.pending;
+ const legacy=g.join('legacy','Legacy');legacy.pos=[36,33];
+ g.tick(10);assert.deepEqual(newcomer.jobs,[]);assert.equal(capturePoint(g,newcomer,house,0),false);
+ assert.equal(g.state.owned[house.id],undefined);assert.equal(newcomer.xp,0);assert.equal(newcomer.campaign.captures,0);
+ let fail=true;const rt=new Runtime(g,{commit:async()=>{if(fail)throw Error('synthetic failure');}});
+ await assert.rejects(rt.run(game=>game.command(game.state.players.pending,{type:'introGuide',step:2})),/synthetic failure/);
+ assert.equal(newcomer.captureIntroPending,true);assert.equal(newcomer.introGuideStage,0);
+ fail=false;await rt.run(game=>game.command(game.state.players.pending,{type:'introGuide',step:2}));
+ g.tick(.1);assert.equal(newcomer.jobs[0].elapsed,0);assert.equal(g.state.owned[house.id],undefined);
+ g.tick(5);assert.equal(g.state.owned[house.id].owner,newcomer.id);assert.notEqual(legacy.captureIntroPending,true);
+});
+
 test('a capture can finish during movement and leaving range cancels the unfinished job',()=>{
  const point={id:'capture-house',center:[35,32]},router={nearest:point=>({point})};
  const g=new Engine([point],router),p=g.join('runner','Runner');

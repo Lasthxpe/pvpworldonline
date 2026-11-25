@@ -14,6 +14,15 @@
 @keyframes tutorial-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:600px){#content .handbook{padding:16px;border-radius:15px}.guide-topic-grid{grid-template-columns:minmax(0,1fr)}.handbook h2{font-size:23px}.guide-heading>.interface-icon{width:44px;height:44px;flex-basis:44px}.handbook .guide-topic{padding:14px;min-height:102px}.handbook footer button{flex:1 1 140px}.handbook .guide-categories button{flex:1 1 100px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.tutorial-coach{animation:none}.tutorial-target{transition:none!important}}
+.garage-row.tutorial-target{position:relative;outline:none!important}
+.garage-row.tutorial-target::after{content:"";position:absolute;inset:-5px;border:3px solid #efc777;border-radius:inherit;pointer-events:none}
+/* The mobile dock suppresses button shadows and ordinary unfocused outlines. */
+:root #nav :is(.mobile-dock,.nav-tray)>button[data-menu="Crew"].crew-invitation{outline:2px solid #efc777!important;outline-offset:-2px}
+#nav .crew-invitation>.dock-glyph{position:relative}
+#nav .crew-invitation>.dock-glyph::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 10px 4px #efc777;opacity:.3;pointer-events:none;animation:crew-invitation-pulse 1.5s ease-in-out infinite}
+@keyframes crew-invitation-pulse{50%{opacity:.85}}
+@media(prefers-reduced-motion:reduce){#nav .crew-invitation>.dock-glyph::before{animation:none}}
+:root[data-motion="less"] #nav .crew-invitation>.dock-glyph::before{animation:none}
 .guide-article>section>p{font-size:15px}.tutorial-heading>.interface-icon{width:28px!important;height:28px!important;flex:0 0 28px!important}.guide-heading>.interface-icon{width:52px!important;height:52px!important;flex:0 0 52px!important}
 #guide-context-help{flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;margin:0 6px 0 0;padding:0;display:grid;place-items:center;line-height:1;border:1px solid #486273;border-radius:12px;background:#203543;color:#b6d8e0;font-size:20px;font-weight:700}
 body.guidance-suspended :is(#intro-campaign-hint,#mining-guide-hint,.account-save-guide,.city-protection-notice,#progression-hint){visibility:hidden!important;pointer-events:none!important}

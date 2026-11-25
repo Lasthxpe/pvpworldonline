@@ -19,7 +19,7 @@ test('fresh lesson gates match gameplay; no unlock or action is granted by readi
  assert.throws(()=>event(g,p,'unknown','ack'));assert.throws(()=>event(g,p,'map','complete'));
 });
 test('acknowledgement and genuine actions remain distinct; failed purchases cannot complete lessons',()=>{
- const g=game(),p=g.join('p','QA');p.xp=xpForLevel(20);p.lifetimeCaptures=3;
+ const g=game(),p=g.join('p','QA');p.xp=xpForLevel(20);p.lifetimeCaptures=20;
  event(g,p,'crew','shown');event(g,p,'crew','ack');assert.equal(p.tutorials.lessons.crew.status,'active');
  g.command(p,{type:'hire'});assert.equal(p.tutorials.lessons.crew.status,'completed');
  event(g,p,'enhancement','ack');assert.throws(()=>g.command(p,{type:'gearUpgrade',id:'missing'}));assert.equal(p.tutorials.lessons.enhancement.status,'active');
@@ -34,7 +34,7 @@ test('finishing the existing welcome or free-mine flow suppresses duplicate intr
  p.miningGuide.completed=true;g.command(p,{type:'introGuide',step:2});assert.equal(p.tutorials.lessons.mining.status,'completed');assert.equal(p.tutorials.lessons.mining.source,'existing-tutorial');
 });
 test('dismissal, deferral, visits and completed replays survive restoration without changing rewards',()=>{
- const g=game(),p=g.join('p','QA');p.xp=xpForLevel(20);p.captured=3;event(g,p,'crew','defer');event(g,p,'bank','dismiss');event(g,p,'workshop','visit');event(g,p,'workshop','shown');event(g,p,'workshop','ack');
+ const g=game(),p=g.join('p','QA');p.xp=xpForLevel(20);p.lifetimeCaptures=20;event(g,p,'crew','defer');event(g,p,'bank','dismiss');event(g,p,'workshop','visit');event(g,p,'workshop','shown');event(g,p,'workshop','ack');
  const rewards=JSON.stringify([p.xp,p.cash,p.gear,p.campaign,p.miningGuide]);const record=structuredClone(p.tutorials.lessons.workshop);
  const restored=new Engine([],{nearest:point=>({point})},JSON.parse(JSON.stringify(g.state))),q=restored.state.players.p;
  for(let i=0;i<3;i++)for(const e of ['shown','ack','dismiss','defer'])event(restored,q,'workshop',e);
@@ -46,9 +46,9 @@ test('failed persistence rolls back nested tutorial state and can be retried',as
  // Runtime intentionally fails closed after storage errors; recovery uses a new instance.
  fail=false;const resumed=new Runtime(g,{commit:async()=>{}});await resumed.run(g=>event(g,g.state.players.p,'map','ack'));assert.equal(g.state.players.p.tutorials.lessons.map.status,'completed');
 });
-test('third capture makes recruitment help available without scheduling a popup',()=>{
+test('twentieth capture makes recruitment help available without scheduling a popup',()=>{
  const g=game(),p=g.join('p','QA'),s=new TutorialScheduler();p.introGuideStage=2;s.reset(p.id);
- p.lifetimeCaptures=2;assert.equal(helpAvailable(p,'crew'),false);p.lifetimeCaptures=3;p.captured=1;assert.equal(helpAvailable(p,'crew'),true);
+ p.lifetimeCaptures=19;assert.equal(helpAvailable(p,'crew'),false);p.lifetimeCaptures=20;p.captured=1;assert.equal(helpAvailable(p,'crew'),true);
  assert.equal(s.choose(p,{now:900000,context:'Map'}),null);assert.equal(s.choose(p,{now:900000,context:'Crew'}),null);
  event(g,p,'crew','defer');assert.equal(helpAvailable(p,'crew'),false);s.request('crew','Crew');assert.equal(s.choose(p,{context:'Crew'}).id,'crew');
  assert.equal(tutorialContext('Gear','craft'),'Workshop');assert.equal(tutorialContext('Clans',null,'headquarters'),'headquarters');
