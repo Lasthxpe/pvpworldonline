@@ -123,14 +123,23 @@ function installStreetlights(map){
 
 // Presentation only: capture ownership and timers remain server-authoritative.
 export function installCaptureEffects(map,buildings){
- let buildingVersion=buildings;const centers=new Map((buildings?.features||[]).map(f=>{const ring=f.geometry.type==='MultiPolygon'?f.geometry.coordinates[0][0]:f.geometry.coordinates[0];return [String(f.properties.id),ring.reduce((a,p)=>[a[0]+p[0]/ring.length,a[1]+p[1]/ring.length],[0,0])]}));
+ let buildingVersion=buildings;
+ const centers=new Map(),updateCenters=collection=>{
+  centers.clear();
+  for(const f of collection?.features||[]){
+   if(f.properties.part||f.properties.id==null)continue;
+   const ring=f.geometry.type==='MultiPolygon'?f.geometry.coordinates[0][0]:f.geometry.coordinates[0];
+   centers.set(String(f.properties.id),ring.reduce((a,p)=>[a[0]+p[0]/ring.length,a[1]+p[1]/ring.length],[0,0]));
+  }
+ };
+ updateCenters(buildingVersion);
  const empty={type:'FeatureCollection',features:[]};
  map.addSource('capture-effects',{type:'geojson',data:empty});
  for(const [id,blur,multiplier,opacity] of [['capture-orb-glow',1,3,.22],['capture-orb-core',.15,1,.8]])map.addLayer({id,type:'circle',source:'capture-effects',minzoom:14,paint:{'circle-color':['get','color'],'circle-radius':['*',['get','radius'],multiplier],'circle-opacity':['*',['get','alpha'],opacity],'circle-blur':blur,'circle-translate':[0,-12],'circle-translate-anchor':'viewport'}});
  let previous=new Map(),bursts=[],hadEffects=false;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  return (state,now)=>{
-  if(window.RMR_BUILDINGS!==buildingVersion){buildingVersion=window.RMR_BUILDINGS;centers.clear();for(const f of buildingVersion.features){const r=f.geometry.type==='MultiPolygon'?f.geometry.coordinates[0][0]:f.geometry.coordinates[0];centers.set(String(f.properties.id),r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]));}}
+  if(window.RMR_BUILDINGS!==buildingVersion){buildingVersion=window.RMR_BUILDINGS;updateCenters(buildingVersion);}
   const jobs=new Map(state.players.flatMap(p=>(p.jobs||[]).map(j=>[String(j.id),{...j,owner:p.id,color:p.color,previousOwner:state.owned[j.id]?.owner}])));
   for(const [id,j] of previous){if(!jobs.has(id)&&state.owned[id]?.owner===j.owner&&j.previousOwner!==j.owner&&centers.has(id))bursts.push({at:now,center:centers.get(id),color:j.color});}
   previous=jobs;bursts=bursts.filter(b=>now-b.at<650);

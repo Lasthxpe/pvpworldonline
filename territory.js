@@ -87,7 +87,12 @@ export function updateTerritory(map,buildings,owned,players){if(map.__authoritat
 export class OwnershipPaint{
  constructor(){this.buildings=null;this.index=new Map();this.colors=new Map();}
  update(buildings,owned,players){
-  const rebuilt=this.buildings!==buildings;if(rebuilt){this.buildings=buildings;this.index=new Map((buildings.features||[]).map(f=>[String(f.properties.id),f]));}
+  const rebuilt=this.buildings!==buildings;if(rebuilt){this.buildings=buildings;this.index.clear();
+   for(const f of buildings.features||[]){
+    if(f.properties.id==null)continue;
+    const id=String(f.properties.id);
+    if(!f.properties.part||!this.index.has(id))this.index.set(id,f);
+   }}
   const owners=new Map(players.map(p=>[p.id,territoryColor(p.color)])),next=new Map(),changes=[];
   for(const [id,claim]of Object.entries(owned)){if(claim?.owner&&this.index.has(id))next.set(id,owners.get(claim.owner)||null);}
   for(const [id,color]of next)if(rebuilt||!this.colors.has(id)||this.colors.get(id)!==color)changes.push({id,color});

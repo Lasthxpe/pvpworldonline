@@ -9,3 +9,5 @@ export function footprintDistance(pos,geometry,center){
  return Number.isFinite(best)?best:metres(pos,center);
 }
 export const buildingCaptureDistance=(game,point,pos)=>footprintDistance(pos,game.captureIndex?.geometry(point)||point.geometry,point.center);
+export const isCaptureFootprint=(game,point)=>!!point&&(!['US','RU'].includes(point.country)||
+ point.mapVersion===2&&point.geometry?.type==='Polygon'&&game.world?.allowsCapture?.(point)!==false);

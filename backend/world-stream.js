@@ -11,10 +11,10 @@ import {distance} from '../navigation.js';
 const routeKey=(from,to,mode)=>from.map(n=>n.toFixed(5)).join(',')+':'+to.map(n=>n.toFixed(6)).join(',')+':'+mode;
 export class WorldStream{
  constructor(root,game,{cacheDir=process.env.WORLD_CACHE_DIR||path.join(root,'data/world-tiles-v1')}={}){
-  this.game=game;game.spawnPoints=moscowSpawnPoints;this.jobs=new Map();this.sequence=0;this.pendingTiles=new Map();this.pendingRoutes=new Map();this.refs=new Map();this.dynamic=new Map();this.footprints=new Map();if(game.captureIndex)game.captureIndex.world=this;this.closed=false;this.ensuredPositions=new Map();this.warmedRoutes=new Map();this.warmingRoutes=new Map();
+  this.game=game;game.spawnPoints=moscowSpawnPoints;this.jobs=new Map();this.sequence=0;this.pendingTiles=new Map();this.pendingRoutes=new Map();this.refs=new Map();this.dynamic=new Map();this.footprints=new Map();this.capturePoints=new Set();this.legacyByParent=new Map();this.unclassifiedOwned=new Map();this.unclassifiedCells=new Map();if(game.captureIndex)game.captureIndex.world=this;this.closed=false;this.ensuredPositions=new Map();this.warmedRoutes=new Map();this.warmingRoutes=new Map();
   this.areas=new ByteLRU(24*1024*1024,48,(data,key)=>{for(const q of data.points){const refs=this.refs.get(q.id);refs?.delete(key);if(!refs?.size){this.refs.delete(q.id);this.remove(q.id);}}});
   this.routes=new ByteLRU(4*1024*1024,128);this.landings=new ByteLRU(65536,256);
-  for(const id of Object.keys(game.state.owned)){const q=game.pointById.get(id);if(['US','RU'].includes(q?.country)&&!q.contestedZone){this.dynamic.set(id,q);for(const key of this.footprintKeys(q)){if(!this.footprints.has(key))this.footprints.set(key,new Map());this.footprints.get(key).set(id,q);}}}
+  for(const id of Object.keys(game.state.owned)){const q=game.pointById.get(id);if(['US','RU'].includes(q?.country)&&!q.contestedZone){this.dynamic.set(id,q);this.indexUnclassifiedOwnership(id,q);for(const key of this.footprintKeys(q)){if(!this.footprints.has(key))this.footprints.set(key,new Map());this.footprints.get(key).set(id,q);}}}
   this.workerOptions={root,cacheDir};this.failedRoles=new Map();this.restartTimers=new Map();this.startWorker('tiles');this.startWorker('routing');
  }
  startWorker(role='tiles'){
@@ -34,12 +34,53 @@ export class WorldStream{
   return new Promise((resolve,reject)=>{const id=++this.sequence,timer=setTimeout(()=>{this.jobs.delete(id);reject(Error('Загрузка карты заняла слишком много времени. Повтори попытку'));},30000);this.jobs.set(id,{resolve,reject,timer,role});(role==='routing'?this.routeWorker:this.worker).postMessage({id,type:type==='routingMetrics'?'metrics':type,...data});});
  }
 
- remove(id){if(this.game.state.owned[id]||this.critical(this.dynamic.get(id)))return;const q=this.dynamic.get(id);if(!q)return;this.dynamic.delete(id);for(const key of this.footprintKeys(q)){const cell=this.footprints.get(key);cell?.delete(id);if(!cell?.size)this.footprints.delete(key);}this.game.pointById.delete(id);const key=q.center.map(n=>Math.floor(n*100)).join(','),cell=this.game.pointCells.get(key);if(cell){const i=cell.indexOf(q);if(i>=0)cell.splice(i,1);if(!cell.length)this.game.pointCells.delete(key);}if(q.food)this.game.foodPoints=this.game.foodPoints.filter(p=>p.id!==id);}
+ remove(id){if(this.game.state.owned[id]||this.critical(this.dynamic.get(id)))return;const q=this.dynamic.get(id);if(!q)return;this.dynamic.delete(id);this.capturePoints.delete(id);for(const key of this.footprintKeys(q)){const cell=this.footprints.get(key);cell?.delete(id);if(!cell?.size)this.footprints.delete(key);}this.game.pointById.delete(id);const key=q.center.map(n=>Math.floor(n*100)).join(','),cell=this.game.pointCells.get(key);if(cell){const i=cell.indexOf(q);if(i>=0)cell.splice(i,1);if(!cell.length)this.game.pointCells.delete(key);}if(q.food)this.game.foodPoints=this.game.foodPoints.filter(p=>p.id!==id);}
  critical(q){
   if(!q)return false;const now=Date.now();if(!this.criticalPlayers||now-this.criticalAt>100){this.criticalAt=now;const state=this.game._transaction?.original||this.game.state;this.criticalPlayers=Object.values(state.players).filter(p=>this.game.online?.has(p.id)||p.commerce?.autoCapture?.enabled).map(p=>({pos:[...p.pos],dx:400/longitudeMetres(p.pos[1]),jobs:new Set(p.jobs.map(j=>j.id))}));}
   const b=q.bounds||[...q.center,...q.center];return this.criticalPlayers.some(p=>{if(p.jobs.has(q.id))return true;const x=Math.max(b[0],Math.min(p.pos[0],b[2])),y=Math.max(b[1],Math.min(p.pos[1],b[3]));return Math.abs(x-p.pos[0])<p.dx&&Math.abs(y-p.pos[1])<400/111320&&distance([x,y],p.pos)<400;});
  }
- register(data,key){for(const q of data.points){let refs=this.refs.get(q.id);if(!refs)this.refs.set(q.id,refs=new Set());refs.add(key);if(this.game.pointById.has(q.id)){const existing=this.game.pointById.get(q.id);if(q.food&&!existing.food){Object.assign(existing,{food:true,foodCenter:q.foodCenter,foodName:q.foodName,foodGameCafe:q.foodGameCafe});if(!this.game.foodPoints.some(p=>p.id===q.id))this.game.foodPoints.push(existing);}continue;}if(q.food&&!this.game.state.owned[q.id]?.foodBusiness&&this.game.foodPoints.some(other=>distance(other.foodCenter||other.center,q.foodCenter||q.center)<600))q.food=false;this.dynamic.set(q.id,q);for(const cell of this.footprintKeys(q)){if(!this.footprints.has(cell))this.footprints.set(cell,new Map());this.footprints.get(cell).set(q.id,q);}this.game.pointById.set(q.id,q);const cell=q.center.map(n=>Math.floor(n*100)).join(',');if(!this.game.pointCells.has(cell))this.game.pointCells.set(cell,[]);this.game.pointCells.get(cell).push(q);if(q.food)this.game.foodPoints.push(q);}}
+ register(data,key){this.registerCaptureFootprints(data,key);for(const q of data.points){let refs=this.refs.get(q.id);if(!refs)this.refs.set(q.id,refs=new Set());refs.add(key);if(this.game.pointById.has(q.id)){const existing=this.game.pointById.get(q.id);if(q.food&&!existing.food){Object.assign(existing,{food:true,foodCenter:q.foodCenter,foodName:q.foodName,foodGameCafe:q.foodGameCafe});if(!this.game.foodPoints.some(p=>p.id===q.id))this.game.foodPoints.push(existing);}continue;}if(q.food&&!this.game.state.owned[q.id]?.foodBusiness&&this.game.foodPoints.some(other=>distance(other.foodCenter||other.center,q.foodCenter||q.center)<600))q.food=false;this.dynamic.set(q.id,q);for(const cell of this.footprintKeys(q)){if(!this.footprints.has(cell))this.footprints.set(cell,new Map());this.footprints.get(cell).set(q.id,q);}this.game.pointById.set(q.id,q);const cell=q.center.map(n=>Math.floor(n*100)).join(',');if(!this.game.pointCells.has(cell))this.game.pointCells.set(cell,[]);this.game.pointCells.get(cell).push(q);if(q.food)this.game.foodPoints.push(q);}}
+ indexUnclassifiedOwnership(id,q){
+  const key=worldTile(q.center).join(',');
+  if(!this.unclassifiedOwned.has(key))this.unclassifiedOwned.set(key,new Map());
+  this.unclassifiedOwned.get(key).set(id,q);
+  for(const cell of this.footprintKeys(q)){
+   if(!this.unclassifiedCells.has(cell))this.unclassifiedCells.set(cell,new Map());
+   this.unclassifiedCells.get(cell).set(id,q);
+  }
+ }
+ registerCaptureFootprints(data,key){
+  for(const q of data.points)this.capturePoints.add(q.id);
+  for(const [part,parent] of data.aliases||[]){
+   if(!this.game.state.owned[part])continue;
+   if(!this.legacyByParent.has(parent))this.legacyByParent.set(parent,new Set());
+   this.legacyByParent.get(parent).add(part);
+  }
+  for(const [id,q] of this.unclassifiedOwned.get(key)||[]){
+   for(const cell of this.footprintKeys(q)){
+    const pending=this.unclassifiedCells.get(cell);
+    pending?.delete(id);
+    if(!pending?.size)this.unclassifiedCells.delete(cell);
+   }
+  }
+  this.unclassifiedOwned.delete(key);
+ }
+ allowsCapture(q){
+  if(q.contestedZone)return true;
+  if(!this.capturePoints.has(q.id))return false;
+  const owned=this.game.state.owned;
+  if(owned[q.id])return true;
+  for(const id of this.legacyByParent.get(q.id)||[])if(owned[id])return false;
+  // A saved neighbor may be a part of this outline. Wait for its tile's
+  // classification before offering a new capture against that structure.
+  if(this.unclassifiedCells.size)for(const cell of this.footprintKeys(q)){
+   for(const [id,part] of this.unclassifiedCells.get(cell)||[]){
+    const a=q.bounds||[...q.center,...q.center],b=part.bounds||[...part.center,...part.center];
+    if(owned[id]&&a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1])return false;
+   }
+  }
+  return true;
+ }
  *footprintKeys(q){const b=q.bounds||[...q.center,...q.center];for(let x=Math.floor(b[0]*1000);x<=Math.floor(b[2]*1000);x++)for(let y=Math.floor(b[1]*1000);y<=Math.floor(b[3]*1000);y++)yield x+','+y;}
  nearby(pos,r){const dx=r/longitudeMetres(pos[1]),dy=r/111320,out=new Map();for(let x=Math.floor((pos[0]-dx)*1000);x<=Math.floor((pos[0]+dx)*1000);x++)for(let y=Math.floor((pos[1]-dy)*1000);y<=Math.floor((pos[1]+dy)*1000);y++)for(const [id,q]of this.footprints.get(x+','+y)||[])out.set(id,q);return [...out.values()];}
  async buildingTile(z,x,y,compressed=true){if(!validBuildingTile(z,x,y))throw Error('Invalid building tile');this.buildingTileRequests??=new Map();const key=z+':'+x+','+y+':'+compressed;if(this.buildingTileRequests.has(key))return this.buildingTileRequests.get(key);const task=this.call('buildingTile',{z,x,y,compressed}).then(data=>Buffer.from(data)).finally(()=>this.buildingTileRequests.delete(key));this.buildingTileRequests.set(key,task);return task;}

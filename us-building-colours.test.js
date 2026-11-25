@@ -9,3 +9,22 @@ test('real New York visual IDs at all display zooms match authoritative capture 
 test('a cached tile painted after the content event receives restored ownership on its first idle frame',async()=>{const writes=[],events=new Map();let features=[];const map={getSource:id=>id==='us-buildings'?{}:null,getLayer:()=>true,queryRenderedFeatures:()=>features,setFeatureState:(key,state)=>writes.push({key,state}),removeFeatureState:()=>{},on:(type,fn)=>events.set(type,fn)},state={owned:{[house.properties.id]:{owner:'p'}},players:[{id:'p',color:'#55cc99'}]};installTiledBuildingOwnership(map,()=>state);events.get('sourcedata')({sourceId:'us-buildings',sourceDataType:'content'});await new Promise(r=>setTimeout(r,150));assert.equal(writes.length,0);features=[{properties:{id:house.properties.id}}];events.get('idle')();assert.equal(writes.length,1);events.get('idle')();assert.equal(writes.length,1,'Repainting colours must not create an idle loop');events.get('remove')();});
 test('cached native tiles do not wait behind generation of a different area',async()=>{const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pvp-native-priority-'));let release;try{const [x,y]=worldTile(center,14),tiles=visualBuildingTiles(dir,async tx=>tx===x?[house]:new Promise(resolve=>release=()=>resolve([house])));await tiles(14,x,y);const slow=tiles(14,x+1,y);while(!release)await new Promise(r=>setTimeout(r,1));let returned=false;const hit=tiles(14,x,y).then(()=>returned=true);await new Promise(r=>setTimeout(r,50));assert.equal(returned,true,'Cached data should bypass the generation queue');release();await Promise.all([slow,hit]);}finally{release?.();assert.ok(path.resolve(dir).startsWith(path.resolve(os.tmpdir())+path.sep));await fs.rm(dir,{recursive:true,force:true});}});
 test('players requesting the same native tile share one worker job',async()=>{const world=Object.create(WorldStream.prototype);let calls=0,release;world.call=()=>{calls++;return new Promise(resolve=>release=resolve);};const requests=Array.from({length:20},()=>world.buildingTile(14,4824,6157));assert.equal(calls,1);release(new Uint8Array([1,2,3]));const buffers=await Promise.all(requests);for(const body of buffers)assert.equal(body,buffers[0]);assert.equal(world.buildingTileRequests.size,0);});
+
+test('visual parent tiles keep distinct shapes sharing a property ID and retain footprint flags',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pvp-multipart-tiles-'));
+ try{
+  const [x,y]=worldTile(center,14),cellX=x-x%2,cellY=y-y%2;
+  const outline={...house,id:'outline',properties:{id:house.properties.id,hide_3d:1}};
+  const roof={...house,id:'roof',properties:{id:house.properties.id,h:18,min_height:6,part:1}};
+  const base={...house,id:'base',properties:{id:house.properties.id,h:6,part:1}};
+  const ornament={...house,id:'ornament',properties:{h:30,min_height:25,part:1}};
+  const read=async(tx,ty)=>ty!==cellY?[]:tx===cellX?[outline,base]:[roof,ornament];
+  const tiles=visualBuildingTiles(dir,read),body=await tiles(13,cellX/2,cellY/2,false);
+  const layer=new VectorTile(new Pbf(new Uint8Array(body))).layers.buildings;
+  const features=Array.from({length:layer.length},(_,i)=>layer.feature(i).properties);
+  assert.equal(features.filter(f=>f.id===house.properties.id).length,3);
+  assert.equal(features.filter(f=>f.hide_3d===1).length,1);
+  assert.deepEqual(features.filter(f=>f.id===house.properties.id&&f.part).map(f=>[f.min_height,f.h]),[[0,6],[6,18]]);
+  assert.equal(features.find(f=>f.h===30).id,undefined);
+ }finally{await fs.rm(dir,{recursive:true,force:true});}
+});

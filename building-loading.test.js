@@ -37,7 +37,7 @@ test('dense geometry budgets distribute detail to every part of the viewport',()
 test('incomplete detail uses full-viewport tiled 3D instead of a central island',()=>{
  const paint=new Map(),map={getLayer:()=>true,setPaintProperty:(id,key,value)=>paint.set(id+key,value)};
  applyBuildingLOD(map,false);assert.equal(paint.get('housesfill-extrusion-opacity'),0);assert.equal(paint.get('house-footprintsfill-opacity'),0);assert.equal(paint.get('world-housesfill-extrusion-opacity').at(-1),.87975);
- applyBuildingLOD(map,true);assert.equal(paint.get('world-housesfill-extrusion-opacity'),0);assert.equal(paint.get('housesfill-extrusion-opacity').at(-1),.87975);assert.equal(paint.get('house-footprintsfill-opacity').at(-1),0);
+ applyBuildingLOD(map,true);assert.equal(paint.get('world-housesfill-extrusion-opacity'),0);assert.equal(paint.get('housesfill-extrusion-opacity').at(-1),.87975);assert.deepEqual(paint.get('house-footprintsfill-opacity').at(-1),['case',['has','outline_only'],.2,0]);
 });
 test('a continent-sized viewport falls back to tiled footprints without requesting centre-only detail',async()=>{
  const original={fetch:globalThis.fetch,window:globalThis.window,matchMedia:globalThis.matchMedia};const handlers=new Map(),layers=new Map();let requests=0;

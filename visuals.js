@@ -20,6 +20,7 @@ export function createBuildingOutlines(map,buildings){
  const point=(p,z)=>{const q=maplibregl.MercatorCoordinate.fromLngLat(p);return [(q.x-origin.x)/scale,-(q.y-origin.y)/scale,z]};
  const edge=(a,b)=>positions.push(...a,...b);
  for(const f of buildings.features){
+   if(f.properties.hide_3d)continue;
    const h=Math.max(.5,Number(f.properties.h??9)),base=Math.max(0,Math.min(h,Number(f.properties.min_height)||0));
    const polygons=f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[f.geometry.coordinates];
    for(const polygon of polygons)for(const ring of polygon)for(let i=1;i<ring.length;i++){

@@ -1,7 +1,7 @@
 import {worldSource,worldTile,inStreamedRegion as inUSABox} from './world-stream.js';
 const prefix='pvp-map://tile/',cacheName='pvp-map-tiles-v1';
 export function cacheableMapTile(url,origin=globalThis.location?.origin||'http://localhost'){
- try{const u=new URL(url,origin);return !u.username&&!u.password&&!u.hash&&/^https?:$/.test(u.protocol)&&(u.href.startsWith(worldSource+'/')&&/^\d+\/\d+\/\d+\.pbf$/.test(u.href.slice(worldSource.length+1))||u.origin===origin&&/^\/assets\/(?:country\/(?:buildings-v1|detail-v1)|world\/buildings-v[23])\/tiles\/(?:\d+)\/\d+\/\d+\.pbf$/.test(u.pathname)&&!u.search)?u.href:null;}catch{return null;}
+ try{const u=new URL(url,origin);return !u.username&&!u.password&&!u.hash&&/^https?:$/.test(u.protocol)&&(u.href.startsWith(worldSource+'/')&&/^\d+\/\d+\/\d+\.pbf$/.test(u.href.slice(worldSource.length+1))||u.origin===origin&&/^\/assets\/(?:country\/(?:buildings-v1|detail-v1)|world\/buildings-v[23456])\/tiles\/(?:\d+)\/\d+\/\d+\.pbf$/.test(u.pathname)&&!u.search)?u.href:null;}catch{return null;}
 }
 export function tileCacheRequest(url,type){const canonical=type==='Tile'&&cacheableMapTile(url);return {url:canonical?prefix+encodeURIComponent(canonical):url};}
 export function createMapTileCache({storage=globalThis.caches,fetcher=(...args)=>fetch(...args),maxBytes=64*1024*1024,maxEntries=256,origin=globalThis.location?.origin||'http://localhost'}={}){
@@ -21,7 +21,7 @@ let installed;
 export function installMapTileCache(lib){if(installed)return installed;const mobile=matchMedia('(pointer: coarse)').matches,cache=createMapTileCache({maxBytes:(mobile?64:128)*1024*1024,maxEntries:mobile?256:512});lib.addProtocol('pvp-map',async(params,controller)=>({data:await cache.load(decodeURIComponent(params.url.slice(prefix.length)),{signal:controller.signal}),cacheControl:'public,max-age=31536000,immutable'}));return installed=cache;}
 export function nearbyMapTiles(map,{mobile=false,previous=null}={}){
  const z=Math.min(14,Math.floor(map.getZoom()));if(z<12)return [];const b=map.getBounds(),[x0,y0]=worldTile([b.getWest(),b.getNorth()],z),[x1,y1]=worldTile([b.getEast(),b.getSouth()],z);if((x1-x0+1)*(y1-y0+1)>64)return [];
- const c=map.getCenter(),[cx,cy]=worldTile([c.lng,c.lat],z),country=c.lng>=34.15&&c.lng<=35.95&&c.lat>=29.4&&c.lat<=33.5,sources=country?[location.origin+'/assets/country/buildings-v1/tiles',location.origin+'/assets/country/detail-v1/tiles']:inUSABox([c.lng,c.lat])?[location.origin+'/assets/world/buildings-v3/tiles']:[worldSource],direction=previous?[c.lng-previous.lng,c.lat-previous.lat]:[0,0],tiles=[];
+ const c=map.getCenter(),[cx,cy]=worldTile([c.lng,c.lat],z),country=c.lng>=34.15&&c.lng<=35.95&&c.lat>=29.4&&c.lat<=33.5,sources=country?[location.origin+'/assets/country/buildings-v1/tiles',location.origin+'/assets/country/detail-v1/tiles']:inUSABox([c.lng,c.lat])?[location.origin+'/assets/world/buildings-v6/tiles']:[worldSource],direction=previous?[c.lng-previous.lng,c.lat-previous.lat]:[0,0],tiles=[];
  for(let x=Math.max(0,x0-1);x<=Math.min(2**z-1,x1+1);x++)for(let y=Math.max(0,y0-1);y<=Math.min(2**z-1,y1+1);y++){if(x>=x0&&x<=x1&&y>=y0&&y<=y1)continue;tiles.push({x,y,score:Math.hypot(x-cx,y-cy)-.4*Math.sign(direction[0])*(x-cx)+.4*Math.sign(direction[1])*(y-cy)});}
  return tiles.sort((a,b)=>a.score-b.score).slice(0,mobile?6:10).flatMap(({x,y})=>sources.map(source=>`${source}/${z}/${x}/${y}.pbf`));
 }

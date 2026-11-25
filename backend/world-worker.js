@@ -5,7 +5,8 @@ import {distributeFood} from '../food-distribution.js';
 import {roadRoutePlan} from './road-route-plan.js';
 import {readRoads} from './road-features.js';
 import {cachedRoadRoute,routeTouchesBoundary} from './world-road-cache.js';
-import {buildingPolygons,individualBuilding} from './us-building-geometry.js';
+import {individualBuilding} from './us-building-geometry.js';
+import {readStreamedBuildingShapes,classifyStreamedBuildings} from './streamed-buildings.js';
 import {parentPort,workerData,threadId} from 'node:worker_threads';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -44,7 +45,7 @@ async function rawTile(x,y,priority=false,z=14){
 async function readRawTile(x,y,priority=false,z=14){
  const name=(z===14?'':'z'+z+'-')+x+','+y+'.pbf';if(disk.has(name)){disk.get(name).at=Date.now();try{return await fs.readFile(path.join(dir,name));}catch{diskBytes-=disk.get(name)?.bytes||0;disk.delete(name);}}
  if(fetching>=4)await new Promise(resolve=>{resolve.tileKey=x+','+y;priority?waiters.unshift(resolve):waiters.push(resolve);});fetching++;
- try{const r=await fetch(`${worldSource}/${z}/${x}/${y}.pbf`,{headers:{'User-Agent':'PvPWorldOnline/1.0 (+https://pvpworld.online)'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Карты временно недоступны. Попробуй ещё раз');const length=Number(r.headers.get('content-length'));if(length>8*1024*1024)throw Error('Слишком большой участок карты');const chunks=[];let size=0;for await(const chunk of r.body){size+=chunk.length;if(size>8*1024*1024)throw Error('Слишком большой участок карты');chunks.push(chunk);}const data=Buffer.concat(chunks);const temp=path.join(dir,name+'.'+threadId+'.tmp');await fs.writeFile(temp,data);try{await fs.rename(temp,path.join(dir,name));}catch{await fs.unlink(temp).catch(()=>{});}diskBytes-=disk.get(name)?.bytes||0;disk.set(name,{bytes:data.length,at:Date.now()});diskBytes+=data.length;await trimDisk();return data;
+ try{const r=await fetch(`${worldSource}/${z}/${x}/${y}.pbf`,{headers:{'User-Agent':'PvPWorldOnline/1.0 (+https://pvpworld.online)'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Object.assign(Error('Карты временно недоступны. Попробуй ещё раз'),{status:r.status});const length=Number(r.headers.get('content-length'));if(length>8*1024*1024)throw Error('Слишком большой участок карты');const chunks=[];let size=0;for await(const chunk of r.body){size+=chunk.length;if(size>8*1024*1024)throw Error('Слишком большой участок карты');chunks.push(chunk);}const data=Buffer.concat(chunks);const temp=path.join(dir,name+'.'+threadId+'.tmp');await fs.writeFile(temp,data);try{await fs.rename(temp,path.join(dir,name));}catch{await fs.unlink(temp).catch(()=>{});}diskBytes-=disk.get(name)?.bytes||0;disk.set(name,{bytes:data.length,at:Date.now()});diskBytes+=data.length;await trimDisk();return data;
  }finally{fetching--;waiters.shift()?.();}
 }
 const cityCells=new Map();for(const city of cities){const key=city.center.map(n=>Math.floor(n*4)).join(',');if(!cityCells.has(key))cityCells.set(key,[]);cityCells.get(key).push(city);}
@@ -57,22 +58,62 @@ async function roadTile(x,y,z=14){
  const key=(z===14?'':z+':')+x+','+y,full=z===14?decoded.get(key):null,hit=roadDecoded.get(key);if(full)return full.roads;if(hit)return hit;if(pendingRoads.has(key))return pendingRoads.get(key);
  const task=(async()=>{const roads=readRoads(new VectorTile(new Pbf(new Uint8Array(await rawTile(x,y,true,z)))),x,y,z);roadDecoded.set(key,roads,JSON.stringify(roads).length*2);return roads;})();pendingRoads.set(key,task);try{return await task;}finally{pendingRoads.delete(key);}
 }
-function regionalBuilding(geometry){const q=individualBuilding(geometry);return inMoscow(q.center)?individualBuilding(geometry,'RU'):q;}
-async function tile(x,y){const key=x+','+y,hit=decoded.get(key);if(hit)return hit;if(pending.has(key))return pending.get(key);if(pending.size>=32)throw Error('Карты загружаются. Попробуй ещё раз');
- const task=(async()=>{const raw=await rawTile(x,y);if(activeRoutes>0)await new Promise(resolve=>setImmediate(resolve));const vector=new VectorTile(new Pbf(new Uint8Array(raw))),buildings=[],points=[],roads=[],banks=[];
-  const layer=vector.layers.building,seenBuildings=new Map();
-  for(let i=0;i<(layer?.length||0);i++){if(i&&i%128===0)await new Promise(resolve=>setImmediate(resolve));const source=layer.feature(i),feature=source.toGeoJSON(x,y,14),props=source.properties;
-   for(const geometry of buildingPolygons(feature.geometry)){const q=regionalBuilding(geometry),center=q.center,ownerTile=worldTile(center);if(ownerTile[0]!==x||ownerTile[1]!==y||!inUSA(center)||contestedZoneAt(center))continue;
-    const prior=seenBuildings.get(q.id),height=Math.max(.5,Math.min(400,Number(props.render_height)||6));if(prior){prior.properties.h=Math.max(prior.properties.h,height);prior.properties.min_height=Math.min(prior.properties.min_height||0,Math.max(0,Number(props.render_min_height)||0));continue;}
-    const city=inMoscow(center)?moscowRegion:nearestCity(center);q.city=city.id;q.cityName=city.country==='RU'?city.name:city.name+' · '+city.state;q.sourceFeature=String(source.id??'');
-    const house={type:'Feature',id:q.id,properties:{id:q.id,h:height,min_height:Math.max(0,Number(props.render_min_height)||0)},geometry};seenBuildings.set(q.id,house);buildings.push(house);points.push(q);
-   }
+function streamedShapes(vector,x,y,seamOnly=false){
+ const edges=seamEdges(x,y);
+ return readStreamedBuildingShapes(vector.layers.building,x,y,(geometry,point,hidden)=>{
+  const center=point.center,owner=worldTile(center);
+  if(owner[0]!==x||owner[1]!==y||!inUSA(center)||contestedZoneAt(center))return null;
+  if(seamOnly&&!hidden&&!nearSeam(point.bounds,edges))return null;
+  return inMoscow(center)?individualBuilding(geometry,'RU'):point;
+ });
+}
+function seamEdges(x,y){
+ const [w,s,e,n]=buildingTileBounds(14,x,y),dx=(e-w)/32,dy=(n-s)/32;
+ return [w+dx,s+dy,e-dx,n-dy];
+}
+const nearSeam=([w,s,e,n],[a,b,c,d])=>w<=a||s<=b||e>=c||n>=d;
+const seamCache=new ByteLRU(12*1024*1024,32),pendingSeams=new Map();
+function saveSeams(key,rows){seamCache.set(key,rows,JSON.stringify(rows).length*4);}
+function neighborShapes(x,y){
+ const key=x+','+y,hit=seamCache.get(key);
+ if(hit)return hit;
+ if(!pendingSeams.has(key)){
+  const task=(async()=>{
+   let raw;
+   try{raw=await rawTile(x,y);}catch(e){if(e.status===404)return [];throw e;}
+   const rows=await streamedShapes(new VectorTile(new Pbf(new Uint8Array(raw))),x,y,true);
+   saveSeams(key,rows);
+   return rows;
+  })().finally(()=>pendingSeams.delete(key));
+  pendingSeams.set(key,task);
+ }
+ return pendingSeams.get(key);
+}
+async function tileBuildings(vector,x,y){
+ const rows=await streamedShapes(vector,x,y),neighbors=[];
+ const edges=seamEdges(x,y),[west,south,east,north]=edges;
+ const seams=rows.filter(({point,hidden})=>hidden||nearSeam(point.bounds,edges));
+ saveSeams(x+','+y,seams);
+ // Use each neighbor's own footprints at the seam, including its render
+ // pieces. A feature clipped to this tile cannot supply a stable ID.
+ for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){
+  if(!(ox||oy)||x+ox<0||x+ox>=16384||y+oy<0||y+oy>=16384)continue;
+  if(seams.some(({point:{bounds:[w,s,e,n]},hidden})=>!hidden&&
+   (!ox||(ox<0?w<=west:e>=east))&&(!oy||(oy<0?n>=north:s<=south)))){
+   neighbors.push(neighborShapes(x+ox,y+oy));
   }
+ }
+ return classifyStreamedBuildings(rows,(await Promise.all(neighbors)).flat());
+}
+async function tile(x,y){const key=x+','+y,hit=decoded.get(key);if(hit)return hit;if(pending.has(key))return pending.get(key);if(pending.size>=32)throw Error('Карты загружаются. Попробуй ещё раз');
+ const task=(async()=>{const raw=await rawTile(x,y);if(activeRoutes>0)await new Promise(resolve=>setImmediate(resolve));const vector=new VectorTile(new Pbf(new Uint8Array(raw))),roads=[],banks=[];
+  const {buildings,points,aliases}=await tileBuildings(vector,x,y);
+  for(const q of points){const city=inMoscow(q.center)?moscowRegion:nearestCity(q.center);q.city=city.id;q.cityName=city.country==='RU'?city.name:city.name+' · '+city.state;}
   roads.push(...readRoads(vector,x,y));
   // Real fast-food POIs are attached to the nearest real building, never invented.
   const poi=vector.layers.poi;for(let i=0;i<(poi?.length||0);i++){if(i&&i%256===0)await new Promise(resolve=>setImmediate(resolve));const f=poi.feature(i);if(!['fast_food','restaurant','cafe','bank','atm'].includes(f.properties.subclass))continue;const place=f.toGeoJSON(x,y,14);if(place.geometry.type!=='Point'||!inUSA(place.geometry.coordinates))continue;if(['bank','atm'].includes(f.properties.subclass)){banks.push({center:place.geometry.coordinates,name:f.properties.name||'Банк'});continue;}let nearest,best=80;for(const q of points){const d=distance(q.center,place.geometry.coordinates);if(d<best){nearest=q;best=d;}}if(nearest){nearest.food=true;nearest.foodCenter=place.geometry.coordinates;nearest.foodName=f.properties.name||'Фастфуд';}}
   distributeFood(points);
-  const result={buildings,roads,banks,land:[],points,source:worldSource};const bytes=Buffer.byteLength(JSON.stringify(result));result.cacheBytes=bytes*2;decoded.set(key,result,result.cacheBytes);return result;
+  const result={buildings,roads,banks,land:[],points,aliases,source:worldSource};const bytes=Buffer.byteLength(JSON.stringify(result));result.cacheBytes=bytes*2;decoded.set(key,result,result.cacheBytes);return result;
  })();pending.set(key,task);try{return await task;}finally{pending.delete(key);}
 }
 async function route(from,to,mode){
@@ -100,10 +141,8 @@ async function visualBuildings(x,y){
  const hit=decoded.get(x+','+y);if(hit)return hit.buildings;
  // Display generation never creates city/food/capture records or fills the
  // gameplay decoded cache. Only canonical footprint geometry is required.
- const vector=new VectorTile(new Pbf(new Uint8Array(await rawTile(x,y)))),layer=vector.layers.building,found=new Map();
- for(let i=0;i<(layer?.length||0);i++){if(i&&i%128===0)await new Promise(resolve=>setImmediate(resolve));const f=layer.feature(i),props=f.properties;
-  for(const geometry of buildingPolygons(f.toGeoJSON(x,y,14).geometry)){const q=regionalBuilding(geometry),ownerTile=worldTile(q.center);if(ownerTile[0]!==x||ownerTile[1]!==y||!inUSA(q.center)||contestedZoneAt(q.center))continue;const height=Math.max(.5,Math.min(400,Number(props.render_height)||6)),prior=found.get(q.id);if(prior){prior.properties.h=Math.max(prior.properties.h,height);prior.properties.min_height=Math.min(prior.properties.min_height||0,Math.max(0,Number(props.render_min_height)||0));continue;}found.set(q.id,{type:'Feature',properties:{id:q.id,h:height,min_height:Math.max(0,Number(props.render_min_height)||0)},geometry});}
- }return [...found.values()];
+ const vector=new VectorTile(new Pbf(new Uint8Array(await rawTile(x,y))));
+ return (await tileBuildings(vector,x,y)).buildings;
 }
 const visualDistrictCache=new ByteLRU(4*1024*1024,4);
 async function visualDistrictBuildings(z,x,y){const bounds=buildingTileBounds(z,x,y),features=[];for(const zone of contestedZones){if(!inStreamedRegion(zone.center)||!intersects(zone.bounds,bounds))continue;let houses=visualDistrictCache.get(zone.id);if(!houses){const raw=JSON.parse(await fs.readFile(path.join(root,zone.dataUrl),'utf8'));houses=raw.buildings.map(f=>({type:'Feature',properties:{id:String(f.properties.id),h:Number(f.properties.h)||6,min_height:Number(f.properties.min_height)||0},geometry:f.geometry}));visualDistrictCache.set(zone.id,houses,JSON.stringify(houses).length*2);}features.push(...houses.filter(f=>intersects(geometryBounds(f).bounds,bounds)));}return features;}
